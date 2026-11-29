@@ -223,7 +223,20 @@ warning about. #272 added the step-up check to
 would have been worse than shipping no gate at all, because it reads as protection while leaving
 every task on the board one password away. `HomeRoute` now mirrors three guards from
 `ProtectedRoute` in the same relative order — password recovery, offline fallback, two-factor
-step-up — and `HomeRoute.test.tsx` pins all three. Unlike the recovery gate, the step-up gate is
+step-up — and `HomeRoute.test.tsx` pins all three. The offline fallback is one hook both call,
+`useOfflineBoardFallback()` (no session, the browser offline, no password owed, a Board snapshot for
+the last-known user), and both check it **before** `loading` (#740). The boot-time
+`getSession()` doesn't settle until GoTrue has tried to refresh a stored token that has expired or
+is within 90 s of expiring. Offline it retries that refresh for about 25 s, measured against
+auth-js 2.119.2. Every answer it can give still ends on the snapshot, so the board doesn't wait. A
+session that arrives late, from the read or from an auth event, goes through the guards as any
+session does: one that owes a code swaps the offline board for the challenge. One that owes none
+still unmounts the offline board behind a spinner while `loading` and the assurance read settle,
+then mounts the live one, so open UI state such as an editor is lost. That only happens to a token
+still inside its 90 s margin, because an expired one settles to no session and leaves the board as
+it is. `src/auth/offlineBoot.test.tsx` drives that through the real
+provider with the read held open. "Online, but Supabase unreachable" still waits, because the
+browser reports online. Unlike the recovery gate, the step-up gate is
 rendered **in place** rather than navigated to: there is no route that corresponds to "you owe a
 code", so there is no URL a user could type to step around it.
 

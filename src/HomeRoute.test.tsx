@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi, beforeEach } from 'vitest'
 
 // `/` now branches instead of being gated by ProtectedRoute. These tests pin the outcomes —
@@ -96,6 +96,52 @@ test('while the session is resolving, neither the landing page nor the board is 
   expect(screen.queryByText('BOARD')).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
 })
+
+// #740. Offline, the session read waits about 25 s on GoTrue's refresh retries for an expired
+// token, and every answer it can give still ends on the offline board, so `/` does not wait for it.
+test('offline with a snapshot, the board renders while the session is still resolving', async () => {
+  h.auth.loading = true
+  localStorage.setItem('ma-last-user', 'u1')
+  localStorage.setItem(
+    'ma-snapshot-board.b1',
+    JSON.stringify({ v: 9, userId: 'u1', boardId: 'b1', savedAt: 1, tasks: [], templates: [] }),
+  )
+  setOnLine(false)
+  render(<App />)
+  expect(await screen.findByText('BOARD')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+})
+
+// Each clause still decides it while the session resolves: without one, `/` shows the spinner it
+// always did, never the board and never the landing page.
+test.each([
+  ['online with a snapshot', true, true, false],
+  ['offline with no snapshot', false, false, false],
+  ['offline with a snapshot while a password is owed', false, true, true],
+] as const)(
+  '%s, the session still resolving keeps the spinner',
+  async (_name, online, snapshot, passwordOwed) => {
+    h.auth.loading = true
+    h.auth.passwordRecovery = passwordOwed
+    if (snapshot) {
+      localStorage.setItem('ma-last-user', 'u1')
+      localStorage.setItem(
+        'ma-snapshot-board.b1',
+        JSON.stringify({ v: 9, userId: 'u1', boardId: 'b1', savedAt: 1, tasks: [], templates: [] }),
+      )
+    }
+    setOnLine(online)
+    render(<App />)
+    // The board's lazy-load fallback reads "Loading…" too, so a wrong board branch would pass as
+    // this spinner until the module loads. Load it first, so that branch would show BOARD.
+    await act(async () => {
+      await import('./pages/BoardPage')
+    })
+    expect(screen.getByText('Loading…')).toBeInTheDocument()
+    expect(screen.queryByText('BOARD')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+  },
+)
 
 test('signed out and online: renders the landing page even with a snapshot on hand', async () => {
   localStorage.setItem('ma-last-user', 'u1')

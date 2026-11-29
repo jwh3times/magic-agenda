@@ -55,6 +55,12 @@ export interface FakeAuth {
   }
   /** What each action returns next. Mutate before triggering the call. */
   next: {
+    /**
+     * What `getSession()` resolves to. Unset, it is the current session (`options.session`, then
+     * whatever `emit` last delivered). Set a promise to hold the boot read open, which is what
+     * GoTrue does for about 25 s while it retries an expired token's refresh offline (#740).
+     */
+    getSession?: Pending<Session | null>
     signIn: Pending<AuthOutcome>
     signUp: Pending<SignUpOutcome>
     sendPasswordReset: Pending<AuthOutcome>
@@ -122,7 +128,7 @@ export function fakeAuthGateway(options?: { session?: Session | null }): FakeAut
   const gateway: AuthGateway = {
     getSession() {
       calls.getSession += 1
-      return Promise.resolve(initial)
+      return Promise.resolve(next.getSession ?? initial)
     },
     onAuthStateChange(listener) {
       listeners.add(listener)

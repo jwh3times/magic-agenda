@@ -18,9 +18,7 @@ import { Terms } from './pages/Terms'
 import { Landing } from './pages/Landing'
 import { InvitePage } from './pages/InvitePage'
 import { readPendingInvitation } from './invite/pendingInvitation'
-import { useOnline } from './lib/useOnline'
-import { hasAnyBoardSnapshot } from './data/snapshot'
-import { readLastUserId } from './lib/lastUser'
+import { useOfflineBoardFallback } from './auth/offlineFallback'
 
 // The board pulls in dnd-kit, every view, the editor, and the Supabase data layer —
 // lazy-load it so the login/auth path stays a small initial bundle.
@@ -41,9 +39,11 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default:
  *    reaching the board. A plain `session ? <BoardPage/> : <Landing/>` silently drops that and is
  *    a session-fixation regression (see v1.2.19).
  * 2. Offline fallback: no session, offline, and a board snapshot for the last signed-in user ->
- *    render the board read-only instead of the marketing page (see `ProtectedRoute`'s comment for
- *    why). Gated on `!passwordRecovery` too, so a lingering recovery flag from an interrupted
- *    flow can't ride this branch past the guard above.
+ *    render the board read-only instead of the marketing page. Both routes call the one
+ *    `useOfflineBoardFallback()`, which is gated on `!passwordRecovery` too, so a lingering
+ *    recovery flag from an interrupted flow can't ride this branch past the guard above. It is
+ *    checked before `loading` (#740), and needing no session keeps it from ever deciding
+ *    ahead of the guards on either side.
  * 3. Two-factor step-up: a session holding a verified TOTP factor owes a code before the board
  *    renders. This is the guard the drift warning above was written for — #272 added it to
  *    `ProtectedRoute` first, which covers `/settings` and **not the board**, because the board
@@ -52,22 +52,22 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default:
  *
  * `HomeRoute.test.tsx` pins all three.
  *
- * `loading` resolves from localStorage with no network round trip, so the spinner is imperceptible.
+ * `loading` usually resolves from localStorage with no network round trip. The exception is a
+ * stored token that has expired or is about to: GoTrue refreshes it first, and offline it retries
+ * that refresh for about 25 s (#740), which is why the offline fallback doesn't wait for it.
  */
 function HomeRoute() {
   const { session, loading, passwordRecovery, stepUpRequired } = useAuth()
-  const online = useOnline()
-  if (loading) return <Spinner />
-  if (!session) {
-    if (!online && !passwordRecovery && hasAnyBoardSnapshot(readLastUserId())) {
-      return (
-        <Suspense fallback={<Spinner label="Loading…" />}>
-          <BoardPage />
-        </Suspense>
-      )
-    }
-    return <Landing />
+  const offlineBoard = useOfflineBoardFallback()
+  if (offlineBoard) {
+    return (
+      <Suspense fallback={<Spinner label="Loading…" />}>
+        <BoardPage />
+      </Suspense>
+    )
   }
+  if (loading) return <Spinner />
+  if (!session) return <Landing />
   if (passwordRecovery) return <Navigate to="/auth/reset" replace />
   if (stepUpRequired === null) return <Spinner />
   if (stepUpRequired) return <MfaChallenge />
