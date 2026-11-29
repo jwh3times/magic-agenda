@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readLabelSnapshot, writeLabelSnapshot } from '../data/snapshot'
 import { useOwnWrites, useSyncedTable, type ChangePayload } from '../data/useSyncedTable'
-import { snapshotFallbackReason, type SnapshotFallbackReason } from '../data/snapshotFallback'
+import {
+  SNAPSHOT_READ_RETRY,
+  snapshotFallbackReason,
+  type SnapshotFallbackReason,
+} from '../data/snapshotFallback'
 import { supabase } from '../lib/supabase'
 import { applyLabelChange, payloadToLabelChange } from './labelRealtime'
 import type { Label } from '../types/label'
@@ -137,6 +141,7 @@ export function useLabels(userId: string, boardId: string, hasSession: boolean):
         .eq('board_id', boardId)
         .order('position', { ascending: true })
         .order('id', { ascending: true })
+        .retry(SNAPSHOT_READ_RETRY)
       const { data, error: loadError } = response
 
       if (request !== requestSequence.current) return

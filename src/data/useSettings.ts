@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { canPersistSnapshot, readSettingsSnapshot, writeSettingsSnapshot } from './snapshot'
+import { SNAPSHOT_READ_RETRY } from './snapshotFallback'
 import { useOwnWrites, useSyncedTable, type ChangePayload } from './useSyncedTable'
 import type { ThemeName } from '../types/task'
 
@@ -95,6 +96,7 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
       .select('*')
       .eq('user_id', userId)
       .maybeSingle()
+      .retry(SNAPSHOT_READ_RETRY)
       .then(({ data, error }) => {
         if (error) {
           // A failed request is NOT "no row yet" — postgrest resolves with { data: null, error }

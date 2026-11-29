@@ -97,7 +97,7 @@ export function DataSection() {
       const [tasksResult, labelsResult] = await Promise.all([
         // Both reads are selected-Board scoped. RLS remains authoritative; `exportBoard` is every
         // role's since #442, and what keeps export auditable is the record written below.
-        loadBoardTasks(boardId),
+        loadBoardTasks(boardId, true),
         supabase
           .from('labels')
           .select('id, board_id, name, dot_color, position')

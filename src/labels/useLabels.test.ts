@@ -11,9 +11,11 @@ const h = vi.hoisted(() => {
     select: vi.fn(() => ({
       eq: vi.fn(() => ({
         order: vi.fn(() => ({
-          order: vi.fn(() =>
-            Promise.resolve({ data: capture.rows, error: capture.error, status: capture.status }),
-          ),
+          // The read ends in `.retry()` (#699), which is where it fires.
+          order: vi.fn(() => ({
+            retry: () =>
+              Promise.resolve({ data: capture.rows, error: capture.error, status: capture.status }),
+          })),
         })),
       })),
     })),

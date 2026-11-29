@@ -12,7 +12,10 @@ const h = vi.hoisted(() => {
   channel.on = vi.fn(() => channel)
   channel.subscribe = vi.fn(() => channel)
   const from = vi.fn(() => ({
-    select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle })) })),
+    // `.retry()` (#699) ends the chain, so the read fires there.
+    select: vi.fn(() => ({
+      eq: vi.fn(() => ({ maybeSingle: () => ({ retry: () => maybeSingle() }) })),
+    })),
     upsert: vi.fn(() => ({
       then: (f: (r: { error: null }) => unknown) => Promise.resolve({ error: null }).then(f),
     })),

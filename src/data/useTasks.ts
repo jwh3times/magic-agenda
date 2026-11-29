@@ -15,7 +15,11 @@ import { canPersistSnapshot, readBoardSnapshot, writeBoardSnapshot } from './sna
 import { applyRollForward, applyToggleCompletion } from './selectors'
 import { applyTaskChange, payloadToChange } from './realtime'
 import { useOwnWrites, useSyncedTable, type ChangePayload } from './useSyncedTable'
-import { snapshotFallbackReason, type SnapshotFallbackReason } from './snapshotFallback'
+import {
+  SNAPSHOT_READ_RETRY,
+  snapshotFallbackReason,
+  type SnapshotFallbackReason,
+} from './snapshotFallback'
 import {
   instanceKey,
   pendingInstances,
@@ -415,7 +419,7 @@ export function useTasks(userId: string, boardId: string, hasSession: boolean): 
     setError(null)
     try {
       while (true) {
-        const response = await loadBoardTasks(boardId)
+        const response = await loadBoardTasks(boardId, SNAPSHOT_READ_RETRY)
         if (superseded()) return
         const { data, error: err } = response
         if (err) {

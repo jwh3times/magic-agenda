@@ -119,7 +119,13 @@ test.describe('signed in', () => {
     // Scoped, not a bare getByRole('status'): dnd-kit's accessibility LiveRegion is ALSO
     // role="status" and is always present, so the unscoped locator resolves two elements and
     // Playwright's strict mode throws. src/components/Board.test.tsx:53-55 documents the same trap.
-    await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toBeVisible()
+    //
+    // 5 s, not the 15 s default, on purpose (#699). With postgrest-js's retry on the snapshot-backed
+    // reads (`SNAPSHOT_READ_RETRY` says why it is off), this banner took about 14 s, a coin flip
+    // against the default. At 5 s even one read that loses the setting (about 7 s) fails every run.
+    await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toBeVisible({
+      timeout: 5_000,
+    })
     await expect(page.getByText(SEEDED_TITLES[0])).toBeVisible()
   })
 })

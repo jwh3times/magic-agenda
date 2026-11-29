@@ -11,7 +11,11 @@ import {
 import { asBoardRole } from './role'
 import { purgeableBoardIds, resolveSelection, type BoardSummary } from './selection'
 import type { ViewName } from '../types/task'
-import { snapshotFallbackReason, type SnapshotFallbackReason } from '../data/snapshotFallback'
+import {
+  SNAPSHOT_READ_RETRY,
+  snapshotFallbackReason,
+  type SnapshotFallbackReason,
+} from '../data/snapshotFallback'
 import { useOwnWrites, useSyncedTable, type ChangePayload } from '../data/useSyncedTable'
 
 /**
@@ -160,6 +164,7 @@ export function useBoardDirectory(userId: string, hasSession: boolean): UseBoard
           .select('id, board_id, role, default_view, boards ( id, name )')
           .is('ended_at', null)
           .order('joined_at', { ascending: true })
+          .retry(SNAPSHOT_READ_RETRY)
         const { data, error: err } = response
 
         if (err) {
