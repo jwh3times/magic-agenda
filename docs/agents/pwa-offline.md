@@ -291,9 +291,11 @@ snapshot (`ma-snapshot-labels.<boardId>`), namespaced the same way and for the s
 rewriting that Board envelope; watching only the visible `tasks` state leaves a template-only
 realtime edit stale offline even though the snapshot persists both collections.
 `cachedBoardIds()` enumerates them by a `localStorage` prefix scan for the two callers that cannot
-yet name a Board: `hasAnyBoardSnapshot()` (the offline-boot gate checked in `App` and
-`ProtectedRoute` before a Board is selected or even known) and `useBoardDirectory`'s purge of Boards
-the server no longer returns. `clearSnapshots()`'s sign-out sweep does its own prefix scan instead. A version, user-id, or
+yet name a Board: `hasAnyBoardSnapshot()` (the offline-boot gate in `useOfflineBoardFallback()`,
+which `App`'s `/` and `ProtectedRoute` check before a Board is selected or even known, and before
+the session read settles, #740; [Auth](auth.md) has why and what a late session does) and
+`useBoardDirectory`'s purge of Boards the server no longer returns. `clearSnapshots()`'s sign-out
+sweep does its own prefix scan instead. A version, user-id, or
 **board-id** mismatch drops the envelope rather than migrating it. The version is **one constant
 shared by all four**, so bumping it for a shape change in one drops the other three as well — cheap,
 since each is a cache the next successful load rewrites, but it is why a bump shows up as failures
