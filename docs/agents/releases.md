@@ -51,10 +51,10 @@ skips every `[skip ci]` commit; production is the merge commit's build. A Pages 
 commit (a manual retry, say) would show the _next_ release's number under the rule below, since it
 is an untagged tip of `main`.
 
-**Two things still run on the stamp commit, and both are accepted (#680).** `[skip ci]` stops the
-`CI` workflow and the Pages build, and the `Deploy *` workflows are path-filtered to `supabase/`,
-which the stamp never touches. But two checks are not ours to filter, and they run on every push
-to `main`, the stamp commit included:
+**Two services still run on the stamp commit, and both are accepted (#680).** `[skip ci]` keeps
+`CI`, `Version` itself and the Pages build off it, and the `Deploy *` workflows' path filters do
+the rest. But two services are not ours to filter, and they run on every push to `main`, the stamp
+commit included:
 
 - **CodeQL default setup** (`Analyze (actions)`, `Analyze (javascript-typescript)`) ignores
   `[skip ci]`, so each merge costs one more scan, of a commit that changes only `CHANGELOG.md` and
@@ -63,11 +63,12 @@ to `main`, the stamp commit included:
   suite. And if that workflow ever fails to report on a PR, the ruleset's CodeQL gate blocks every
   PR. A few minutes of Actions time per release is the cheaper side of that trade.
 - **The Supabase GitHub integration** (`Supabase Preview`) is an App, not a workflow, so it can't
-  be filtered per commit either. It deploys nothing here, because the stamp commit touches no
-  migration, Edge Function or config path.
+  be filtered per commit either. It has nothing to apply here: the stamp commit changes nothing
+  under `supabase/`.
 
-So the stamp commit normally shows exactly these three checks, as `v1.18.103`'s did. Any other check
-there means something no longer honors `[skip ci]` or the path filters.
+So the stamp commit normally shows exactly three checks (CodeQL's two and `Supabase Preview`), as
+`v1.18.103`'s did. Any other check there means something no longer honors `[skip ci]` or the path
+filters.
 
 **The app shows its own release, resolved at build time** (Settings footer, for example
 `v1.17.22 · a37c862`). The version is in no source file: `package.json` carries only the

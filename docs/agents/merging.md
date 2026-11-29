@@ -88,7 +88,8 @@ That phrase covers all of this, without asking between steps:
    and that the tag exists on the merge commit, with `Version`'s
    `chore(release): v<x.y.z> [skip ci]` stamp commit on top. A `Version` run that ends with "main
    moved during this run" is benign: the next run releases both merges. Fast-forward local `main`
-   afterwards, since the stamp commit lands after the merge.
+   afterwards, since the stamp commit lands after the merge. CodeQL and `Supabase Preview` run on
+   the stamp commit too, by design: see [Required checks and releases](releases.md).
 3. Set the board item to Done.
 4. Tidy up: the branch, scratch files, a `vite preview` server on 4173, and the local stack if this
    session started it.
