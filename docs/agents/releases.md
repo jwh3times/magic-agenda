@@ -51,6 +51,25 @@ skips every `[skip ci]` commit; production is the merge commit's build. A Pages 
 commit (a manual retry, say) would show the _next_ release's number under the rule below, since it
 is an untagged tip of `main`.
 
+**Two services still run on the stamp commit, and both are accepted (#680).** `[skip ci]` keeps
+`CI`, `Version` itself and the Pages build off it, and the `Deploy *` workflows' path filters do
+the rest. But two services are not ours to filter, and they run on every push to `main`, the stamp
+commit included:
+
+- **CodeQL default setup** (`Analyze (actions)`, `Analyze (javascript-typescript)`) ignores
+  `[skip ci]`, so each merge costs one more scan, of a commit that changes only `CHANGELOG.md` and
+  `changelog.d/`. That is deliberate. Skipping it means moving to advanced setup with a committed
+  `codeql.yml`, which leaves us maintaining the action pins, the language matrix and the query
+  suite. And if that workflow ever fails to report on a PR, the ruleset's CodeQL gate blocks every
+  PR. A few minutes of Actions time per release is the cheaper side of that trade.
+- **The Supabase GitHub integration** (`Supabase Preview`) is an App, not a workflow, so it can't
+  be filtered per commit either. It has nothing to apply here: the stamp commit changes nothing
+  under `supabase/`.
+
+So the stamp commit normally shows exactly three checks (CodeQL's two and `Supabase Preview`), as
+`v1.18.103`'s did. Any other check there means something no longer honors `[skip ci]` or the path
+filters.
+
 **The app shows its own release, resolved at build time** (Settings footer, for example
 `v1.17.22 · a37c862`). The version is in no source file: `package.json` carries only the
 major/minor line, and the build number is the tag `Version` pushes after the merge, while
