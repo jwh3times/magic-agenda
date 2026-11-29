@@ -98,7 +98,7 @@ test('while the session is resolving, neither the landing page nor the board is 
 })
 
 // #740. Offline, the session read waits about 25 s on GoTrue's refresh retries for an expired
-// token, and every answer it can give still ends on the offline board, so `/` does not wait for it.
+// token. The offline board needs no session, so `/` doesn't wait for that read.
 test('offline with a snapshot, the board renders while the session is still resolving', async () => {
   h.auth.loading = true
   localStorage.setItem('ma-last-user', 'u1')

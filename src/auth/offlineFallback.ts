@@ -12,7 +12,7 @@ import { readLastUserId } from '../lib/lastUser'
  * Not an authorization decision: the data is already on this device, and every write offline
  * fails regardless. It also needs no settled session read, which is why the routes check it
  * before `loading` (#740). The read can take about 25 s offline while GoTrue retries an expired
- * token's refresh, and the only answers it can give still end on this Board.
+ * token's refresh. A session it ends in turns this off, and the usual guards then decide.
  */
 export function useOfflineBoardFallback(): boolean {
   const { session, passwordRecovery } = useAuth()
