@@ -13,6 +13,25 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.103] - 2026-11-29
+
+### Fixed
+
+- **Opening the app offline after an hour or more away shows your saved Board straight away, not
+  after about 25 seconds.** Sign-in tokens last an hour, and on startup the sign-in library first
+  tries to refresh an expired one. With no network it retried for about 25 seconds while the app
+  showed only a spinner. When the browser reports offline and this device has a saved Board, the
+  read-only Board now opens without waiting. If the session turns out to need a two-factor code,
+  the code prompt then takes its place. With a network connection but Supabase unreachable, the
+  app still waits (#740).
+
+### Internal
+
+- **One offline-fallback check serves both `/` and the other signed-in pages.** Each used to keep
+  its own copy of the condition. The fake auth gateway can now hold the startup session read
+  open, and `src/auth/offlineBoot.test.tsx` uses that to cover the early Board and the ways a
+  late session can end.
+
 ## [1.18.102] - 2026-11-29
 
 ### Fixed
@@ -6791,7 +6810,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.102...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.103...HEAD
+[1.18.103]: https://github.com/jwh3times/magic-agenda/compare/v1.18.102...v1.18.103
 [1.18.102]: https://github.com/jwh3times/magic-agenda/compare/v1.18.101...v1.18.102
 [1.18.101]: https://github.com/jwh3times/magic-agenda/compare/v1.18.100...v1.18.101
 [1.18.100]: https://github.com/jwh3times/magic-agenda/compare/v1.18.99...v1.18.100
