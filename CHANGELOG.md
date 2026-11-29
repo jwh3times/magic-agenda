@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.106] - 2026-11-29
+
+### Docs
+
+- **The merging guide now names the AWS ECR rate-limit signature for a stack-start red.** The
+  local Supabase stack pulls its images from `public.ecr.aws`, so a registry rate limit reads
+  `error from registry: Rate exceeded` rather than Docker Hub's `toomanyrequests`. That is what
+  PR #743's `RLS` red showed before the port 54322 bind failure. `docs/agents/merging.md`'s
+  "Reading CI" entry names both signatures, still remedied by `gh run rerun <id> --failed`.
+
 ## [1.18.105] - 2026-11-29
 
 ### Docs
@@ -6833,7 +6843,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.105...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.106...HEAD
+[1.18.106]: https://github.com/jwh3times/magic-agenda/compare/v1.18.105...v1.18.106
 [1.18.105]: https://github.com/jwh3times/magic-agenda/compare/v1.18.104...v1.18.105
 [1.18.104]: https://github.com/jwh3times/magic-agenda/compare/v1.18.103...v1.18.104
 [1.18.103]: https://github.com/jwh3times/magic-agenda/compare/v1.18.102...v1.18.103
