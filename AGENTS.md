@@ -262,13 +262,14 @@ and both `mappers.ts` and the offline snapshot reader defensively normalize olde
 `tasks_due_time_requires_scheduled_day` CHECK is the database boundary; RLS integration coverage
 lives in `tests/rls/task_due_moment.test.ts`.
 
-**Whole-Board Task reads use `src/data/loadBoardTasks.ts`** for both `useTasks.reload()` and
-`DataSection` export. PostgREST can return success while capping rows, so the reader pages in stable
-id order and checks exact counts and duplicate ids before publishing any rows. A failed or
-inconsistent page returns no partial data. `useTasks` revokes its successful-load flag on every
-reload, and Series plans can execute only after a complete authenticated load; offline snapshots
-cannot authorize a definition deletion that cascades to unseen Occurrences. Pagination is not a
-transactional snapshot: simultaneous edits with unchanged row counts can still race across pages.
+**Whole-Board Task reads use `src/data/loadBoardTasks.ts`**: `useTasks.reload()`, `DataSection`
+export and `HistorySection`'s Completion History. PostgREST can return success while capping rows,
+so the reader pages in stable id order and checks exact counts and duplicate ids before publishing
+any rows. A failed or inconsistent page returns no partial data. `useTasks` revokes its
+successful-load flag on every reload, and Series plans can execute only after a complete
+authenticated load; offline snapshots cannot authorize a definition deletion that cascades to unseen
+Occurrences. Pagination is not a transactional snapshot: simultaneous edits with unchanged row
+counts can still race across pages.
 
 ## When changing the schema
 
