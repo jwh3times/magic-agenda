@@ -49,7 +49,10 @@ const h = vi.hoisted(() => {
 vi.mock('../lib/supabase', () => ({
   supabase: {
     from: vi.fn(() => ({
-      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: h.maybeSingle })) })),
+      // `.retry()` (#699) ends the chain, so the read fires there.
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({ maybeSingle: () => ({ retry: () => h.maybeSingle() }) })),
+      })),
       upsert: h.upsert,
     })),
     channel: h.channelFn,

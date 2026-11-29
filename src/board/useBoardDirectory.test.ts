@@ -30,13 +30,15 @@ vi.mock('../lib/supabase', () => ({
     from: h.from.mockImplementation(() => ({
       select: vi.fn(() => ({
         is: vi.fn(() => ({
-          order: vi.fn(() =>
-            Promise.resolve({
-              data: h.capture.rows,
-              error: h.capture.selectError,
-              status: h.capture.status,
-            }),
-          ),
+          // The read ends in `.retry()` (#699), which is where it fires.
+          order: vi.fn(() => ({
+            retry: () =>
+              Promise.resolve({
+                data: h.capture.rows,
+                error: h.capture.selectError,
+                status: h.capture.status,
+              }),
+          })),
         })),
       })),
       update: h.update,

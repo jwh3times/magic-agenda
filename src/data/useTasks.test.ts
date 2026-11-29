@@ -204,15 +204,18 @@ vi.mock('../lib/supabase', () => ({
                 maybeSingle: () => Promise.resolve({ data: h.capture.membershipRow, error: null }),
               }),
               order: () => ({
-                range: (from: number, to: number) =>
-                  h.capture.loadFor?.(value) ??
-                  Promise.resolve({
-                    ...result,
-                    data: h.capture.rows.slice(from, Math.min(to + 1, from + 1000)),
-                    ...(from > 0 && h.capture.failLaterPage
-                      ? { error: { message: 'later page failed' }, status: 500 }
-                      : {}),
-                  }),
+                // The Board read ends in `.retry()` (#699), which is where it fires.
+                range: (from: number, to: number) => ({
+                  retry: () =>
+                    h.capture.loadFor?.(value) ??
+                    Promise.resolve({
+                      ...result,
+                      data: h.capture.rows.slice(from, Math.min(to + 1, from + 1000)),
+                      ...(from > 0 && h.capture.failLaterPage
+                        ? { error: { message: 'later page failed' }, status: 500 }
+                        : {}),
+                    }),
+                }),
               }),
             }),
           ),

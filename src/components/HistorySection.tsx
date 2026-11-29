@@ -49,7 +49,7 @@ export function HistorySection() {
   useEffect(() => {
     if (!boardId) return
     let cancelled = false
-    void loadBoardTasks(boardId)
+    void loadBoardTasks(boardId, true)
       .then(({ data, error: err }) => ({
         boardId,
         tasks: err ? null : (data ?? []).map(rowToTask).filter((task) => !isTemplate(task)),

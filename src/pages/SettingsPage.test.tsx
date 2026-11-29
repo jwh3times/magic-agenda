@@ -39,7 +39,10 @@ vi.mock('../access/useFlags', () => ({ useFlags: () => ({ isEnabled: () => false
 vi.mock('../lib/supabase', () => ({
   supabase: {
     from: vi.fn(() => ({
-      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: h.maybeSingle })) })),
+      // `.retry()` (#699) ends the chain, so the read fires there.
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({ maybeSingle: () => ({ retry: () => h.maybeSingle() }) })),
+      })),
       upsert: h.upsert,
     })),
     channel: vi.fn(() => h.channel),

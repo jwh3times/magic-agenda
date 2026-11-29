@@ -11,6 +11,7 @@ vi.mock('../lib/supabase', async () => {
   }
 })
 import { loadBoardTasks } from './loadBoardTasks'
+import { SNAPSHOT_READ_RETRY } from './snapshotFallback'
 
 function page(ids: string[], count: number | null, from = 0) {
   return new Response(JSON.stringify(ids.map((id) => ({ id }))), {
@@ -27,7 +28,7 @@ beforeEach(() => h.fetch.mockReset())
 test('pages through a lower server cap using the real PostgREST client', async () => {
   h.fetch.mockResolvedValueOnce(page(['a', 'b'], 3))
   h.fetch.mockResolvedValueOnce(page(['c'], 3, 2))
-  const result = await loadBoardTasks('board-1')
+  const result = await loadBoardTasks('board-1', true)
   expect(result.error).toBeNull()
   expect(result.data?.map((row) => row.id)).toEqual(['a', 'b', 'c'])
   expect(h.fetch).toHaveBeenCalledTimes(2)
@@ -45,7 +46,7 @@ test('pages through a lower server cap using the real PostgREST client', async (
 
 test('an empty Board is complete', async () => {
   h.fetch.mockResolvedValueOnce(page([], 0))
-  expect(await loadBoardTasks('board-1')).toMatchObject({ data: [], error: null })
+  expect(await loadBoardTasks('board-1', true)).toMatchObject({ data: [], error: null })
 })
 
 test('an exact page boundary needs no out-of-range request', async () => {
@@ -55,7 +56,7 @@ test('an exact page boundary needs no out-of-range request', async () => {
       1000,
     ),
   )
-  expect((await loadBoardTasks('board-1')).data).toHaveLength(1000)
+  expect((await loadBoardTasks('board-1', true)).data).toHaveLength(1000)
   expect(h.fetch).toHaveBeenCalledTimes(1)
 })
 
@@ -67,7 +68,7 @@ test.each([
 ] as const)('rejects %s without returning partial data', async (_name, ids, count) => {
   h.fetch.mockResolvedValueOnce(page(['a', 'b'], 3))
   h.fetch.mockResolvedValueOnce(page([...ids], count, 2))
-  expect(await loadBoardTasks('board-1')).toMatchObject({
+  expect(await loadBoardTasks('board-1', true)).toMatchObject({
     data: null,
     status: 409,
   })
@@ -78,14 +79,26 @@ test('preserves later-page auth errors and discards accumulated rows', async () 
   h.fetch.mockResolvedValueOnce(
     new Response(JSON.stringify({ message: 'session expired' }), { status: 401 }),
   )
-  expect(await loadBoardTasks('board-1')).toMatchObject({
+  expect(await loadBoardTasks('board-1', true)).toMatchObject({
     data: null,
     status: 401,
     error: { message: 'session expired' },
   })
 })
 
+// #699; `SNAPSHOT_READ_RETRY` says why. The real client retries a rejected GET after 1 s.
+test('a snapshot-backed load meets a network failure at once, as status 0', async () => {
+  h.fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  // Raced, so a retry reads as a wrong value rather than as a test timeout. Its first wait is 1 s.
+  const result = await Promise.race([
+    loadBoardTasks('board-1', SNAPSHOT_READ_RETRY),
+    new Promise<'still retrying'>((resolve) => setTimeout(() => resolve('still retrying'), 500)),
+  ])
+  expect(result).toMatchObject({ data: null, status: 0 })
+  expect(h.fetch).toHaveBeenCalledTimes(1)
+})
+
 test('refuses an unscoped load', async () => {
-  expect((await loadBoardTasks('')).error).not.toBeNull()
+  expect((await loadBoardTasks('', true)).error).not.toBeNull()
   expect(h.fetch).not.toHaveBeenCalled()
 })

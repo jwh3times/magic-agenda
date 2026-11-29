@@ -8,8 +8,11 @@ const PAGE_SIZE = 1000
  * Return a complete Board or an error, never a successful partial result. Exact counts keep a
  * lower server cap from looking like the last page. Stable id ordering and duplicate/count checks
  * catch pagination drift; separate requests are still not a transactional snapshot.
+ *
+ * `retry` is the caller's: `useTasks` falls back to a snapshot and passes `SNAPSHOT_READ_RETRY`
+ * (#699), while export and Completion History have nothing to fall back on and keep the retry.
  */
-export async function loadBoardTasks(boardId: string) {
+export async function loadBoardTasks(boardId: string, retry: boolean) {
   const rows: TaskRow[] = []
   const ids = new Set<string>()
   let expectedCount: number | null = null
@@ -27,6 +30,7 @@ export async function loadBoardTasks(boardId: string) {
       .eq('board_id', boardId)
       .order('id', { ascending: true })
       .range(rows.length, rows.length + PAGE_SIZE - 1)
+      .retry(retry)
     const { data, error, count, status } = response
     if (error) return { data: null, error, status }
     if (count === null || data === null) return incomplete()

@@ -28,6 +28,13 @@ ups". What gates a merge and how a version is minted are in
   about 1 run in 100 in `SettingsPage.test.tsx` (#706). The remedy is in the test: keep the found
   element and `await waitFor(() => expect(el).toHaveFocus())`. Change the component only if the
   element is replaced after it's focused, since a user would lose focus too.
+- **A smoke test that waits about 7 s or 14 s on an unreachable Supabase is meeting the library's
+  retry.** Before #699 the snapshot-fallback test in `smoke.spec.ts` waited about 14 s for its
+  "Offline." banner against a 15 s limit (the whole test took 16 s on passing runs), and it timed
+  out on #698, a docs-only PR. `SNAPSHOT_READ_RETRY` in `src/data/snapshotFallback.ts` explains the
+  cause and now turns the retry off. The test allows 5 s, so a snapshot-backed read without the
+  setting fails every run. The remedy is in the code, not a rerun: end that read in
+  `.retry(SNAPSHOT_READ_RETRY)`.
 - **Post-merge CI on `main` can go red from a flake the PR's run passed.** Check which job and test
   before treating it as a regression; `gh run list --branch main` maps runs to commits.
 - **Poll `state` or `mergedAt`, never `mergeable`.** `mergeable` is computed lazily and can stay

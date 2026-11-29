@@ -49,15 +49,18 @@ vi.mock('../lib/supabase', () => ({
             select: vi.fn(() => ({
               eq: (column: string, boardId: string) => ({
                 order: () => ({
-                  range: async (from: number, to: number) => {
-                    const result = await h.selectTasks(column, boardId)
-                    return {
-                      ...result,
-                      count: result.data.length,
-                      status: 200,
-                      data: result.data.slice(from, Math.min(to + 1, from + 1000)),
-                    }
-                  },
+                  // The Board read ends in `.retry()` (#699), which is where it fires.
+                  range: (from: number, to: number) => ({
+                    retry: async () => {
+                      const result = await h.selectTasks(column, boardId)
+                      return {
+                        ...result,
+                        count: result.data.length,
+                        status: 200,
+                        data: result.data.slice(from, Math.min(to + 1, from + 1000)),
+                      }
+                    },
+                  }),
                 }),
               }),
             })),
