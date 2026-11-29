@@ -26,8 +26,8 @@ Every read with a snapshot fallback (the Directory, Tasks, Labels and settings) 
 1 s, 2 s and 4 s. Boot runs those reads in two rounds, one after the other, so the retry held the
 offline Board back for about 14 s (#699). The snapshot is that failure's answer, and
 `useSyncedTable`'s reloads on `online`, tab focus and realtime reconnect are its retry. It also
-drops the retry of a 503 or 520 (PostgREST's schema cache loading), so those fall back as
-`request-error` at once. A new snapshot-backed read needs the same setting. Reads with nothing to
+drops the retry of a 503 (PostgREST's schema cache still loading) or a 520 (a Cloudflare timeout),
+so those fall back as `request-error` at once. A new snapshot-backed read needs the same setting. Reads with nothing to
 fall back on keep the retry, including export and Completion History, which pass `true` to the
 shared `loadBoardTasks(boardId, retry)`.
 `Board` holds only
