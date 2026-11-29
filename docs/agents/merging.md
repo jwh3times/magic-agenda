@@ -11,10 +11,11 @@ ups". What gates a merge and how a version is minted are in
 - **A job's log is unreadable until the whole run finishes.** `gh run view <run> --job <job> --log`
   says the run is still in progress while a 20-second `Config` job waits on a 16-minute `E2E`. Wait
   for the run before reading a diff.
-- **A red `RLS` or `E2E` at the stack-start step is usually infrastructure.** Docker Hub's
-  `toomanyrequests` and the `address already in use` on ports 54322 or 54324 that follows a
-  half-started stack both pass on `gh run rerun <id> --failed`. Recognize it by the step: no test
-  ran.
+- **A red `RLS` or `E2E` at the stack-start step is usually infrastructure.** A registry rate
+  limit (`error from registry: Rate exceeded` on the `public.ecr.aws/supabase/...` pulls the stack
+  now makes, or Docker Hub's `toomanyrequests`) and the `address already in use` on ports
+  54322 or 54324 that follows a half-started stack all pass on `gh run rerun <id> --failed`.
+  Recognize it by the step: no test ran.
 - **`E2E` has a known upstream crash signature**: `Received signal 11 SEGV_MAPERR` from Chromium,
   triggered by the test runner's trace recording on the legacy `chrome-headless-shell` (#141).
   Switching to `channel: 'chromium'` in `playwright.config.ts` mitigated it and #141 is closed; if
