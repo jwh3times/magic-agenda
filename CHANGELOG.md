@@ -13,6 +13,15 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.105] - 2026-11-29
+
+### Docs
+
+- **`AGENTS.md` now names Completion History as a caller of the whole-Board Task reader (#738).**
+  Its "Whole-Board Task reads" paragraph listed `useTasks.reload()` and the `DataSection` export as
+  the users of `src/data/loadBoardTasks.ts`, but `HistorySection`'s Completion History reads through
+  it too. The paragraph now names all three, as `docs/agents/state-and-sync.md` already did.
+
 ## [1.18.104] - 2026-11-29
 
 ### Docs
@@ -6824,7 +6833,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.104...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.105...HEAD
+[1.18.105]: https://github.com/jwh3times/magic-agenda/compare/v1.18.104...v1.18.105
 [1.18.104]: https://github.com/jwh3times/magic-agenda/compare/v1.18.103...v1.18.104
 [1.18.103]: https://github.com/jwh3times/magic-agenda/compare/v1.18.102...v1.18.103
 [1.18.102]: https://github.com/jwh3times/magic-agenda/compare/v1.18.101...v1.18.102
