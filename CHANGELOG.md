@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.111] - 2026-11-30
+
+### Changed
+
+- chore(dev-deps): bump `@axe-core/playwright` from `4.14.0` to `4.14.1` in the e2e-toolchain group (#752)
+
 ## [1.18.110] - 2026-11-30
 
 ### Changed
@@ -6888,7 +6894,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.110...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.111...HEAD
+[1.18.111]: https://github.com/jwh3times/magic-agenda/compare/v1.18.110...v1.18.111
 [1.18.110]: https://github.com/jwh3times/magic-agenda/compare/v1.18.109...v1.18.110
 [1.18.109]: https://github.com/jwh3times/magic-agenda/compare/v1.18.108...v1.18.109
 [1.18.108]: https://github.com/jwh3times/magic-agenda/compare/v1.18.107...v1.18.108
