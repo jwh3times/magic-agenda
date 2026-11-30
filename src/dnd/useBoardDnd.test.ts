@@ -291,4 +291,21 @@ describe('useBoardDnd putting lanes back where the drag found them (#595)', () =
     expect(lanes.inbox.scrollTop).toBe(0)
     expect(lanes.dropped.scrollTop).toBe(20)
   })
+
+  it('puts lanes back after every drag, not only the first', () => {
+    const lanes = { inbox: lane('inbox'), day: lane('2026-07-02') }
+    const reorder = { previewReorder: vi.fn(), persistReorder: vi.fn(), cancelReorder: vi.fn() }
+    const { result } = renderHook(() => useBoardDnd('calendar', [inboxTask()], reorder))
+
+    act(() => result.current.onDragStart(startEvt))
+    act(() => result.current.onDragCancel())
+
+    act(() => result.current.onDragStart(startEvt))
+    lanes.inbox.scrollTop = 15
+    lanes.day.scrollTop = 30
+    act(() => result.current.onDragCancel())
+
+    expect(lanes.inbox.scrollTop).toBe(0)
+    expect(lanes.day.scrollTop).toBe(0)
+  })
 })
