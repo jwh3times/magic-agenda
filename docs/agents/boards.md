@@ -404,8 +404,10 @@ nothing new. Covered by `tests/rls/task_assignee.test.ts` and `src/components/as
 ## Board Invitations: a link, a verified email, and limits enforced under the lock (#436)
 
 `public.board_invitations` and its commands shipped dark; the UI landed with #437 and the
-`board-sharing` flag has been on since 2026-09-29. The commands still hold with the flag off. Delivery in v1 is an **Owner-delivered link** — the app sends no
-email (#444 is deferred), and the row is the same whichever way it is delivered.
+`board-sharing` flag has been on since 2026-09-29. The commands still hold with the flag off.
+Delivery is an **Owner-delivered link**, and the row is the same whichever way it is delivered.
+The app sends no email: app-sent invitation email was considered in #444 and closed as not
+planned.
 
 - **`create_invitation(board, email, role)`** (current Owner only) returns a token **once**: 32
   bytes from `extensions.gen_random_bytes`, base64url. Only `sha256(token)` is stored
