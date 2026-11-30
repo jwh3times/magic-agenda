@@ -5,8 +5,8 @@ Two pure modules, then thin wiring. `src/dnd/reorder.ts` is the **splice math** 
 It also holds `revertPreview`, which takes that math back out when a drag is cancelled.
 `src/dnd/resolveDrop.ts` is **every decision** — `modeForView`, `containerOf`, `isBelowOver`,
 `insertionIndex`, and the `resolveDrop` session reducer that accumulates `touched` and `didMove`.
-Neither imports `@dnd-kit/core`. `src/dnd/useBoardDnd.ts` is now only sensors, event mapping, and
-React state.
+Neither imports `@dnd-kit/core`. `src/dnd/useBoardDnd.ts` is now only sensors, event mapping,
+React state, and putting lanes' scroll back after a drag (`src/dnd/laneScroll.ts`, below).
 
 The seam moved here in v1.2.56, and the reason is worth keeping: it had been drawn at "pure vs
 impure" rather than "hard vs easy", so the tested half was the easy half. `reorder.ts` had 17 tests
@@ -41,6 +41,17 @@ a cancel would then put back on screen the placement it replaced, so the screen 
 disagree. The notice shows over an undo offer without losing it, and goes when the drag ends. Dragging
 is also off behind an open editor, which has no focus trap, so an editor save never meets a preview.
 Any new action that writes Task rows and can be reached during a drag needs the same guard.
+
+**A drag puts back the lanes it scrolled (#595).** Every lane's card list scrolls on its own, and
+dnd-kit's auto-scroll scrolls whichever lane is under the pointer, which a crowded day needs while
+placing a card. Nothing scrolled them back, so a fast sweep across crowded Calendar days left cells
+scrolled with a title partly hidden. Now `DropLane` marks its element with `data-drop-lane` (the
+lane id), `onDragStart` records every lane's `scrollTop`, and the end of the drag puts them back:
+all of them on a cancel, and all but the lane the dragged Task settled in on a drop, since that
+scroll is where the person put the card. The put-back runs in a layout effect after the commit that
+ends the drag, so the lanes it writes already show the final placement. That timing follows the
+brief rather than a measured failure: in Chromium a synchronous put-back ended in the same place.
+Auto-scroll itself is unchanged; turning it off for day cells was considered and rejected.
 
 `useBoardDnd` must be given the **unfiltered** board, even though views render `visibleTasks`.
 Passing the filtered list would corrupt data rather than merely narrow the drag: `persistReorder`

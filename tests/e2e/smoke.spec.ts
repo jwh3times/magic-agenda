@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { seedBoard, SEEDED_TITLES } from './fixtures/seedBoard'
+import { crowdTitle, seedBoard, SEEDED_TITLES } from './fixtures/seedBoard'
 import { testBoardId, testClient } from './fixtures/supabase'
 import { hoverRetry } from '../../scripts/hover-retry'
 
@@ -306,6 +306,64 @@ test.describe('cancelling a drag (#583)', () => {
     await expect.poll(() => savedDay(SCHEDULED)).toBe(todaysDay())
 
     expect(await savedDay(UNSCHEDULED)).toBeNull()
+  })
+
+  test.describe('lanes a drag scrolled are put back afterwards (#595)', () => {
+    // Four cards in today's cell, so it still scrolls once the carried card has moved on.
+    async function openCrowded(page: Page) {
+      await seedBoard({ view: 'calendar', crowd: 3 })
+      await page.goto('/')
+      await expect(inbox(page).getByText(UNSCHEDULED)).toBeVisible()
+      await expect(page.getByText(crowdTitle(3), { exact: true })).toBeAttached()
+    }
+
+    /**
+     * The scroll position of today's cell, found as the nearest scrolling ancestor of a card in it.
+     * With `to: 'bottom'` it first scrolls the cell to its end, standing in for the auto-scroll a
+     * fast sweep leaves behind: how far a real sweep scrolls depends on its speed.
+     */
+    const todaysCellScroll = (page: Page, to?: 'bottom') =>
+      page.getByText(FIRST, { exact: true }).evaluate((card, to) => {
+        let el = card.parentElement
+        while (el && getComputedStyle(el).overflowY !== 'auto') el = el.parentElement
+        if (!el) throw new Error('the card has no scrolling ancestor')
+        if (to === 'bottom') el.scrollTop = el.scrollHeight
+        return el.scrollTop
+      }, to)
+
+    async function scrollTodaysCellMidDrag(page: Page) {
+      const before = await todaysCellScroll(page)
+      await hoverOutOfInbox(
+        page,
+        page.getByText(crowdTitle(1), { exact: true }),
+        TODAYS_LANE_NAME.calendar,
+      )
+      expect(await todaysCellScroll(page, 'bottom')).toBeGreaterThan(before)
+      return before
+    }
+
+    test('a drop elsewhere puts back a cell the drag crossed', async ({ page }) => {
+      await openCrowded(page)
+      const before = await scrollTodaysCellMidDrag(page)
+
+      const onto = await centre(page.getByText(SCHEDULED, { exact: true }))
+      await page.mouse.move(onto.x, onto.y, { steps: 12 })
+      await page.mouse.up()
+      await expect.poll(() => savedDay(UNSCHEDULED)).not.toBeNull()
+
+      await expect.poll(() => todaysCellScroll(page)).toBe(before)
+    })
+
+    test('a cancel puts back a cell the drag scrolled', async ({ page }) => {
+      await openCrowded(page)
+      const before = await scrollTodaysCellMidDrag(page)
+
+      await page.keyboard.press('Escape')
+      await page.mouse.up()
+      await expect(inbox(page).getByText(UNSCHEDULED)).toBeVisible()
+
+      await expect.poll(() => todaysCellScroll(page)).toBe(before)
+    })
   })
 })
 

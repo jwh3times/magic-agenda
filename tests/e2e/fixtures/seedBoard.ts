@@ -70,7 +70,16 @@ export interface SeedOptions {
    * Completed card asks for one.
    */
   completed?: boolean
+  /**
+   * Seeds this many more Tasks on the anchor day, so that its Calendar cell scrolls (#595). None by
+   * default, for the same reason as `completed`: every scan's and canary's counts are measured
+   * against the three shared rows.
+   */
+  crowd?: number
 }
+
+/** Titles of the Tasks `crowd` adds to the anchor day, in order. */
+export const crowdTitle = (n: number): string => `Crowded day ${n}`
 
 const utcToday = (): string => new Date().toISOString().slice(0, 10)
 
@@ -98,7 +107,13 @@ async function seedSession(): Promise<{ client: SupabaseClient; userId: string; 
 }
 
 export async function seedBoard(options: SeedOptions = {}): Promise<void> {
-  const { theme = 'cork', view = 'calendar', anchor = utcToday(), completed = false } = options
+  const {
+    theme = 'cork',
+    view = 'calendar',
+    anchor = utcToday(),
+    completed = false,
+    crowd = 0,
+  } = options
   const { client, userId, boardId } = await seedSession()
 
   const { error: deleteError } = await client.from('tasks').delete().eq('board_id', boardId)
@@ -135,6 +150,16 @@ export async function seedBoard(options: SeedOptions = {}): Promise<void> {
       status: 'todo',
       color: 'mint',
     },
+    // Every row names the same columns: PostgREST sends NULL for a key some rows of a batch omit.
+    ...Array.from({ length: crowd }, (_, i) => ({
+      id: `00000000-0000-4000-8000-0000000c${String(i + 1).padStart(4, '0')}`,
+      board_id: boardId,
+      title: crowdTitle(i + 1),
+      day: anchor,
+      order_index: i + 1,
+      status: 'todo',
+      color: 'yellow',
+    })),
   ])
   if (insertError) throw new Error(`seed: inserting tasks failed: ${insertError.message}`)
 
