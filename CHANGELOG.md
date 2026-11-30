@@ -13,6 +13,17 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.113] - 2026-11-30
+
+### Docs
+
+- **The Doc map now marks the private companion's evidence log `amend-only` (#751).** The log of
+  external mutations fell under the unmarked catch-all for the companion's other files, so a
+  scoped docs refresh read a dated entry that later work had overtaken as drift to reword. It now
+  has its own entry: a changed conclusion goes in a dated amendment, a new entry is written at the
+  end of a session for each external mutation, and what to do next stays in issues and on the
+  board.
+
 ## [1.18.112] - 2026-11-30
 
 ### Changed
@@ -6900,7 +6911,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.112...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.113...HEAD
+[1.18.113]: https://github.com/jwh3times/magic-agenda/compare/v1.18.112...v1.18.113
 [1.18.112]: https://github.com/jwh3times/magic-agenda/compare/v1.18.111...v1.18.112
 [1.18.111]: https://github.com/jwh3times/magic-agenda/compare/v1.18.110...v1.18.111
 [1.18.110]: https://github.com/jwh3times/magic-agenda/compare/v1.18.109...v1.18.110
