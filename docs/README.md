@@ -1,6 +1,6 @@
 # docs/
 
-Mostly historical planning artifacts, plus one directory that is the opposite — read the distinction
+Mostly historical planning artifacts, plus directories that are the opposite — read the distinction
 before editing anything here.
 
 **Historical — not living documentation.** Dated point-in-time records, kept to show how something
@@ -11,6 +11,8 @@ was built. Do not update them to match current code.
   some guidance was superseded by later plans. They are kept as a record of how features were built,
   not updated to match current code.
 - `specs/` — dated design specs that preceded those plans, same lifecycle.
+- `superpowers/` — more dated plans and specs, in their own `plans/` and `specs/` subfolders. Same
+  lifecycle as `plans/` and `specs/`.
 - `research/` — dated investigations answering a question at a point in time. Same lifecycle: a
   research note records what was true when it was written and is superseded by later work rather
   than edited to stay current.
@@ -28,6 +30,10 @@ was built. Do not update them to match current code.
 - `adr/` — architecture decision records: numbered, permanent notes on decisions that are hard to
   reverse and surprising without their rationale. Unlike a plan, an ADR is not superseded by the
   code moving on; it is superseded only by another ADR that says so.
+- `cloudflare/` — `production-redirects.json`, the desired configuration of the production
+  account-level Bulk Redirects. It is a record, not a deployment: merging a change to it changes
+  nothing at the edge. The [canonical-host runbook](runbooks/canonical-host.md) is how it is applied
+  and how the live redirects are checked. Keep it matching what production is meant to serve.
 
 Living documentation lives at the repository root: [README.md](../README.md) (humans, setup,
 deployment), [AGENTS.md](../AGENTS.md) (coding agents — the map; `CLAUDE.md` imports it, and its
