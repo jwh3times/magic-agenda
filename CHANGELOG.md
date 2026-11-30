@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.110] - 2026-11-30
+
+### Changed
+
+- Take the latest shared skills and scripts from `jwh3times/skills` (#749)
+
 ## [1.18.109] - 2026-11-30
 
 ### Docs
@@ -6882,7 +6888,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.109...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.110...HEAD
+[1.18.110]: https://github.com/jwh3times/magic-agenda/compare/v1.18.109...v1.18.110
 [1.18.109]: https://github.com/jwh3times/magic-agenda/compare/v1.18.108...v1.18.109
 [1.18.108]: https://github.com/jwh3times/magic-agenda/compare/v1.18.107...v1.18.108
 [1.18.107]: https://github.com/jwh3times/magic-agenda/compare/v1.18.106...v1.18.107
