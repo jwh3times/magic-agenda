@@ -63,6 +63,9 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   added or its lifecycle changes.
 - `docs/runbooks/*.md` — living operational procedures, trusted under pressure. **When:** the
   system a runbook describes changes, in the same PR.
+- `docs/cloudflare/production-redirects.json` — the desired production Bulk Redirects, applied by
+  hand through `docs/runbooks/canonical-host.md`; a merge does not deploy it. **When:** the intended
+  production redirects change, together with that runbook.
 - `.github/PULL_REQUEST_TEMPLATE.md` — the PR body's sections. **When:** the development flow's
   linking rule changes.
 - `.claude/agents/code-reviewer.md` — the reviewer subagent's correctness rules. **When:** the
