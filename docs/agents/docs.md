@@ -96,6 +96,10 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
 - `private/YYYY-MM-DD-*.md` — dated evidence: security reviews, decision records, threat models.
   `amend-only`: extend the amendment section, never rewrite the body. Create one only for a new
   review or decision, never for session notes.
+- `private/IMPLEMENTATION-STATUS.md` — the evidence log of external mutations. `amend-only`: never
+  rewrite an entry; a changed conclusion goes in a dated amendment to it. **When:** at the end of a
+  session: a dated entry for each external mutation, and for evidence that answers an earlier
+  entry's open caveat. Never what to do next: that lives in issues and on the board.
 - `private/**/*.md` otherwise — confidential procedures and evidence, under
   `private/OPERATING-POLICY.md`. **When:** a private procedure changes.
 
