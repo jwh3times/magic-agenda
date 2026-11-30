@@ -13,6 +13,17 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.108] - 2026-11-30
+
+### Security
+
+- **Only workflows on `main` can read the release App's private key.** The key that lets the
+  `Version` workflow push its stamp commit past the `main` ruleset was a repository secret, which a
+  workflow on any branch could read. It is now a secret of the `release` environment, whose
+  deployment-branch policy admits only `main`, and the `Version` job runs in that environment. The
+  environment and its policy are set in repository settings. `docs/agents/releases.md` says where
+  the key lives.
+
 ## [1.18.107] - 2026-11-29
 
 ### Fixed
@@ -6861,7 +6872,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.107...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.108...HEAD
+[1.18.108]: https://github.com/jwh3times/magic-agenda/compare/v1.18.107...v1.18.108
 [1.18.107]: https://github.com/jwh3times/magic-agenda/compare/v1.18.106...v1.18.107
 [1.18.106]: https://github.com/jwh3times/magic-agenda/compare/v1.18.105...v1.18.106
 [1.18.105]: https://github.com/jwh3times/magic-agenda/compare/v1.18.104...v1.18.105
