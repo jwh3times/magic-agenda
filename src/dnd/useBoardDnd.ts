@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   KeyboardCode,
   KeyboardSensor,
@@ -15,8 +15,10 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { Task, ViewName } from '../types/task'
 import type { TaskBoard } from '../data/taskBoardContext'
 import { phoneCalendarCollision } from './phoneDrag'
+import { restoreLaneScroll, snapshotLaneScroll, type LaneScrollSnapshot } from './laneScroll'
 import {
   beginDrag,
+  containerOf,
   isDropTarget,
   laneOfDroppable,
   modeForView,
@@ -105,6 +107,17 @@ export function useBoardDnd(
   const [overTargetLane, setOverTargetLane] = useState<string | null>(null)
   // A ref, not state: a drag mutates this many times per second and none of it should render.
   const session = useRef<DragSession | null>(null)
+  // Where every lane was scrolled when the drag began, put back when it ends (#595). The put-back
+  // waits for the commit that ends the drag, so the lanes it writes already show the final
+  // placement rather than the hover's. In Chromium a synchronous put-back ended in the same place.
+  const laneScroll = useRef<LaneScrollSnapshot>([])
+  const pendingRestore = useRef<{ keep: string | null } | null>(null)
+  useLayoutEffect(() => {
+    if (!pendingRestore.current) return
+    restoreLaneScroll(laneScroll.current, pendingRestore.current.keep)
+    pendingRestore.current = null
+    laneScroll.current = []
+  })
 
   // Mouse drags start after a small movement; touch drags need a long-press so that a plain
   // swipe on a card still scrolls the board (paired with touchAction:'manipulation' on cards).
@@ -132,6 +145,7 @@ export function useBoardDnd(
     setActiveId(id)
     setActiveWidth(e.active.rect.current.initial?.width)
     session.current = beginDrag(tasks, id, mode)
+    laneScroll.current = snapshotLaneScroll()
   }
 
   // Cross-lane relocation happens live as you hover a different lane, except over a phone grid cell
@@ -156,11 +170,13 @@ export function useBoardDnd(
       const input = dropInput(e, 'drop')
       const step = resolveDrop(current, tasks, input)
       const settled = step?.session ?? current
+      const settledTasks = step?.tasks ?? tasks
       // Undo is armed by the first preview of a drag, and a drop-only move has had none. Without this
       // it would be the one cross-lane move that offers no Undo.
       if (step && input.dropOnly) previewReorder(step.tasks)
-      if (settled.didMove)
-        void persistReorder(step?.tasks ?? tasks, [...settled.touched], settled.mode)
+      if (settled.didMove) void persistReorder(settledTasks, [...settled.touched], settled.mode)
+      // The lane the card settled in keeps the scroll the drag left: that is where it was put.
+      pendingRestore.current = { keep: containerOf(settledTasks, current.activeId, mode) }
     }
     reset()
   }
@@ -169,6 +185,7 @@ export function useBoardDnd(
   // drag on that lane would save it, because a write covers the whole lane.
   const onDragCancel = () => {
     if (session.current?.didMove) cancelReorder()
+    pendingRestore.current = { keep: null }
     reset()
   }
 

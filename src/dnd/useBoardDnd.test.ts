@@ -1,7 +1,8 @@
 import { renderHook, act } from '@testing-library/react'
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { useBoardDnd } from './useBoardDnd'
 import { dropTargetId } from './resolveDrop'
+import { LANE_ATTRIBUTE } from './laneScroll'
 import { NO_RECUR, type Task } from '../types/task'
 import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core'
 
@@ -192,5 +193,119 @@ describe('useBoardDnd over a phone grid cell or the Inbox tab', () => {
     act(() => result.current.onDragStart(startEvt))
     act(() => result.current.onDragEnd(endEvt(dropTargetId(DAY))))
     expect(calls).toEqual(['preview', 'persist'])
+  })
+})
+
+describe('useBoardDnd putting lanes back where the drag found them (#595)', () => {
+  function lane(id: string): HTMLElement {
+    const el = document.createElement('div')
+    el.setAttribute(LANE_ATTRIBUTE, id)
+    document.body.append(el)
+    return el
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
+
+  /** Carries t1 out of the Inbox across July 3 into July 2, scrolling all three on the way. */
+  function carryAcrossTwoDays() {
+    const lanes = { inbox: lane('inbox'), crossed: lane('2026-07-03'), dropped: lane('2026-07-02') }
+    let tasks: Task[] = [inboxTask()]
+    const previewReorder = vi.fn((u: Task[] | ((p: Task[]) => Task[])) => {
+      tasks = typeof u === 'function' ? u(tasks) : u
+    })
+    const reorder = { previewReorder, persistReorder: vi.fn(), cancelReorder: vi.fn() }
+    const hook = renderHook(
+      ({ tasks }: { tasks: Task[] }) => useBoardDnd('calendar', tasks, reorder),
+      {
+        initialProps: { tasks },
+      },
+    )
+
+    act(() => hook.result.current.onDragStart(startEvt))
+    act(() => hook.result.current.onDragOver(overEvt('2026-07-03')))
+    hook.rerender({ tasks })
+    act(() => hook.result.current.onDragOver(overEvt('2026-07-02')))
+    hook.rerender({ tasks })
+    lanes.inbox.scrollTop = 15
+    lanes.crossed.scrollTop = 30
+    lanes.dropped.scrollTop = 20
+    return { ...hook, lanes }
+  }
+
+  it('restores every lane but the one the card was dropped into', () => {
+    const { result, lanes } = carryAcrossTwoDays()
+
+    act(() => result.current.onDragEnd(endEvt('t1')))
+
+    expect(lanes.inbox.scrollTop).toBe(0)
+    expect(lanes.crossed.scrollTop).toBe(0)
+    expect(lanes.dropped.scrollTop).toBe(20)
+  })
+
+  it('restores every lane on a cancel, the one the card started in included', () => {
+    const { result, lanes } = carryAcrossTwoDays()
+
+    act(() => result.current.onDragCancel())
+
+    expect(lanes.inbox.scrollTop).toBe(0)
+    expect(lanes.crossed.scrollTop).toBe(0)
+    expect(lanes.dropped.scrollTop).toBe(0)
+  })
+
+  it('keeps the Kanban column the card was dropped into, by its Workflow Status', () => {
+    const lanes = { from: lane('todo'), to: lane('doing') }
+    let tasks: Task[] = [inboxTask()]
+    const previewReorder = vi.fn((u: Task[] | ((p: Task[]) => Task[])) => {
+      tasks = typeof u === 'function' ? u(tasks) : u
+    })
+    const reorder = { previewReorder, persistReorder: vi.fn(), cancelReorder: vi.fn() }
+    const { result, rerender } = renderHook(
+      ({ tasks }: { tasks: Task[] }) => useBoardDnd('kanban', tasks, reorder),
+      { initialProps: { tasks } },
+    )
+
+    act(() => result.current.onDragStart(startEvt))
+    act(() => result.current.onDragOver(overEvt('doing')))
+    rerender({ tasks })
+    lanes.from.scrollTop = 15
+    lanes.to.scrollTop = 20
+    act(() => result.current.onDragEnd(endEvt('t1')))
+
+    expect(lanes.from.scrollTop).toBe(0)
+    expect(lanes.to.scrollTop).toBe(20)
+  })
+
+  it('keeps the lane a drop-only move settles in, which no hover reached first', () => {
+    const lanes = { inbox: lane('inbox'), dropped: lane('2026-07-02') }
+    const reorder = { previewReorder: vi.fn(), persistReorder: vi.fn(), cancelReorder: vi.fn() }
+    // The phone grid: a cell only reports itself, and the move happens at the drop.
+    const { result } = renderHook(() => useBoardDnd('calendar', [inboxTask()], reorder, true))
+
+    act(() => result.current.onDragStart(startEvt))
+    lanes.inbox.scrollTop = 15
+    lanes.dropped.scrollTop = 20
+    act(() => result.current.onDragEnd(endEvt(dropTargetId('2026-07-02'))))
+
+    expect(lanes.inbox.scrollTop).toBe(0)
+    expect(lanes.dropped.scrollTop).toBe(20)
+  })
+
+  it('puts lanes back after every drag, not only the first', () => {
+    const lanes = { inbox: lane('inbox'), day: lane('2026-07-02') }
+    const reorder = { previewReorder: vi.fn(), persistReorder: vi.fn(), cancelReorder: vi.fn() }
+    const { result } = renderHook(() => useBoardDnd('calendar', [inboxTask()], reorder))
+
+    act(() => result.current.onDragStart(startEvt))
+    act(() => result.current.onDragCancel())
+
+    act(() => result.current.onDragStart(startEvt))
+    lanes.inbox.scrollTop = 15
+    lanes.day.scrollTop = 30
+    act(() => result.current.onDragCancel())
+
+    expect(lanes.inbox.scrollTop).toBe(0)
+    expect(lanes.day.scrollTop).toBe(0)
   })
 })

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { LANE_ATTRIBUTE } from './laneScroll'
 
 /**
  * A droppable container (a day cell's notes area, the inbox, or a kanban column list) that also
@@ -19,8 +20,10 @@ export function DropLane({
   children: ReactNode
 }) {
   const { setNodeRef } = useDroppable({ id })
+  // Lets a drag put this lane's scroll back when it ends (#595).
+  const laneMark = { [LANE_ATTRIBUTE]: id }
   return (
-    <div ref={setNodeRef} style={style}>
+    <div ref={setNodeRef} style={style} {...laneMark}>
       <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
         {children}
       </SortableContext>
