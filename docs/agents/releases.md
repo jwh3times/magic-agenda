@@ -6,11 +6,13 @@ changing a workflow that gates a merge.
 `main` is **protected: PR-only, no direct pushes** (no admin bypass). Land changes via a branch + PR.
 The ruleset's one bypass actor is the release GitHub App, "Always allow", so `Version` can push its
 stamp commit; nothing else pushes to `main`.
+
 The App's private key, `RELEASE_APP_PRIVATE_KEY`, is an environment secret of the `release`
 environment, and `Version`'s job declares `environment: release`. The environment's
 deployment-branch policy admits only `main`, so a workflow on another branch cannot read the key, as
 it could a repository secret. The environment, its policy and the secret are set in repository
 settings, not in code.
+
 The nine required status checks are `Format`, `Test`, `Build`, `Functions`, `Agents`, `Changelog`,
 `Config`, `RLS`, and `E2E`. These checks and the CodeQL gate must pass, and review threads must be
 resolved before merge (0 approvals required, so you can self-merge once green). The
