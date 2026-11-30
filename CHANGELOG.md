@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.109] - 2026-11-30
+
+### Docs
+
+- **The Boards guide no longer calls app-sent invitation email deferred (#746).** Its Board
+  Invitations paragraph said the app sends no email because #444 was deferred, but #444 was closed
+  as not planned on 2026-11-29. It now states that delivery is an Owner-delivered link, with no
+  "in v1" qualifier implying a later delivery method, and that app-sent email was considered in
+  #444 and closed as not planned.
+
 ## [1.18.108] - 2026-11-30
 
 ### Security
@@ -6872,7 +6882,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.108...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.109...HEAD
+[1.18.109]: https://github.com/jwh3times/magic-agenda/compare/v1.18.108...v1.18.109
 [1.18.108]: https://github.com/jwh3times/magic-agenda/compare/v1.18.107...v1.18.108
 [1.18.107]: https://github.com/jwh3times/magic-agenda/compare/v1.18.106...v1.18.107
 [1.18.106]: https://github.com/jwh3times/magic-agenda/compare/v1.18.105...v1.18.106
