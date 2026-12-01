@@ -81,7 +81,9 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
 - `CLAUDE.md` — only an `@AGENTS.md` import; `npm run check:claude-md` fails without it. `frozen`.
 - `CONTEXT.md` — the domain glossary, maintained through `domain-modeling` (`docs/agents/domain.md`).
   `frozen` for this skill: report a term the code contradicts instead of editing it.
-- `docs/adr/*.md` — accepted decisions, superseded only by another ADR. `frozen`.
+- `docs/adr/*.md` — accepted decisions, superseded only by another ADR, maintained through
+  `domain-modeling` (`docs/agents/domain.md`). `frozen` for this skill: report a contradiction with
+  the code instead of editing it.
 - `.out-of-scope/*.md` — rejected enhancement requests, one file per concept, kept by `/triage`
   (`.agents/skills/triage/OUT-OF-SCOPE.md`). `frozen` for this skill.
 - `docs/plans/`, `docs/specs/`, `docs/superpowers/` — dated historical records. `frozen`.
