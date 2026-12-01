@@ -148,7 +148,8 @@ Rules for this pipeline:
 - `skills-lock.json` at the repo root is the skills-sync tool's own lockfile (source repo + commit
   hash per installed skill) — committed as installer metadata, untouched by `sync-agents.mjs` and read by `check-skills.mjs`.
 
-Completed implementation plans are archived under `docs/plans/` and `docs/specs/` (see
+Completed implementation plans are archived under `docs/plans/`, `docs/specs/` and
+`docs/superpowers/` (see
 `docs/README.md`) — they are dated historical records of shipped work, not living documentation;
 do not update them to match current code. `docs/runbooks/` is the exception: those are **living**
 operational procedures and must be updated in the same PR as whatever they describe.
