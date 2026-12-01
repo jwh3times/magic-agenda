@@ -21,9 +21,10 @@ was built. Do not update them to match current code.
 **Living — keep current.**
 
 - `agents/` — the area guides `AGENTS.md` points at, plus the process docs the engineering skills
-  read (such as the issue tracker, triage labels, domain docs, human follow-up and development flow). Each guide is the **canonical**
-  account of its area, not a summary of one: `AGENTS.md` holds what applies to every change and
-  delegates the rest here. Change an area, change its guide in the same PR.
+  read (such as the issue tracker, triage labels, domain docs, human follow-up and development
+  flow). Each guide is the **canonical** account of its area, not a summary of one: `AGENTS.md`
+  holds what applies to every change and delegates the rest here. Change an area, change its guide
+  in the same PR.
 - `runbooks/` — operational procedures you follow when something has gone wrong, or is about to.
   These are undated and **must** track the current system: a stale runbook is worse than none,
   because it is trusted under pressure. If you change what a runbook describes, change the runbook
