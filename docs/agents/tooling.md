@@ -151,8 +151,11 @@ Rules for this pipeline:
 Completed implementation plans are archived under `docs/plans/`, `docs/specs/` and
 `docs/superpowers/` (see
 `docs/README.md`) — they are dated historical records of shipped work, not living documentation;
-do not update them to match current code. `docs/runbooks/` is the exception: those are **living**
-operational procedures and must be updated in the same PR as whatever they describe.
+do not update them to match current code. They are not the only historical folders
+(`docs/research/` is another), and not every folder is historical: `docs/README.md` says which
+folders under `docs/` are dated records and which are **living** documentation kept current.
+`docs/runbooks/` is one of the living ones: those operational procedures must be updated in the
+same PR as whatever they describe.
 
 ## MCP servers
 
