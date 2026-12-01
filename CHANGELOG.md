@@ -13,6 +13,18 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.115] - 2026-11-30
+
+### Docs
+
+- **`docs/agents/tooling.md` no longer calls `docs/runbooks/` the only living folder under `docs/`
+  (#757).** It called runbooks "the exception" to the archived plans and specs, while
+  `docs/README.md` lists four living folders: `agents/`, `runbooks/`, `adr/` and `cloudflare/`. The
+  paragraph now says that `docs/research/` is historical too, that several folders are living, and
+  that `docs/README.md` says which are which, without repeating that list. It keeps the rule that a
+  runbook changes in the same PR as what it describes. In `docs/README.md`, the `agents/` bullet's
+  list of process docs now reads as examples ("such as"), since it names only five of them.
+
 ## [1.18.114] - 2026-11-30
 
 ### Docs
@@ -6924,7 +6936,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.114...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.115...HEAD
+[1.18.115]: https://github.com/jwh3times/magic-agenda/compare/v1.18.114...v1.18.115
 [1.18.114]: https://github.com/jwh3times/magic-agenda/compare/v1.18.113...v1.18.114
 [1.18.113]: https://github.com/jwh3times/magic-agenda/compare/v1.18.112...v1.18.113
 [1.18.112]: https://github.com/jwh3times/magic-agenda/compare/v1.18.111...v1.18.112
