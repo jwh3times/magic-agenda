@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.117] - 2026-12-03
+
+### Changed
+
+- chore(deps): bump `terser` from `5.49.0` to `5.51.4` (#760)
+
 ## [1.18.116] - 2026-12-03
 
 ### Internal
@@ -6950,7 +6956,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.116...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.117...HEAD
+[1.18.117]: https://github.com/jwh3times/magic-agenda/compare/v1.18.116...v1.18.117
 [1.18.116]: https://github.com/jwh3times/magic-agenda/compare/v1.18.115...v1.18.116
 [1.18.115]: https://github.com/jwh3times/magic-agenda/compare/v1.18.114...v1.18.115
 [1.18.114]: https://github.com/jwh3times/magic-agenda/compare/v1.18.113...v1.18.114
