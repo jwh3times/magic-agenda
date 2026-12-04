@@ -63,18 +63,49 @@ this file holds the traps, most of them on the maintainer's Windows machine.
   field ownership, mappers) needs explicit `.ts` import specifiers, because Deno loads it
   ([Recurrence](recurrence.md)).
 
+## Ports
+
+The maintainer runs several repositories at once, so each owns a fixed set of host ports. The
+machine-wide map is `C:\dev\PORTS.md` on the maintainer's Windows machine; this section is the
+repository's own record and stands without it. This repository is **slot 3**, holds **Supabase
+block k=0 (54320–54329)**, and owns the **private block 41300–41399**. A new port (a test server, a
+stub, an inspector) takes the lowest unused number in the private block and is added here. Never
+bind a port outside this list, even one that looks idle.
+
+| Port  | Service                                                   | Set in                                                                                    |
+| ----- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 5473  | Vite dev server (`npm run dev`)                           | `vite.config.ts` `server.port`; `supabase/config.toml` `additional_redirect_urls`         |
+| 4473  | `vite preview`, served for E2E locally and in CI          | `vite.config.ts` `preview.port`; `scripts/e2e-local-setup.ts`; `.github/workflows/ci.yml` |
+| 54320 | Supabase shadow database (`db diff`)                      | `supabase/config.toml` `[db] shadow_port`                                                 |
+| 54321 | Supabase API (REST, Auth, Storage, Functions)             | `[api] port`                                                                              |
+| 54322 | Supabase Postgres                                         | `[db] port`                                                                               |
+| 54323 | Supabase Studio                                           | `[studio] port`                                                                           |
+| 54324 | Mailpit web UI                                            | `[local_smtp] port`                                                                       |
+| 54325 | Mailpit SMTP                                              | `[local_smtp] smtp_port`                                                                  |
+| 54326 | Mailpit POP3                                              | `[local_smtp] pop3_port`                                                                  |
+| 54327 | Analytics (Logflare)                                      | `[analytics] port`                                                                        |
+| 54328 | Edge-runtime Chrome inspector (instead of the CLI's 8083) | `[edge_runtime] inspector_port`                                                           |
+| 54329 | Connection pooler (disabled locally)                      | `[db.pooler] port`                                                                        |
+
+Vite sets `strictPort` for both servers, so a port already in use stops `npm run dev` or
+`vite preview` with an error instead of moving to the next port, where the auth redirect allow-list
+no longer matches. The slot's other ports (Postgres 5732–5734, pgAdmin 5350, app 8083) are reserved
+for this repository and unused. The `localhost:5473` redirect entry is in production's allow-list too,
+because `supabase/config.toml` is production config.
+
 ## The local stack
 
 - **Windows WinNAT can reserve every local Supabase port.** `supabase start` fails with `bind: An
 attempt was made to access a socket in a way forbidden` on 54322, and
   `netsh int ipv4 show excludedportrange protocol=tcp` shows a range such as 54216–54515. The fix is
   `net stop winnat` then `net start winnat` in an administrator shell. Never move the ports: they
-  live in `supabase/config.toml`, which is production config.
+  live in `supabase/config.toml`, which is production config, and the block is allocated to this
+  repository ([Ports](#ports)).
 - **`npm run test:rls:up` restores a cached stack and doesn't apply new migrations.**
   `npx supabase db reset` does; it targets the local stack by default since Supabase CLI v3.
-- **Stopping a background `vite preview` can leave its child listening on 4173**, so the next
+- **Stopping a background `vite preview` can leave its child listening on 4473**, so the next
   `--strictPort` preview fails while the old process serves whatever `dist/` now holds. Find it with
-  `netstat -ano | grep ":4173 .*LISTENING"` and stop it by PID.
+  `netstat -ano | grep ":4473 .*LISTENING"` and stop it by PID.
 - **Rehearsing TOTP needs no dependency.** About 20 lines of `node:crypto` (base32-decode the secret,
   HMAC-SHA1 over the big-endian 30-second counter, dynamic truncation) is a working generator;
   `supabase.auth.mfa.enroll` returns `totp.secret`. `tests/rls/helpers.ts` has the client and

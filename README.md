@@ -166,7 +166,7 @@ VITE_VAPID_PUBLIC_KEY=<your-public-vapid-key>
 ### 4. Configure auth
 
 For **your own** Supabase project: in the dashboard → **Authentication → URL Configuration**, add
-`http://localhost:5173/**` to the redirect allow‑list. For Google sign‑in, enable the Google provider
+`http://localhost:5473/**` to the redirect allow‑list. For Google sign‑in, enable the Google provider
 and add a Google Cloud OAuth client whose redirect URI is
 `https://<ref>.supabase.co/auth/v1/callback`.
 
@@ -180,7 +180,7 @@ and add a Google Cloud OAuth client whose redirect URI is
 ### 5. Run
 
 ```bash
-npm run dev      # start the dev server at http://localhost:5173
+npm run dev      # start the dev server at http://localhost:5473 (it fails if the port is taken)
 ```
 
 ## Scripts

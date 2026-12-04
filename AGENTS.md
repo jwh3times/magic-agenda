@@ -20,7 +20,7 @@ static legal pages `Privacy` / `Terms` (both rendered through
 ## Commands
 
 ```bash
-npm run dev            # Vite dev server at http://localhost:5173
+npm run dev            # Vite dev server at http://localhost:5473 (ports: docs/agents/local-runs.md#ports)
 npm run build          # tsc -b (typecheck) && vite build -> dist/
 npm test               # vitest run (all tests once)
 npm run test:watch     # vitest watch mode
@@ -215,7 +215,7 @@ the area it covers; do not rely on this page's summaries for it.
 - [**Merging**](docs/agents/merging.md) — reading CI, merging, everything "complete all follow ups"
   covers, several PRs at once, and dependency PRs.
 - [**Local runs**](docs/agents/local-runs.md) — judging a local result, formatting, Edge Functions,
-  the local stack, and the Windows machine's traps.
+  this repository's host ports, the local stack, and the Windows machine's traps.
 - [**Verification**](docs/agents/verification.md) — tests that pass for the wrong reason, and
   checking specs, records and claims before reporting them.
 

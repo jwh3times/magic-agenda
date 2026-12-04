@@ -113,9 +113,10 @@ openai_api_key = "env(OPENAI_API_KEY)"
 enabled = true
 # Port to use for the email testing server web interface.
 port = 54324
-# Uncomment to expose additional ports for testing user applications that send emails.
-# smtp_port = 54325
-# pop3_port = 54326
+# SMTP and POP3 ports for testing user applications that send emails. Set explicitly so the whole
+# 54320-54329 block is visible here (docs/agents/local-runs.md#ports).
+smtp_port = 54325
+pop3_port = 54326
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
@@ -152,12 +153,14 @@ enabled = false
 
 # Store analytical data in S3 for running ETL jobs over Iceberg Catalog
 # This feature is only available on the hosted platform.
-# Off on purpose, and this one does reach production. Analytics Buckets is a Pro feature, and the
-# move to Pro (2026-11-13) left it ON in production; nothing here uses it, so v1.18.47's Deploy
-# Auth Config pushed this `false` back (#663). Keep it off until a feature needs it.
+# This one reaches production: Deploy Auth Config pushes it on every config.toml change. Analytics
+# Buckets is a Pro feature. v1.18.47 pushed `false` after the move to Pro (#663), but production
+# has it ON again, and the maintainer chose (2026-12-03) to leave production as it is, so this
+# section matches it (including production's `max_namespaces` of 10) and a push changes nothing. Nothing here uses it yet. Turning it off is a deliberate
+# change of its own, and the `Config` job's preview shows it before merge.
 [storage.analytics]
-enabled = false
-max_namespaces = 5
+enabled = true
+max_namespaces = 10
 max_tables = 10
 max_catalogs = 2
 
@@ -169,7 +172,7 @@ max_catalogs = 2
 # this project's storage config contains `file_size_limit`, `s3_protocol` and `analytics` and **no
 # vector section at all**, so there is nothing remote for this flag to change. Vector Buckets is a
 # Pro feature, like `[storage.analytics]` above, and the project is on Pro now (2026-11-13), but
-# nothing here uses it either, so both Pro-only defaults stay off on purpose (#663).
+# nothing here uses it, so it stays off on purpose (#663).
 [storage.vector]
 enabled = false
 max_buckets = 10
@@ -201,7 +204,7 @@ additional_redirect_urls = [
   "https://magicagenda.app/**",
   "https://magic-agenda.pages.dev/**",
   "https://*.magic-agenda.pages.dev/**",
-  "http://localhost:5173/**",
+  "http://localhost:5473/**",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
@@ -432,8 +435,9 @@ enabled = true
 # `per_worker` (default) — enables hot reload during local development.
 # `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
 policy = "per_worker"
-# Port to attach the Chrome inspector for debugging edge functions.
-inspector_port = 8083
+# Port to attach the Chrome inspector for debugging edge functions. 54328 keeps it inside this
+# repo's Supabase port block instead of the CLI default 8083 (docs/agents/local-runs.md#ports).
+inspector_port = 54328
 # The Deno major version to use.
 deno_version = 2
 
