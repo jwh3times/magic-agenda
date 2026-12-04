@@ -113,9 +113,10 @@ openai_api_key = "env(OPENAI_API_KEY)"
 enabled = true
 # Port to use for the email testing server web interface.
 port = 54324
-# Uncomment to expose additional ports for testing user applications that send emails.
-# smtp_port = 54325
-# pop3_port = 54326
+# SMTP and POP3 ports for testing user applications that send emails. Set explicitly so the whole
+# 54320-54329 block is visible here (docs/agents/local-runs.md#ports).
+smtp_port = 54325
+pop3_port = 54326
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
@@ -201,7 +202,7 @@ additional_redirect_urls = [
   "https://magicagenda.app/**",
   "https://magic-agenda.pages.dev/**",
   "https://*.magic-agenda.pages.dev/**",
-  "http://localhost:5173/**",
+  "http://localhost:5473/**",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
@@ -432,8 +433,9 @@ enabled = true
 # `per_worker` (default) — enables hot reload during local development.
 # `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
 policy = "per_worker"
-# Port to attach the Chrome inspector for debugging edge functions.
-inspector_port = 8083
+# Port to attach the Chrome inspector for debugging edge functions. 54328 keeps it inside this
+# repo's Supabase port block instead of the CLI default 8083 (docs/agents/local-runs.md#ports).
+inspector_port = 54328
 # The Deno major version to use.
 deno_version = 2
 

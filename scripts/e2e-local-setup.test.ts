@@ -24,7 +24,7 @@ describe('local E2E setup', () => {
       VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
       VITE_SUPABASE_ANON_KEY: 'local-anon',
       VITE_TURNSTILE_SITE_KEY: TURNSTILE_TEST_SITE_KEY,
-      E2E_BASE_URL: 'http://127.0.0.1:4173',
+      E2E_BASE_URL: 'http://127.0.0.1:4473',
       E2E_SUPABASE_URL: 'http://127.0.0.1:54321',
       E2E_SUPABASE_ANON_KEY: 'local-anon',
       E2E_TEST_EMAIL: LOCAL_E2E_EMAIL,

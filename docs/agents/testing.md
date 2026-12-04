@@ -154,7 +154,7 @@ The preview command above is independently runnable and needs no account credent
 (`npx supabase db reset`, which targets the local stack by default since Supabase CLI v3; the
 restored backup does not), then provision the accounts with
 `GITHUB_ENV=<file> npx tsx scripts/e2e-local-setup.ts` and load that file into the shell. Build
-with those values, serve with `npx vite preview --host 127.0.0.1 --port 4173` (plain `vite preview`
+with those values, serve with `npx vite preview --host 127.0.0.1 --port 4473` (plain `vite preview`
 binds IPv6 localhost only), and run `npx playwright test --project=chromium`. **No reset was
 needed between runs when measured (#572):** three consecutive full `chromium` runs on one stack
 all passed on 2026-11-04, and the account kept its Board throughout. The failure #572 reported was

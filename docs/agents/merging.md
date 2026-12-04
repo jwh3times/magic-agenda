@@ -92,7 +92,7 @@ That phrase covers all of this, without asking between steps:
    afterwards, since the stamp commit lands after the merge. CodeQL and `Supabase Preview` run on
    the stamp commit too, by design: see [Required checks and releases](releases.md).
 3. Set the board item to Done.
-4. Tidy up: the branch, scratch files, a `vite preview` server on 4173, and the local stack if this
+4. Tidy up: the branch, scratch files, a `vite preview` server on 4473, and the local stack if this
    session started it.
 5. Search the private wiki for pages the change made stale, when one could be.
 6. File any finding or offer still open in the thread: an unanswered "want me to file X?" counts as

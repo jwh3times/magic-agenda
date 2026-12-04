@@ -12,6 +12,10 @@ const buildInfo: BuildInfo = process.env.VITEST
 // https://vite.dev/config/  +  https://vitest.dev/config/
 export default defineConfig({
   define: { __BUILD_INFO__: JSON.stringify(buildInfo) },
+  // This repo's port allocation (docs/agents/local-runs.md#ports). strictPort makes a collision fail
+  // at startup instead of drifting to the next port, where the auth redirect allow-list breaks.
+  server: { port: 5473, strictPort: true },
+  preview: { port: 4473, strictPort: true },
   plugins: [
     react(),
     VitePWA({
