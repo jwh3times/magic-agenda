@@ -153,11 +153,13 @@ enabled = false
 
 # Store analytical data in S3 for running ETL jobs over Iceberg Catalog
 # This feature is only available on the hosted platform.
-# Off on purpose, and this one does reach production. Analytics Buckets is a Pro feature, and the
-# move to Pro (2026-11-13) left it ON in production; nothing here uses it, so v1.18.47's Deploy
-# Auth Config pushed this `false` back (#663). Keep it off until a feature needs it.
+# This one reaches production: Deploy Auth Config pushes it on every config.toml change. Analytics
+# Buckets is a Pro feature. v1.18.47 pushed `false` after the move to Pro (#663), but production
+# has it ON again, and the maintainer chose (2026-12-03) to leave production as it is, so this
+# matches it and a push changes nothing. Nothing here uses it yet. Turning it off is a deliberate
+# change of its own, and the `Config` job's preview shows it before merge.
 [storage.analytics]
-enabled = false
+enabled = true
 max_namespaces = 5
 max_tables = 10
 max_catalogs = 2
@@ -170,7 +172,7 @@ max_catalogs = 2
 # this project's storage config contains `file_size_limit`, `s3_protocol` and `analytics` and **no
 # vector section at all**, so there is nothing remote for this flag to change. Vector Buckets is a
 # Pro feature, like `[storage.analytics]` above, and the project is on Pro now (2026-11-13), but
-# nothing here uses it either, so both Pro-only defaults stay off on purpose (#663).
+# nothing here uses it, so it stays off on purpose (#663).
 [storage.vector]
 enabled = false
 max_buckets = 10

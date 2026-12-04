@@ -6,4 +6,6 @@
   `localhost` redirect entry in `supabase/config.toml` moves from 5173 to 5473, which also changes
   production's allow-list on merge. The local Supabase stack keeps 54320–54329; Mailpit's SMTP and
   POP3 ports are now set explicitly and the edge-runtime inspector moves from 8083 to 54328.
+  `[storage.analytics] enabled` now matches production (on), so this merge's config push leaves
+  Analytics Buckets as they are.
   `docs/agents/local-runs.md` gains a Ports section listing every port and where it is set.
