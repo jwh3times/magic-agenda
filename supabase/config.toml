@@ -156,11 +156,11 @@ enabled = false
 # This one reaches production: Deploy Auth Config pushes it on every config.toml change. Analytics
 # Buckets is a Pro feature. v1.18.47 pushed `false` after the move to Pro (#663), but production
 # has it ON again, and the maintainer chose (2026-12-03) to leave production as it is, so this
-# matches it and a push changes nothing. Nothing here uses it yet. Turning it off is a deliberate
+# section matches it (including production's `max_namespaces` of 10) and a push changes nothing. Nothing here uses it yet. Turning it off is a deliberate
 # change of its own, and the `Config` job's preview shows it before merge.
 [storage.analytics]
 enabled = true
-max_namespaces = 5
+max_namespaces = 10
 max_tables = 10
 max_catalogs = 2
 
