@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.118] - 2026-12-03
+
+### Changed
+
+- chore(dev-deps): bump `cross-spawn` from `7.0.6` to `7.1.2` (#761)
+
 ## [1.18.117] - 2026-12-03
 
 ### Changed
@@ -6956,7 +6962,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.117...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.118...HEAD
+[1.18.118]: https://github.com/jwh3times/magic-agenda/compare/v1.18.117...v1.18.118
 [1.18.117]: https://github.com/jwh3times/magic-agenda/compare/v1.18.116...v1.18.117
 [1.18.116]: https://github.com/jwh3times/magic-agenda/compare/v1.18.115...v1.18.116
 [1.18.115]: https://github.com/jwh3times/magic-agenda/compare/v1.18.114...v1.18.115
