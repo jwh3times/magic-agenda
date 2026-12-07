@@ -108,8 +108,10 @@ Rules for this pipeline:
 - **Never "adapt" skill prose in transit.** A blind `CLAUDE.md` -> `AGENTS.md` substitution is what
   once produced "edit `AGENTS.md`, never add content to `AGENTS.md`". References to `CLAUDE.md` are
   correct as written for both tools, because it really does exist and really is just an import.
-- Of the Claude-only frontmatter keys, only the read-only fact is translated: `tools:` without any
-  file-writing tool becomes `sandbox_mode = "read-only"`. `model:`, `color:`, and the tool list
+- Of the Claude-only frontmatter keys, only the read-only fact is translated, and only as advice:
+  `tools:` without any file-writing tool opens `developer_instructions` with a line saying the
+  agent only reads. Nothing enforces it, since Codex runs a subagent in its parent's sandbox and
+  ignores a custom agent file's `sandbox_mode`. `model:`, `color:`, and the tool list
   itself are dropped (Claude's tiers name no Codex model; Codex uses
   `agents.default_subagent_model`). The instruction body is a TOML `'''` literal string, falling
   back to an escaped `"""` string only when the body contains `'''` or ends in a quote.
