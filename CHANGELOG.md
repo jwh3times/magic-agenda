@@ -13,6 +13,17 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.18.123] - 2026-12-07
+
+### Docs
+
+- **`docs/agents/tooling.md` no longer says a read-only Claude agent gets a read-only Codex
+  sandbox.** It said a `tools:` list without a file-writing tool becomes
+  `sandbox_mode = "read-only"` in the generated `.codex/agents/` file. The shared `sync-agents.mjs`
+  stopped writing that line (jwh3times/skills#145), since Codex runs a subagent in its parent's
+  sandbox and ignores the key. Such an agent is now told in its `developer_instructions` that it
+  only reads, which is advice, not enforcement.
+
 ## [1.18.122] - 2026-12-07
 
 ### Changed
@@ -6986,7 +6997,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.122...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.18.123...HEAD
+[1.18.123]: https://github.com/jwh3times/magic-agenda/compare/v1.18.122...v1.18.123
 [1.18.122]: https://github.com/jwh3times/magic-agenda/compare/v1.18.121...v1.18.122
 [1.18.121]: https://github.com/jwh3times/magic-agenda/compare/v1.18.120...v1.18.121
 [1.18.120]: https://github.com/jwh3times/magic-agenda/compare/v1.18.119...v1.18.120
