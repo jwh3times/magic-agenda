@@ -102,7 +102,10 @@ backup runs `db dump --remote`. The deprecated `--linked` / `--project-ref` form
 warn, and are not used here. Secrets referenced via `env(...)` in the file (`RESEND_API_KEY`,
 `GOOGLE_OAUTH_CLIENT_SECRET`, `TURNSTILE_SECRET_KEY`) exist only as repository secrets, used by both the `Config` and
 `Deploy Auth Config` jobs; `deploy-migrations.yml` and `deploy-functions.yml` also carry them so
-the CLI's config.toml parsing on every command can't fail on a missing var. **Never run
+the CLI's config.toml parsing on every command can't fail on a missing var. The `RESEND_API_KEY`
+that `send-daily-agenda` reads at run time is a different store: an Edge Function secret, set on
+the project rather than in Actions, so rotating one does not rotate the other
+([the Daily Agenda](pwa-offline.md#the-daily-agenda-770)). **Never run
 `supabase config push` locally** — it deploys straight to production, bypassing the PR preview.
 
 Turnstile has two distinct deployment inputs. `TURNSTILE_SECRET_KEY` is an Actions repository
