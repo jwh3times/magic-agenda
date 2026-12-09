@@ -194,6 +194,51 @@ provisioning a second secret for a job whose worst case is an idempotent, bounde
 `REMINDER_CRON_SECRET` after a rotation leaves the other one 401ing every run. The daily
 `sweep-attachments` job ([Boards](boards.md)) is a third consumer of the same two entries.
 
+### The Daily Agenda (#770)
+
+The Daily Agenda is an email, not a Reminder: once per local day, at the hour the Account chose
+(`user_settings.daily_agenda_hour`, NULL is off), it lists the not-Completed Tasks that would
+remind that Account, split into Today and Overdue. It shares no state with the Reminder ledger or
+push delivery. **Who a Task concerns is one rule for both:** `app_private.task_concerns_member()`
+holds the #441 predicate, and both `reminder_candidate_rows()` and `daily_agenda_candidate_rows()`
+call it. The preference trigger refuses a non-null hour without a concrete IANA Timezone, as it does
+for Reminders.
+
+`supabase/functions/send-daily-agenda` mirrors `send-reminders`: a pure planner (`domain.ts`), a
+store, a Resend mailer, and a bearer-checked handler. The planner opens a three-hour window at the
+chosen hour (forward through a spring-forward gap, via the shared Due Moment code), and checks
+yesterday's window as well as today's, since a 23:00 hour's window runs past local midnight.
+Overdue is decided at the send instant, so a Task due earlier today is listed as Overdue.
+`daily_agenda_candidate_rows()` offers an opted-in Account with no Task as one row with null Task
+columns, so its empty day is recorded rather than re-planned every run. Only confirmed addresses are
+offered.
+
+`daily_agenda_deliveries` is keyed by Account × local date, and that key is what holds the Daily
+Agenda to once a day whatever happens to the hour. Each row ends sent, or skipped as `empty`,
+`ineligible`, `late` or `failed`. A claim rechecks the Account's rows before sending, releases the
+row when the window has moved (an hour changed before anything went), and rewrites the window it
+stores. **The insert sets `next_attempt_at` from the sender's clock**: the column default is the
+database's `now()`, which runs later than the sender's `nowMs`, and the claim refused its own new
+row until the next run. No unit test reaches the store; it was checked against a local stack.
+
+Every send carries `Idempotency-Key: daily-agenda/<delivery id>`, which Resend keeps for 24 hours,
+longer than the window. Resend answers 409 for a key already used by a request that succeeded, so a
+409 is recorded as sent. `429`, `5xx` and no response are retried with backoff (5, 10, 20, 40
+minutes, five attempts, never past the window); any other status fails the day. The response body is
+never read, and the handler's response and logs carry counts only.
+
+`supabase/functions/daily-agenda-unsubscribe` is public (`verify_jwt = false`). The token,
+`_shared/agendaUnsubscribe.ts`, is an HMAC over the Account id under
+`DAILY_AGENDA_UNSUBSCRIBE_SECRET`, never expires, and can only clear that Account's hour. Only POST
+acts: the RFC 8058 one-click request from a mail app, or the app's confirm page. A GET, which mail
+scanners send on their own, is redirected to `/unsubscribe` and changes nothing. Every bad token
+gets the same 400.
+
+`send-daily-agenda` needs `RESEND_API_KEY` and `DAILY_AGENDA_UNSUBSCRIBE_SECRET` as runtime secrets,
+and refuses to claim anything while either is missing. Its `pg_cron` job, a fourth consumer of the
+shared cron secret, is staged for a later release, after the functions are deployed. The Settings
+control, behind the `daily-agenda` flag, comes with it.
+
 `src/sw.ts` is **hand-authored, not generated.** `vite-plugin-pwa` runs in `injectManifest` mode
 (`vite.config.ts`), which only supplies `self.__WB_MANIFEST` (the precache URL list) — none of
 workbox's runtime-caching strategies ship in the built worker; every `fetch` handler in `sw.ts` is

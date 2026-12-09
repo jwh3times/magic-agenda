@@ -501,3 +501,14 @@ verify_jwt = false
 # `send-reminders`, checked in the handler; the gateway cannot validate that opaque secret.
 [functions.sweep-attachments]
 verify_jwt = false
+
+# The Daily Agenda sender (#770). Invoked only by pg_cron with the same bearer secret as
+# `send-reminders`, checked in the handler; the gateway cannot validate that opaque secret.
+[functions.send-daily-agenda]
+verify_jwt = false
+
+# The Daily Agenda's one-click unsubscribe (#770). A mail app's RFC 8058 POST carries no session,
+# so the signed token in the URL is the capability, verified in the handler, and it can only turn
+# that Account's Daily Agenda off. Gateway verification off is the design here, not a shortcut.
+[functions.daily-agenda-unsubscribe]
+verify_jwt = false

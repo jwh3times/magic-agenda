@@ -240,6 +240,63 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_agenda_deliveries: {
+        Row: {
+          account_id: string
+          attempt_count: number
+          claim_expires_at: string | null
+          claim_token: string | null
+          claimed_at: string | null
+          created_at: string
+          id: string
+          last_status_code: number | null
+          local_date: string
+          next_attempt_at: string
+          sent_at: string | null
+          skip_reason: string | null
+          skipped_at: string | null
+          updated_at: string
+          window_closes_at: string
+          window_opens_at: string
+        }
+        Insert: {
+          account_id: string
+          attempt_count?: number
+          claim_expires_at?: string | null
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          last_status_code?: number | null
+          local_date: string
+          next_attempt_at?: string
+          sent_at?: string | null
+          skip_reason?: string | null
+          skipped_at?: string | null
+          updated_at?: string
+          window_closes_at: string
+          window_opens_at: string
+        }
+        Update: {
+          account_id?: string
+          attempt_count?: number
+          claim_expires_at?: string | null
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          last_status_code?: number | null
+          local_date?: string
+          next_attempt_at?: string
+          sent_at?: string | null
+          skip_reason?: string | null
+          skipped_at?: string | null
+          updated_at?: string
+          window_closes_at?: string
+          window_opens_at?: string
+        }
+        Relationships: []
+      }
       feature_flags: {
         Row: {
           description: string
@@ -642,6 +699,7 @@ export type Database = {
       }
       user_settings: {
         Row: {
+          daily_agenda_hour: number | null
           keyboard_shortcuts: boolean
           reminder_lead_minutes: number | null
           theme: string
@@ -651,6 +709,7 @@ export type Database = {
           week_start: number
         }
         Insert: {
+          daily_agenda_hour?: number | null
           keyboard_shortcuts?: boolean
           reminder_lead_minutes?: number | null
           theme?: string
@@ -660,6 +719,7 @@ export type Database = {
           week_start?: number
         }
         Update: {
+          daily_agenda_hour?: number | null
           keyboard_shortcuts?: boolean
           reminder_lead_minutes?: number | null
           theme?: string
@@ -781,6 +841,25 @@ export type Database = {
       create_invitation: {
         Args: { p_board_id: string; p_email: string; p_role: string }
         Returns: string
+      }
+      daily_agenda_candidate_rows: {
+        Args: never
+        Returns: {
+          account_id: string
+          agenda_hour: number
+          board_id: string
+          board_name: string
+          email: string
+          recur_freq: string
+          recur_parent_id: string
+          task_at_time: string
+          task_day: string
+          task_id: string
+          task_order: number
+          task_status: string
+          task_title: string
+          timezone: string
+        }[]
       }
       decline_invitation: { Args: { p_token: string }; Returns: undefined }
       delete_board_as_owner: {

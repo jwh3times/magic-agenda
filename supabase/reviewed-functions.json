@@ -51,6 +51,12 @@
       "explicitAcl": true,
       "executeGrantees": "(owner only)"
     },
+    "app_private.task_concerns_member(uuid,uuid,uuid,boolean,uuid)": {
+      "secdef": false,
+      "config": "search_path=\"\"",
+      "explicitAcl": true,
+      "executeGrantees": "(owner only)"
+    },
     "apply_task_writes(uuid,jsonb,jsonb,jsonb,jsonb)": {
       "secdef": false,
       "config": "search_path=\"\"",
@@ -104,6 +110,12 @@
       "config": "search_path=\"\"",
       "explicitAcl": true,
       "executeGrantees": "authenticated"
+    },
+    "daily_agenda_candidate_rows()": {
+      "secdef": true,
+      "config": "search_path=\"\"",
+      "explicitAcl": true,
+      "executeGrantees": "service_role"
     },
     "decline_invitation(text)": {
       "secdef": true,

@@ -125,6 +125,13 @@ import reviewed from '../../supabase/reviewed-functions.json'
  * Their helpers carry no grant at all: `invitation_token_hash`, `caller_verified_email`, and
  * `invitation_for_caller` are called only from definer bodies, and `expire_board_invitations` only
  * by the `expire-board-invitations` cron job, which runs as the owner.
+ *
+ * `daily_agenda_candidate_rows()` (#770) is `service_role`-only, like `reminder_candidate_rows()`:
+ * the `send-daily-agenda` Edge Function is its one caller, and its rows carry sign-in addresses
+ * from `auth.users` and Task titles. `app_private.task_concerns_member(uuid,uuid,uuid,boolean,uuid)`
+ * is the rule both candidate queries share for who a Task concerns. It carries no grant at all: it
+ * is invoker-rights and called only from those two definer bodies, where the executing role is the
+ * owner.
  */
 type ReviewedFunction = {
   secdef: boolean
