@@ -123,7 +123,7 @@ must not introduce a new cache path for Supabase or notification endpoints.
 
 `supabase/functions/send-reminders` owns server delivery. Its domain planner imports the same
 concrete-zone Due Moment implementation as the client, then derives a separate candidate for each
-Account that currently belongs to the Task's Board. Inbox Tasks, Completed Tasks, and hidden Series
+current member of the Task's Board that the Task concerns (below). Inbox Tasks, Completed Tasks, and hidden Series
 definitions are excluded. A zero-lead Reminder has one five-minute scheduler interval of grace
 because no scheduler can observe it before the Due Moment; `tasks.updated_at` prevents a Task
 created, rescheduled, or reopened after that instant from using the grace window to replay a missed
@@ -153,8 +153,10 @@ offers every timed Task to that member, as it always did. On a Board with more t
 a Task only to its **Assignee** (#440), or, when unassigned, to members who opted in for that
 Board. The opt-in is `board_memberships.remind_unassigned`: default off, set by each member on their
 own row through a column grant, like Default View, from the Members panel. Without it, a Shared
-Board would push every member a reminder for every timed Task. `tests/rls/reminder_targeting.test.ts`
-covers the single-member, assigned, opted-in, and not-opted-in cases.
+Board would push every member a reminder for every timed Task. Since #770 the rule lives in
+`app_private.task_concerns_member()`, which the [Daily Agenda](#the-daily-agenda-770) shares, so the
+two can never disagree. `tests/rls/reminder_targeting.test.ts` covers the single-member, assigned,
+opted-in, and not-opted-in cases.
 
 **Each row of that answer is one (Account, Task) pairing, and the sender must not regroup it.**
 `store.ts` keys the rows by `pairingKey(accountId, taskId)` and `planReminderCandidates` plans one
@@ -176,7 +178,7 @@ loop depends on. Like `loadBoardTasks`, separate requests are not a transactiona
 Deploy the function and its tables before adding the `pg_cron` invocation; that staging keeps a
 release from scheduling code or credentials that do not exist yet. The constant-time compare and the
 bearer-header parse are `supabase/functions/_shared/bearer.ts`, shared with `materialize-series`
-below and `sweep-attachments`.
+below, `sweep-attachments` and `send-daily-agenda`.
 
 The production schedule is named `send-task-reminders` and runs every five minutes. Its
 `cron.job.command` contains only the Supabase Vault names `reminder_function_url` and
@@ -330,3 +332,54 @@ or `document`. Its `include` is an explicit file list,
 not a glob, specifically to keep `src/sw/policy.test.ts` out of this project — that test typechecks
 today only by accident, and the first ambient-globals or DOM-typed assertion added to it would
 break `tsc -b` from a project it has no business being part of.
+
+## The Daily Agenda (#770)
+
+The [Daily Agenda](../../CONTEXT.md) is an email, not a Reminder: once per local day, at the hour
+the Account chose (`user_settings.daily_agenda_hour`, NULL is off), it lists the not-Completed
+Tasks that would remind that Account, split into Today and Overdue. It shares no state with the
+Reminder ledger or push delivery. **Who a Task concerns is one rule for both:**
+`app_private.task_concerns_member()` holds the #441 predicate, and both `reminder_candidate_rows()`
+and `daily_agenda_candidate_rows()` call it. The preference trigger refuses a non-null hour without
+a concrete IANA Timezone, as it does for Reminders. `tests/rls/daily_agenda.test.ts` covers the
+preference, the candidate rows (including the shared targeting rule and paging), and the ledger's
+key, invisibility and cascade on Account deletion.
+
+`supabase/functions/send-daily-agenda` mirrors `send-reminders`: a pure planner (`domain.ts`), a
+store, a Resend mailer, and a handler that checks the `REMINDER_CRON_SECRET` bearer. The planner
+opens a three-hour window at the chosen hour (forward through a spring-forward gap, via the shared
+Due Moment code), and checks yesterday's window as well as today's, since a 23:00 hour's window runs
+past local midnight. Overdue is decided at the send instant, so a Task due earlier today is listed
+as Overdue. `daily_agenda_candidate_rows()` (`service_role` only) offers an opted-in Account with no
+Task as one row with null Task columns, so its empty day is recorded rather than re-planned every
+run. Only confirmed addresses are offered.
+
+`daily_agenda_deliveries` is keyed by Account × local date, and that key is what holds the Daily
+Agenda to once a day whatever happens to the hour. Each row ends sent, or skipped as `empty`,
+`ineligible`, `late` or `failed`. A claim rechecks the Account's rows before sending, releases the
+row when the window has moved (an hour changed before anything went), and rewrites the window it
+stores. **The insert sets `next_attempt_at` from the sender's clock**: the column default is the
+database's `now()`, which runs later than the sender's `nowMs`, and the claim refused its own new
+row until the next run. No unit test reaches the store; it was checked against a local stack.
+
+Every send carries `Idempotency-Key: daily-agenda/<delivery id>`, which Resend keeps for 24 hours,
+longer than the window. Resend answers 409 for a key already used by a request that succeeded, so a
+409 is recorded as sent. `429`, `5xx` and no response are retried with backoff (5, 10, 20, 40
+minutes, five attempts, never past the window); any other status fails the day. The response body is
+never read, and the handler's response and logs carry counts only.
+
+`supabase/functions/daily-agenda-unsubscribe` is public (`verify_jwt = false`). The token,
+`_shared/agendaUnsubscribe.ts`, is an HMAC over the Account id under
+`DAILY_AGENDA_UNSUBSCRIBE_SECRET`, never expires, and can only clear that Account's hour. Only POST
+acts, as the RFC 8058 one-click request a mail app sends. A GET, which mail scanners send on their
+own, is redirected with its token to `https://magicagenda.app/unsubscribe` and changes nothing.
+Every bad token gets the same 400. The SPA has no `/unsubscribe` route yet, so that redirect, and the
+page link every email carries, fall through the catch-all route to `/`.
+
+`send-daily-agenda` needs `REMINDER_CRON_SECRET`, `RESEND_API_KEY` and
+`DAILY_AGENDA_UNSUBSCRIBE_SECRET` as runtime secrets, and refuses to claim anything while the last
+two are missing. `daily-agenda-unsubscribe` needs the same `DAILY_AGENDA_UNSUBSCRIBE_SECRET` value,
+or every token it is handed fails. **Nothing sends a Daily Agenda yet:** no `pg_cron` job invokes
+the sender and no client writes `daily_agenda_hour`. The `daily-agenda` feature flag exists, seeded
+off, and no code reads it; the sender ignores it by design, so an Account whose hour is set
+receives the email whatever the flag says.

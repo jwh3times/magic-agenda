@@ -66,6 +66,12 @@ from the Task's schedule and that Account's reminder preference. On a Board more
 reminds only its Assignee, or, when unassigned, the members who opted in for that Board.
 _Avoid_: alarm, Board reminder
 
+**Daily Agenda**:
+An email an Account elects to receive once per local day at an hour it chooses, listing the
+not-Completed Tasks that would remind it which are scheduled for that day or already Overdue. It is
+never tied to one Task's Due Moment, so it is not a Reminder.
+_Avoid_: digest, daily summary, email reminder
+
 **Overdue**:
 The state of a Task that is not Completed and is later than its timed Due Moment, or has reached its
 untimed Due Moment, in the viewing Account's Timezone.

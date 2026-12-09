@@ -238,8 +238,9 @@ src/
 ├─ theme/        constants, per‑theme tokens, card styles, ThemeProvider
 └─ types/        domain + generated database types
 supabase/migrations/   SQL schema (CLI‑managed)
-supabase/functions/    Edge Functions (delete-account, delete-board, ical, materialize-series,
-                       send-reminders, sweep-attachments, upload-attachment) and _shared/
+supabase/functions/    Edge Functions (daily-agenda-unsubscribe, delete-account, delete-board, ical,
+                       materialize-series, send-daily-agenda, send-reminders, sweep-attachments,
+                       upload-attachment) and _shared/
 design/                the original prototype (reference only — not built)
 ```
 
