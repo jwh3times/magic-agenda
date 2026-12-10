@@ -4,7 +4,7 @@ const a = { color: '#a78bfa' }
 
 export function Privacy() {
   return (
-    <LegalLayout title="Privacy Policy" lastUpdated="October 2, 2026">
+    <LegalLayout title="Privacy Policy" lastUpdated="December 9, 2026">
       <p>
         Magic Agenda (“we”, “us”) is a task‑board web app, for your own planning or for Boards you
         share with people you invite, available at{' '}
@@ -48,6 +48,11 @@ export function Privacy() {
           permission remains under your browser or operating system’s control.
         </li>
         <li>
+          <strong>Daily Agenda email.</strong> If you turn on the Daily Agenda, we store the hour
+          you chose and a record of each day’s email (when it was sent, or why it was skipped), so
+          that you never receive two for the same day. The email goes to your sign-in email address.
+        </li>
+        <li>
           <strong>Technical data.</strong> Our infrastructure providers process standard request
           information, such as IP addresses and browser information, for delivery, security, and
           reliability. Cloudflare Web Analytics collects page-view and performance information,
@@ -59,9 +64,9 @@ export function Privacy() {
       <h2>How we use it</h2>
       <p>
         We use your information solely to provide the service — to authenticate you, store and sync
-        your tasks across your devices, deliver reminders and account emails, measure website usage
-        and performance, and keep the app secure and working. We do <strong>not</strong> sell your
-        data, and we do not use it for advertising or profiling.
+        your tasks across your devices, deliver reminders, the Daily Agenda, and account emails,
+        measure website usage and performance, and keep the app secure and working. We do{' '}
+        <strong>not</strong> sell your data, and we do not use it for advertising or profiling.
       </p>
 
       <h2>What other members see</h2>
@@ -93,7 +98,10 @@ export function Privacy() {
         </li>
         <li>
           <strong>Resend</strong> — delivers authentication emails, such as signup confirmations and
-          password resets, and processes the recipient email address and message content.
+          password resets, and processes the recipient email address and message content. If you
+          turn on the Daily Agenda, Resend also delivers it, and processes your email address and
+          the task titles, Board names, and due times it lists. It never includes task descriptions,
+          checklists, Labels, or attached files.
         </li>
         <li>
           <strong>GitHub</strong> — stores our encrypted database backup files. We encrypt these
@@ -121,7 +129,9 @@ export function Privacy() {
         and their content, and account settings from the active database, and ends your membership
         of Boards shared with you; tasks you added there stay on those Boards, no longer linked to
         your account. If you are the only owner of a Board other people are on, make someone else an
-        owner or delete that Board first. If you need help, email{' '}
+        owner or delete that Board first. You can turn the Daily Agenda off at any time in Settings
+        → Notifications, or with the link at the bottom of every Daily Agenda email, which works
+        without signing in. If you need help, email{' '}
         <a href="mailto:jerryholland00@gmail.com" style={a}>
           jerryholland00@gmail.com
         </a>

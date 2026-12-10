@@ -28,6 +28,11 @@ export interface Settings {
   keyboardShortcuts: boolean
   /** Minutes before the Account-specific Due Moment; null disables reminders. */
   reminderLeadMinutes: number | null
+  /**
+   * The whole hour (0–23, in the Account Timezone) the Daily Agenda email is sent at (#770); null
+   * is off. Like the reminder lead, the database refuses it without a concrete Timezone.
+   */
+  dailyAgendaHour: number | null
 }
 
 const DEFAULTS: Settings = {
@@ -36,6 +41,7 @@ const DEFAULTS: Settings = {
   timezone: null,
   keyboardShortcuts: true,
   reminderLeadMinutes: null,
+  dailyAgendaHour: null,
 }
 
 export interface UseSettings {
@@ -46,6 +52,7 @@ export interface UseSettings {
   saveTimezone: (timezone: string | null) => void
   saveKeyboardShortcuts: (on: boolean) => void
   saveReminderLeadMinutes: (minutes: number | null) => void
+  saveDailyAgendaHour: (hour: number | null) => void
 }
 
 /**
@@ -134,6 +141,7 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
                 timezone: data.timezone ?? null,
                 keyboardShortcuts: data.keyboard_shortcuts ?? true,
                 reminderLeadMinutes: data.reminder_lead_minutes ?? null,
+                dailyAgendaHour: data.daily_agenda_hour ?? null,
               }
             : DEFAULTS,
           // `loadedFromServer: true` because reaching this branch *is* the server having answered
@@ -172,6 +180,7 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
         timezone?: string | null
         keyboard_shortcuts?: boolean
         reminder_lead_minutes?: number | null
+        daily_agenda_hour?: number | null
       } | null
       // `theme` alone gates this now. It used to also require `default_view`, which stopped being
       // a signal of a well-formed row when Default View moved to the Membership — a payload
@@ -183,6 +192,7 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
         timezone: row.timezone ?? null,
         keyboardShortcuts: row.keyboard_shortcuts ?? true,
         reminderLeadMinutes: row.reminder_lead_minutes ?? null,
+        dailyAgendaHour: row.daily_agenda_hour ?? null,
       }
       // Second line of defence behind the echo filter: an identical payload must not re-render
       // or re-snapshot. (useTasks' equivalent is `sameTask` inside the realtime reducer.)
@@ -191,7 +201,8 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
         next.weekStart === ref.current.weekStart &&
         next.timezone === ref.current.timezone &&
         next.keyboardShortcuts === ref.current.keyboardShortcuts &&
-        next.reminderLeadMinutes === ref.current.reminderLeadMinutes
+        next.reminderLeadMinutes === ref.current.reminderLeadMinutes &&
+        next.dailyAgendaHour === ref.current.dailyAgendaHour
       )
         return
       apply(next)
@@ -231,6 +242,8 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
             keyboard_shortcuts: next.keyboardShortcuts,
             // The additive v1.12.8 migration shipped before this client.
             reminder_lead_minutes: next.reminderLeadMinutes,
+            // 20261209120000 shipped a release ahead of this client (#770).
+            daily_agenda_hour: next.dailyAgendaHour,
           },
           { onConflict: 'user_id' },
         )
@@ -264,6 +277,11 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
     [persist],
   )
 
+  const saveDailyAgendaHour = useCallback(
+    (dailyAgendaHour: number | null) => persist({ ...ref.current, dailyAgendaHour }),
+    [persist],
+  )
+
   return {
     settings,
     loading,
@@ -272,5 +290,6 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
     saveTimezone,
     saveKeyboardShortcuts,
     saveReminderLeadMinutes,
+    saveDailyAgendaHour,
   }
 }

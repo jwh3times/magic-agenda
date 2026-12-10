@@ -10,9 +10,11 @@ const h = vi.hoisted(() => ({
   devices: vi.fn(),
   removeDevice: vi.fn(),
   saveLead: vi.fn(),
+  saveHour: vi.fn(),
   timezone: 'America/New_York' as string | null,
   accountId: 'account-1',
   lead: null as number | null,
+  hour: null as number | null,
 }))
 
 vi.mock('../notifications/pushGateway', () => ({
@@ -25,7 +27,9 @@ vi.mock('../notifications/pushGateway', () => ({
   },
 }))
 
-vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: h.accountId } }) }))
+vi.mock('../auth/AuthProvider', () => ({
+  useAuth: () => ({ user: { id: h.accountId, email: 'someone@example.com' } }),
+}))
 vi.mock('../data/SettingsProvider', () => ({
   useSettingsContext: () => ({
     settings: {
@@ -34,8 +38,10 @@ vi.mock('../data/SettingsProvider', () => ({
       timezone: h.timezone,
       keyboardShortcuts: true,
       reminderLeadMinutes: h.lead,
+      dailyAgendaHour: h.hour,
     },
     saveReminderLeadMinutes: h.saveLead,
+    saveDailyAgendaHour: h.saveHour,
   }),
 }))
 
@@ -45,6 +51,7 @@ beforeEach(() => {
   h.timezone = 'America/New_York'
   h.accountId = 'account-1'
   h.lead = null
+  h.hour = null
   h.state.mockReset().mockResolvedValue({
     availability: 'supported',
     permission: 'default',
@@ -55,18 +62,19 @@ beforeEach(() => {
   h.devices.mockReset().mockResolvedValue([])
   h.removeDevice.mockReset().mockResolvedValue(undefined)
   h.saveLead.mockReset()
+  h.saveHour.mockReset()
 })
 
 test('Automatic timezone keeps reminders off and explains the requirement', async () => {
   h.timezone = null
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   expect(await screen.findByText(/choose a specific timezone/i)).toBeInTheDocument()
   expect(screen.getByLabelText('Reminder timing')).toBeDisabled()
 })
 
 test('the Account lead can be enabled and disabled', async () => {
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   const select = await screen.findByLabelText('Reminder timing')
 
   await userEvent.selectOptions(select, '15')
@@ -85,7 +93,7 @@ test('on iPhone or iPad, it points to the install section instead of explaining 
   target.id = 'settings-install'
   target.tabIndex = -1
   document.body.append(target)
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   await userEvent.click(await screen.findByRole('link', { name: 'Install the app' }))
 
@@ -101,7 +109,7 @@ test.each(['supported', 'unsupported', 'unconfigured'] as const)(
   'no pointer to the install section when Push is %s',
   async (availability) => {
     h.state.mockResolvedValue({ availability, permission: 'default', subscribed: false })
-    render(<NotificationsSection />)
+    render(<NotificationsSection dailyAgenda={false} />)
     await screen.findByText('No devices receive reminders.')
 
     expect(screen.queryByRole('link', { name: 'Install the app' })).not.toBeInTheDocument()
@@ -109,7 +117,7 @@ test.each(['supported', 'unsupported', 'unconfigured'] as const)(
 )
 
 test('permission is requested only from the explicit device button', async () => {
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   await screen.findByRole('button', { name: 'Enable on this device' })
   expect(h.subscribe).not.toHaveBeenCalled()
 
@@ -119,7 +127,7 @@ test('permission is requested only from the explicit device button', async () =>
 
 test('a denied permission gets actionable browser-settings guidance', async () => {
   h.subscribe.mockRejectedValue(new Error('Notification permission was denied.'))
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Enable on this device' }))
 
   expect(await screen.findByText(/browser or system settings/i)).toBeInTheDocument()
@@ -131,7 +139,7 @@ test('iOS outside the installed app is not offered the device button', async () 
     permission: 'default',
     subscribed: false,
   })
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   await screen.findByRole('link', { name: 'Install the app' })
   expect(screen.queryByRole('button', { name: 'Enable on this device' })).not.toBeInTheDocument()
@@ -143,7 +151,7 @@ test('an existing subscription can be removed from this device', async () => {
     permission: 'granted',
     subscribed: true,
   })
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Remove this device' }))
 
   await waitFor(() => expect(h.unsubscribe).toHaveBeenCalledWith('account-1'))
@@ -154,9 +162,9 @@ test("another Account's slow read never shows its subscription as this one's", a
   h.state
     .mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)))
     .mockResolvedValue({ availability: 'supported', permission: 'granted', subscribed: false })
-  const { rerender } = render(<NotificationsSection />)
+  const { rerender } = render(<NotificationsSection dailyAgenda={false} />)
   h.accountId = 'account-2'
-  rerender(<NotificationsSection />)
+  rerender(<NotificationsSection dailyAgenda={false} />)
   expect(await screen.findByRole('button', { name: 'Enable on this device' })).toBeInTheDocument()
 
   finishFirst({ availability: 'supported', permission: 'granted', subscribed: true })
@@ -169,11 +177,11 @@ test("an Account's subscription is not shown while the next Account's state is r
   h.state
     .mockResolvedValueOnce({ availability: 'supported', permission: 'granted', subscribed: true })
     .mockReturnValue(new Promise(() => {}))
-  const { rerender } = render(<NotificationsSection />)
+  const { rerender } = render(<NotificationsSection dailyAgenda={false} />)
   expect(await screen.findByText('This device is subscribed.')).toBeInTheDocument()
 
   h.accountId = 'account-2'
-  rerender(<NotificationsSection />)
+  rerender(<NotificationsSection dailyAgenda={false} />)
   expect(screen.queryByText('This device is subscribed.')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Remove this device' })).not.toBeInTheDocument()
 })
@@ -188,7 +196,7 @@ test('a slow first read never replaces the state read after enabling this device
     .mockResolvedValue({ availability: 'supported', permission: 'granted', subscribed: true })
   render(
     <StrictMode>
-      <NotificationsSection />
+      <NotificationsSection dailyAgenda={false} />
     </StrictMode>,
   )
   await userEvent.click(await screen.findByRole('button', { name: 'Enable on this device' }))
@@ -216,7 +224,7 @@ const phone = {
 
 test('lists every device with Reminders, and offers Remove for the others', async () => {
   h.devices.mockResolvedValue([phone, laptop])
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   const list = await screen.findByRole('list', { name: 'Devices with reminders' })
   const items = within(list).getAllByRole('listitem')
@@ -232,7 +240,7 @@ test('lists every device with Reminders, and offers Remove for the others', asyn
 
 test('removing another device deletes it and rereads the list', async () => {
   h.devices.mockResolvedValueOnce([phone, laptop]).mockResolvedValue([phone])
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   await userEvent.click(await screen.findByRole('button', { name: 'Remove Chrome on Linux' }))
 
@@ -244,7 +252,7 @@ test('removing another device deletes it and rereads the list', async () => {
 test('a removal that fails is reported and the device stays listed', async () => {
   h.devices.mockResolvedValue([laptop])
   h.removeDevice.mockRejectedValue(new Error('offline'))
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   await userEvent.click(await screen.findByRole('button', { name: 'Remove Chrome on Linux' }))
 
@@ -254,14 +262,14 @@ test('a removal that fails is reported and the device stays listed', async () =>
 
 test('a list that cannot be read says so instead of showing no devices', async () => {
   h.devices.mockRejectedValue(new Error('offline'))
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   expect(await screen.findByText('Could not load your devices.')).toBeInTheDocument()
   expect(screen.queryByText('No devices receive reminders.')).not.toBeInTheDocument()
 })
 
 test('an Account with no devices is told so', async () => {
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   expect(await screen.findByText('No devices receive reminders.')).toBeInTheDocument()
 })
 
@@ -272,14 +280,14 @@ test('a device that cannot subscribe itself can still remove the others', async 
     subscribed: false,
   })
   h.devices.mockResolvedValue([laptop])
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
 
   expect(await screen.findByRole('button', { name: 'Remove Chrome on Linux' })).toBeEnabled()
 })
 
 test('enabling this device rereads the list', async () => {
   h.devices.mockResolvedValueOnce([]).mockResolvedValue([phone])
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Enable on this device' }))
 
   expect(await screen.findByText('Safari on iPhone')).toBeInTheDocument()
@@ -290,7 +298,7 @@ test('a slow first read never replaces the list read after enabling this device'
   h.devices
     .mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)))
     .mockResolvedValue([phone])
-  render(<NotificationsSection />)
+  render(<NotificationsSection dailyAgenda={false} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Enable on this device' }))
   expect(await screen.findByText('Safari on iPhone')).toBeInTheDocument()
 
@@ -298,4 +306,74 @@ test('a slow first read never replaces the list read after enabling this device'
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(screen.getByText('Safari on iPhone')).toBeInTheDocument()
   expect(screen.queryByText('No devices receive reminders.')).not.toBeInTheDocument()
+})
+
+// ——— #770: the Daily Agenda ———
+
+const agendaSwitch = 'Email me a Daily Agenda'
+
+test('the Daily Agenda control is absent outside its rollout', async () => {
+  render(<NotificationsSection dailyAgenda={false} />)
+  await screen.findByText('No devices receive reminders.')
+
+  expect(screen.queryByRole('checkbox', { name: agendaSwitch })).not.toBeInTheDocument()
+  expect(screen.queryByText(/sign-in email address/i)).not.toBeInTheDocument()
+})
+
+test('turning the Daily Agenda on saves 07:00, and it says where the email goes', async () => {
+  render(<NotificationsSection dailyAgenda />)
+  const toggle = await screen.findByRole('checkbox', { name: agendaSwitch })
+
+  expect(toggle).not.toBeChecked()
+  expect(screen.queryByLabelText('Daily Agenda time')).not.toBeInTheDocument()
+  expect(screen.getByText(/sign-in email address, someone@example\.com/i)).toBeInTheDocument()
+
+  await userEvent.click(toggle)
+  expect(h.saveHour).toHaveBeenCalledWith(7)
+})
+
+test('a chosen hour is shown, can be changed, and the Daily Agenda can be turned off', async () => {
+  h.hour = 6
+  render(<NotificationsSection dailyAgenda />)
+  const toggle = await screen.findByRole('checkbox', { name: agendaSwitch })
+  const hour = screen.getByLabelText('Daily Agenda time')
+
+  expect(toggle).toBeChecked()
+  expect(hour).toHaveValue('6')
+  expect(
+    within(hour)
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual(Array.from({ length: 24 }, (_, n) => `${String(n).padStart(2, '0')}:00`))
+
+  await userEvent.selectOptions(hour, '23')
+  expect(h.saveHour).toHaveBeenLastCalledWith(23)
+  await userEvent.click(toggle)
+  expect(h.saveHour).toHaveBeenLastCalledWith(null)
+})
+
+test('an Automatic timezone keeps the Daily Agenda off and explains why', async () => {
+  h.timezone = null
+  render(<NotificationsSection dailyAgenda />)
+  const toggle = await screen.findByRole('checkbox', { name: agendaSwitch })
+
+  expect(toggle).toBeDisabled()
+  expect(
+    screen.getByText(/choose a specific timezone in dates before turning on the daily agenda/i),
+  ).toBeInTheDocument()
+  await userEvent.click(toggle)
+  expect(h.saveHour).not.toHaveBeenCalled()
+})
+
+test('a Daily Agenda left on under an Automatic timezone can still be turned off', async () => {
+  // The database refuses this pair, but an optimistic local save can show it: the way out must
+  // stay open, or every later settings save carries the refused pair again.
+  h.timezone = null
+  h.hour = 7
+  render(<NotificationsSection dailyAgenda />)
+  const toggle = await screen.findByRole('checkbox', { name: agendaSwitch })
+
+  expect(toggle).toBeEnabled()
+  await userEvent.click(toggle)
+  expect(h.saveHour).toHaveBeenCalledWith(null)
 })

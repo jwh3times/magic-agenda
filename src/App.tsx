@@ -17,6 +17,7 @@ import { Privacy } from './pages/Privacy'
 import { Terms } from './pages/Terms'
 import { Landing } from './pages/Landing'
 import { InvitePage } from './pages/InvitePage'
+import { UnsubscribePage } from './pages/UnsubscribePage'
 import { readPendingInvitation } from './invite/pendingInvitation'
 import { useOfflineBoardFallback } from './auth/offlineFallback'
 
@@ -101,6 +102,7 @@ export default function App() {
                   <Route path="/auth/confirm" element={<AuthConfirm />} />
                   <Route path="/auth/reset" element={<ResetPassword />} />
                   <Route path="/invite" element={<InvitePage />} />
+                  <Route path="/unsubscribe" element={<UnsubscribePage />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route
