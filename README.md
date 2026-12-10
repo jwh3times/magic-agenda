@@ -230,9 +230,9 @@ src/
 ├─ labels/       selected-Board Label directory, presentation, offline read path, and Owner-only
 │                management (create/rename/recolor/reorder/delete)
 ├─ lib/          supabase client, date + id helpers
-├─ notifications/ Web Push gateway and push-endpoint validation
+├─ notifications/ Web Push gateway, push-endpoint validation, Daily Agenda unsubscribe
 ├─ pages/        Landing, Login, AuthCallback, AuthConfirm, ResetPassword, SettingsPage, BoardPage,
-│                AdminPage, InvitePage, Privacy, Terms
+│                AdminPage, InvitePage, UnsubscribePage, Privacy, Terms
 ├─ sw/           service-worker policy and notification helpers (sw.ts is the worker entry)
 ├─ test/         shared test setup and helpers
 ├─ theme/        constants, per‑theme tokens, card styles, ThemeProvider

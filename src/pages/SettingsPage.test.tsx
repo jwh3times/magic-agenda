@@ -30,11 +30,21 @@ const h = vi.hoisted(() => {
     unenrollFactor: vi.fn(),
   }
   const setDefaultView = vi.fn(() => Promise.resolve())
-  return { upsert, maybeSingle, channel, auth, setDefaultView, isAdmin: false }
+  return {
+    upsert,
+    maybeSingle,
+    channel,
+    auth,
+    setDefaultView,
+    isAdmin: false,
+    flags: [] as string[],
+  }
 })
 
 vi.mock('../access/useRole', () => ({ useRole: () => ({ isAdmin: h.isAdmin }) }))
-vi.mock('../access/useFlags', () => ({ useFlags: () => ({ isEnabled: () => false }) }))
+vi.mock('../access/useFlags', () => ({
+  useFlags: () => ({ isEnabled: (key: string) => h.flags.includes(key) }),
+}))
 
 vi.mock('../lib/supabase', () => ({
   supabase: {
@@ -65,6 +75,7 @@ import { SettingsPage } from './SettingsPage'
 beforeEach(() => {
   h.upsert.mockClear()
   h.isAdmin = false
+  h.flags = []
   h.auth.user = { id: 'user-1' }
 })
 
@@ -139,6 +150,29 @@ test('only an admin sees the Admin link', async () => {
   h.isAdmin = true
   renderPage()
   expect(await screen.findByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin')
+})
+
+test('the Daily Agenda control follows its own flag, and admins see it while the flag is off (#770)', async () => {
+  // Another rollout being on does not show it.
+  h.flags = ['board-sharing']
+  const first = renderPage()
+  await screen.findByRole('heading', { name: 'Notifications' })
+  expect(screen.queryByRole('checkbox', { name: 'Email me a Daily Agenda' })).toBeNull()
+  first.unmount()
+
+  h.flags = ['daily-agenda']
+  const second = renderPage()
+  expect(
+    await screen.findByRole('checkbox', { name: 'Email me a Daily Agenda' }),
+  ).toBeInTheDocument()
+  second.unmount()
+
+  h.flags = []
+  h.isAdmin = true
+  renderPage()
+  expect(
+    await screen.findByRole('checkbox', { name: 'Email me a Daily Agenda' }),
+  ).toBeInTheDocument()
 })
 
 test('links to the legal pages from the footer', async () => {

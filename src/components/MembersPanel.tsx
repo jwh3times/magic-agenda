@@ -290,13 +290,14 @@ export function MembersPanel({
       )}
 
       {members !== null && members.length > 1 && remindUnassigned !== null && (
-        // Only on a Board more than one person is on: alone, every timed Task reminds you anyway.
+        // Only on a Board more than one person is on: alone, every Task counts for you anyway. The
+        // one opt-in governs both Reminders and the Daily Agenda (#770): they share the rule.
         <label style={{ ...row, fontSize: 13.5 }}>
           <Checkbox
             checked={remindUnassigned}
             onChange={(e) => void toggleRemindUnassigned(e.target.checked)}
           />
-          Also remind me about unassigned tasks on this board
+          Include unassigned tasks on this board in my Reminders and Daily Agenda
         </label>
       )}
 

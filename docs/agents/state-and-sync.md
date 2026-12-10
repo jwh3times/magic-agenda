@@ -136,8 +136,8 @@ nullable integer is an Account Preference: NULL is off and 0–10080 is the lead
 database requires a real IANA `timezone` whenever it is non-NULL because the scheduled sender has
 no browser whose Automatic zone it can follow. It shipped in v1.12.8 before the client began naming
 it. Readers default a missing column or older settings snapshot to NULL, so the deploy window and
-offline cache both remain safely off. `user_settings.daily_agenda_hour` (#770, NULL or 0–23) is
-following the same rule: the migration comes first, and no client reads or writes it yet
+offline cache both remain safely off. `user_settings.daily_agenda_hour` (#770, NULL or 0–23)
+followed the same rule: its migration shipped a release before `useSettings` began naming it
 ([the Daily Agenda](pwa-offline.md#the-daily-agenda-770)).
 
 Settings are **session-scoped, not page-scoped**: `SettingsProvider` (`src/data/SettingsProvider.tsx`)

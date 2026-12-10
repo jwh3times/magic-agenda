@@ -355,3 +355,21 @@ describe('the delivery ledger', () => {
     expect(rows).toEqual([])
   })
 })
+
+describe('the schedule', () => {
+  test('runs the sender every five minutes, through the shared Vault entries only', async () => {
+    const { rows } = await withPg((pg) =>
+      pg.query<{ schedule: string; command: string }>(
+        `select schedule, command from cron.job where jobname = 'send-daily-agenda'`,
+      ),
+    )
+
+    expect(rows).toHaveLength(1)
+    expect(rows[0].schedule).toBe('*/5 * * * *')
+    expect(rows[0].command).toContain("'/send-daily-agenda'")
+    expect(rows[0].command).toContain("name = 'reminder_function_url'")
+    expect(rows[0].command).toContain("name = 'reminder_cron_secret'")
+    expect(rows[0].command).not.toMatch(/https:\/\//)
+    expect(rows[0].command).not.toMatch(/Bearer [A-Za-z0-9_-]{20,}/)
+  })
+})

@@ -49,6 +49,12 @@ never succeed for this Account (unavailable, expired, email mismatch — not "un
 confirming fixes), "Not now", and `SIGNED_OUT`. An Invitation never establishes a session:
 `redeemDecision()` and the redemption paths are untouched.
 
+**`/unsubscribe` is a third capture, and is not a redemption either (#770).** On `/unsubscribe` the
+script scrubs a Daily Agenda unsubscribe token into `__magicAgendaUnsubscribeCapture`, which only
+reads: the public `UnsubscribePage` holds it in component state and stores it nowhere. The token
+can only turn that Account's Daily Agenda off, so the page needs no session. Its detail is in
+[Installable PWA and offline read](pwa-offline.md#the-daily-agenda-770).
+
 ## A password is chosen after the address is confirmed
 
 **Sign-up asks for an email address and nothing else, and that is a security property, not a

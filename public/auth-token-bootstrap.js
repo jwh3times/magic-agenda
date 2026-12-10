@@ -16,6 +16,15 @@
     window.history.replaceState(window.history.state, '', window.location.pathname)
   }
 
+  // A Daily Agenda unsubscribe link (#770). Same scrub, same reason. The token names the Account
+  // and can turn its Daily Agenda off, so it stays out of anything that reads the URL. The page
+  // only reads it; it is never stored.
+  let unsubscribeToken = null
+  if (window.location.pathname === '/unsubscribe') {
+    unsubscribeToken = new URLSearchParams(window.location.search).get('token') || null
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  }
+
   Object.defineProperty(window, '__magicAgendaAuthTokenCapture', {
     configurable: true,
     value: Object.freeze({
@@ -36,6 +45,15 @@
       },
       consume: function () {
         invitationToken = null
+      },
+    }),
+  })
+
+  Object.defineProperty(window, '__magicAgendaUnsubscribeCapture', {
+    configurable: true,
+    value: Object.freeze({
+      read: function () {
+        return unsubscribeToken
       },
     }),
   })
