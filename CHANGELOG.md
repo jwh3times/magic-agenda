@@ -13,6 +13,22 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.2] - 2026-12-10
+
+### Docs
+
+- **`SECURITY.md` now says which Edge Functions hold the service-role key, and how each checks its
+  caller (#771).** It named account deletion as the key's only production use, but all nine Edge
+  Functions read it. "Where things live" now lists the four ways a caller is checked: a verified
+  user JWT (`delete-board`, `upload-attachment`), the cron bearer secret (`send-reminders`,
+  `send-daily-agenda`, `materialize-series`, `sweep-attachments`), a signed unsubscribe token
+  (`daily-agenda-unsubscribe`), and a Membership's calendar feed token, which the `service_role`-only
+  `ical_feed` command checks (`ical`).
+- **`CONTRIBUTING.md` no longer says every Edge Function verifies a JWT through `requireUser()`.**
+  Three of the nine do; it now names the kinds of check and points to `SECURITY.md`. The header
+  comment of `supabase/functions/_shared/bearer.ts` also names `send-daily-agenda` among the cron
+  callers it serves.
+
 ## [1.19.1] - 2026-12-09
 
 ### Changed
@@ -7080,7 +7096,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.1...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.2...HEAD
+[1.19.2]: https://github.com/jwh3times/magic-agenda/compare/v1.19.1...v1.19.2
 [1.19.1]: https://github.com/jwh3times/magic-agenda/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/jwh3times/magic-agenda/compare/v1.18.126...v1.19.0
 [1.18.126]: https://github.com/jwh3times/magic-agenda/compare/v1.18.125...v1.18.126
