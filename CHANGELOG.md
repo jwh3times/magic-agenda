@@ -13,6 +13,22 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.3] - 2026-12-10
+
+### Fixed
+
+- **Choosing Automatic for your Timezone while Reminders or the Daily Agenda is on no longer
+  breaks every settings save that follows (#773).** Reminders and the Daily Agenda are sent by a
+  server that has no browser timezone to follow, so the database refuses Automatic while either is
+  on. Settings still offered it, showed it as chosen, and kept the old Timezone on the server. Every
+  later change in that tab, such as the theme or the week start, was then refused too and lost
+  without a word until a reload. Settings → Dates now greys out Automatic while either is on and
+  says to turn them off in Notifications first.
+- **A settings change the server refuses is now undone and announced, instead of looking saved.**
+  The page goes back to the settings the server holds, and a message says the change wasn't saved,
+  wherever it was made, the Board's theme switcher included. A change made while offline, or while
+  the server can't answer, is still kept on this device as before.
+
 ## [1.19.2] - 2026-12-10
 
 ### Docs
@@ -7096,7 +7112,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.2...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.3...HEAD
+[1.19.3]: https://github.com/jwh3times/magic-agenda/compare/v1.19.2...v1.19.3
 [1.19.2]: https://github.com/jwh3times/magic-agenda/compare/v1.19.1...v1.19.2
 [1.19.1]: https://github.com/jwh3times/magic-agenda/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/jwh3times/magic-agenda/compare/v1.18.126...v1.19.0

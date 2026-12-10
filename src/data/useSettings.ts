@@ -35,6 +35,20 @@ export interface Settings {
   dailyAgendaHour: number | null
 }
 
+/** How one settings save ended. 'pending' is the newest save before it has answered. */
+type SaveOutcome = 'pending' | 'accepted' | 'refused' | 'unsent'
+
+/**
+ * Whether a failed upsert was the database refusing the row (#773), from the status PostgREST
+ * resolved with. A refusal is a 4xx the request earned: a check violation (400), a conflict, or an
+ * RLS denial (403). Everything else says nothing about the row, so the change is kept like an
+ * offline save: status 0 is a request that never reached the server, 401 an expired session, and
+ * a 5xx a gateway or a server that could not answer.
+ */
+function saveFailure(status: number): 'refused' | 'unsent' {
+  return status >= 400 && status < 500 && status !== 401 ? 'refused' : 'unsent'
+}
+
 const DEFAULTS: Settings = {
   theme: 'cork',
   weekStart: 0,
@@ -47,6 +61,14 @@ const DEFAULTS: Settings = {
 export interface UseSettings {
   settings: Settings | null
   loading: boolean
+  /**
+   * True once the database has refused a settings save, until a later save is accepted (#773).
+   * The refused change has already been rolled back; this is what tells the user it was not
+   * saved. A save that could not reach the server is not a refusal and never sets it.
+   */
+  saveRefused: boolean
+  /** Clears `saveRefused` once the user has read it. */
+  dismissSaveRefused: () => void
   saveTheme: (theme: ThemeName) => void
   saveWeekStart: (weekStart: number) => void
   saveTimezone: (timezone: string | null) => void
@@ -68,7 +90,22 @@ export interface UseSettings {
 export function useSettings(userId: string, hasSession: boolean): UseSettings {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [loading, setLoading] = useState(true)
+  const [saveRefused, setSaveRefused] = useState(false)
   const ref = useRef<Settings>(DEFAULTS)
+  // The settings the server last stood behind: what a load returned (or the snapshot, when the
+  // load could not reach it), a realtime change, or a save it accepted. A save the database
+  // refuses returns the tab here (#773). Not "the settings before this save": two quick saves
+  // that are both refused would then restore each other's values.
+  const confirmed = useRef<Settings>(DEFAULTS)
+  // Saves overlap, and their answers can arrive in any order. Nothing visible happens until the
+  // last one in flight has answered; then the newest save alone decides whether the tab rolls
+  // back, so an older answer can never undo a newer choice or leave the tab behind the server.
+  const saves = useRef<{
+    sent: number
+    inFlight: number
+    confirmedSeq: number
+    newest: SaveOutcome
+  }>({ sent: 0, inFlight: 0, confirmedSeq: 0, newest: 'pending' })
   const { markWrites, screenEcho } = useOwnWrites()
 
   // The one place settings become current: keeps the ref, React state, and the offline
@@ -113,7 +150,9 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
           // Spread over DEFAULTS rather than trusting the stored shape: a snapshot written before a
           // field existed (keyboardShortcuts, #269) lacks it, and it must read as the default rather
           // than as undefined.
-          apply({ ...DEFAULTS, ...readSettingsSnapshot(userId)?.settings }, false)
+          const fallback = { ...DEFAULTS, ...readSettingsSnapshot(userId)?.settings }
+          confirmed.current = fallback
+          apply(fallback, false)
           setLoading(false)
           return
         }
@@ -131,19 +170,21 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
         // then declines to persist. That's fine only because `hasSession` is in this effect's
         // dependency array below: when it flips to true the effect reruns and the second query
         // persists the snapshot. Do not drop it from the deps as a "redundant re-fetch".
+        const loaded: Settings = data
+          ? {
+              theme: data.theme as ThemeName,
+              // `??` rather than a plain read: during the deploy window between the migration
+              // and the Pages build, a row can come back without these columns at all.
+              weekStart: data.week_start ?? 0,
+              timezone: data.timezone ?? null,
+              keyboardShortcuts: data.keyboard_shortcuts ?? true,
+              reminderLeadMinutes: data.reminder_lead_minutes ?? null,
+              dailyAgendaHour: data.daily_agenda_hour ?? null,
+            }
+          : DEFAULTS
+        confirmed.current = loaded
         apply(
-          data
-            ? {
-                theme: data.theme as ThemeName,
-                // `??` rather than a plain read: during the deploy window between the migration
-                // and the Pages build, a row can come back without these columns at all.
-                weekStart: data.week_start ?? 0,
-                timezone: data.timezone ?? null,
-                keyboardShortcuts: data.keyboard_shortcuts ?? true,
-                reminderLeadMinutes: data.reminder_lead_minutes ?? null,
-                dailyAgendaHour: data.daily_agenda_hour ?? null,
-              }
-            : DEFAULTS,
+          loaded,
           // `loadedFromServer: true` because reaching this branch *is* the server having answered
           // without error — unlike useTasks, there is no separate "loaded a real board" signal to
           // track. The ambiguity that matters here (a row-less answer from an unauthenticated
@@ -194,6 +235,9 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
         reminderLeadMinutes: row.reminder_lead_minutes ?? null,
         dailyAgendaHour: row.daily_agenda_hour ?? null,
       }
+      // Confirmed even when it matches what the tab shows: the tab may be showing a change that
+      // only reached the snapshot while offline, and the server has now stood behind it.
+      confirmed.current = next
       // Second line of defence behind the echo filter: an identical payload must not re-render
       // or re-snapshot. (useTasks' equivalent is `sameTask` inside the realtime reducer.)
       if (
@@ -206,6 +250,34 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
       )
         return
       apply(next)
+    },
+    [apply],
+  )
+
+  const settle = useCallback(
+    (seq: number, next: Settings, outcome: SaveOutcome, error: unknown) => {
+      const s = saves.current
+      s.inFlight -= 1
+      if (outcome === 'accepted') {
+        // An older acceptance arriving after a newer one must not move `confirmed` backwards.
+        if (seq > s.confirmedSeq) {
+          confirmed.current = next
+          s.confirmedSeq = seq
+        }
+      } else {
+        console.error('Failed to save settings', error)
+      }
+      if (seq === s.sent) s.newest = outcome
+      if (s.inFlight > 0) return
+      if (s.newest === 'refused') {
+        // The database refused the newest save, so the tab goes back to what the server holds:
+        // otherwise every later save carries the refused values and is refused too.
+        apply(confirmed.current)
+        setSaveRefused(true)
+      } else if (s.newest === 'accepted') {
+        setSaveRefused(false)
+      }
+      // 'unsent': the change stays applied and snapshotted, as `apply` promises a user's own save.
     },
     [apply],
   )
@@ -227,6 +299,10 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
     (next: Settings) => {
       markWrites([userId])
       apply(next)
+      const s = saves.current
+      const seq = ++s.sent
+      s.inFlight += 1
+      s.newest = 'pending'
       // Must call `.then()` — a Supabase builder is a lazy thenable that only sends
       // its request when awaited/then'd. `void <builder>` would never fire it.
       void supabase
@@ -248,14 +324,14 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
           { onConflict: 'user_id' },
         )
         .then(
-          ({ error }) => {
-            if (error) console.error('Failed to save settings', error)
-          },
-          (e: unknown) => console.error('Failed to save settings', e),
+          ({ error, status }) => settle(seq, next, error ? saveFailure(status) : 'accepted', error),
+          (e: unknown) => settle(seq, next, 'unsent', e),
         )
     },
-    [userId, apply, markWrites],
+    [userId, apply, markWrites, settle],
   )
+
+  const dismissSaveRefused = useCallback(() => setSaveRefused(false), [])
 
   const saveTheme = useCallback((theme: ThemeName) => persist({ ...ref.current, theme }), [persist])
   const saveWeekStart = useCallback(
@@ -285,6 +361,8 @@ export function useSettings(userId: string, hasSession: boolean): UseSettings {
   return {
     settings,
     loading,
+    saveRefused,
+    dismissSaveRefused,
     saveTheme,
     saveWeekStart,
     saveTimezone,

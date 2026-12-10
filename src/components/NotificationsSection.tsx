@@ -245,7 +245,8 @@ export function NotificationsSection({ dailyAgenda }: NotificationsSectionProps)
             <Checkbox
               checked={settings.dailyAgendaHour !== null}
               // Only turning it on needs a concrete Timezone. Turning it off never does, so an
-              // hour left set beside an Automatic Timezone (a refused optimistic save) can be cleared.
+              // hour left set beside an Automatic Timezone can still be cleared. A refused save is
+              // rolled back now (#773), but an offline save or an older snapshot can still leave one.
               disabled={!hasConcreteTimezone && settings.dailyAgendaHour === null}
               onChange={(event) =>
                 saveDailyAgendaHour(event.target.checked ? DEFAULT_AGENDA_HOUR : null)

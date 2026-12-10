@@ -9,6 +9,7 @@ import { LabelDirectoryProvider } from './labels/LabelDirectoryProvider'
 import { TodayProvider } from './data/TodayProvider'
 import { Spinner } from './components/Spinner'
 import { UpdatePrompt } from './components/UpdatePrompt'
+import { SettingsSaveRefused } from './components/SettingsSaveRefused'
 import { Login } from './pages/Login'
 import { AuthCallback } from './pages/AuthCallback'
 import { AuthConfirm } from './pages/AuthConfirm'
@@ -134,6 +135,7 @@ export default function App() {
           </LabelDirectoryProvider>
         </BoardDirectoryProvider>
         <UpdatePrompt />
+        <SettingsSaveRefused />
       </SettingsProvider>
     </AuthProvider>
   )
