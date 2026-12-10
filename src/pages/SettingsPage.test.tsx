@@ -7,9 +7,12 @@ import { fakeLabelDirectory } from '../labels/fakeLabelDirectory'
 import { dimmedText } from '../test/dimmedText'
 
 const h = vi.hoisted(() => {
+  // What every upsert resolves with; a test that needs the database to refuse sets it (#773).
+  const saved = { data: null, error: null, status: 201 }
+  const upsertResult = { current: saved as { data: null; error: unknown; status: number } }
   const upsert = vi.fn(() => ({
-    then: (onFulfilled: (r: { data: null; error: null }) => unknown) =>
-      Promise.resolve({ data: null, error: null }).then(onFulfilled),
+    then: (onFulfilled: (r: { data: null; error: unknown; status: number }) => unknown) =>
+      Promise.resolve(upsertResult.current).then(onFulfilled),
   }))
   const maybeSingle = vi.fn(() =>
     Promise.resolve({ data: { theme: 'cork', default_view: 'calendar' }, error: null }),
@@ -32,6 +35,8 @@ const h = vi.hoisted(() => {
   const setDefaultView = vi.fn(() => Promise.resolve())
   return {
     upsert,
+    upsertResult,
+    saved,
     maybeSingle,
     channel,
     auth,
@@ -71,21 +76,25 @@ vi.mock('../auth/AuthProvider', () => ({ useAuth: () => h.auth }))
 
 import { SettingsProvider } from '../data/SettingsProvider'
 import { SettingsPage } from './SettingsPage'
+import { SettingsSaveRefused } from '../components/SettingsSaveRefused'
 
 beforeEach(() => {
   h.upsert.mockClear()
+  h.upsertResult.current = h.saved
   h.isAdmin = false
   h.flags = []
   h.auth.user = { id: 'user-1' }
 })
 
-// Settings live in a provider above <Routes> (see SettingsProvider), so the page needs it in scope.
+// Settings live in a provider above <Routes> (see SettingsProvider), so the page needs it in scope,
+// and the refused-save alert sits beside the routes as App mounts it (#773).
 function renderPage() {
   return render(
     <SettingsProvider>
       <MemoryRouter>
         <SettingsPage />
       </MemoryRouter>
+      <SettingsSaveRefused />
     </SettingsProvider>,
   )
 }
@@ -289,4 +298,31 @@ test('no text on the page is dimmed with opacity', async () => {
   await screen.findByRole('heading', { name: 'Install the app' })
   await waitFor(() => expect(h.auth.listTotpFactors).toHaveBeenCalled())
   expect(dimmedText(document.body)).toEqual([])
+})
+
+// ——— #773: a save the database refuses is shown, not only logged ———
+
+test('a settings change the database refuses is announced as not saved, until dismissed', async () => {
+  h.upsertResult.current = {
+    data: null,
+    error: { code: '23514', message: 'refused' },
+    status: 400,
+  }
+  renderPage()
+  fireEvent.change(await screen.findByLabelText('Week starts on'), { target: { value: '6' } })
+
+  const message = await screen.findByText(/wasn.t saved/)
+  expect(message.closest('[role="alert"]')).not.toBeNull()
+  // Rolled back, so the control shows what the server holds rather than the refused choice.
+  expect(screen.getByLabelText('Week starts on')).toHaveValue('0')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+  expect(screen.queryByText(/wasn.t saved/)).toBeNull()
+})
+
+test('an accepted settings change shows no alert', async () => {
+  renderPage()
+  fireEvent.change(await screen.findByLabelText('Week starts on'), { target: { value: '6' } })
+  await waitFor(() => expect(h.upsert).toHaveBeenCalled())
+  expect(screen.queryByText(/wasn.t saved/)).toBeNull()
 })

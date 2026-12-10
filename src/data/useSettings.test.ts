@@ -6,10 +6,18 @@ import { beforeEach, expect, test, vi } from 'vitest'
 // builder was actually executed, not merely constructed.
 const h = vi.hoisted(() => {
   const upsertThen = vi.fn()
+  // What the next upserts resolve with. PostgREST resolves rather than rejects in both failure
+  // modes: a refusal the database returned carries its HTTP status (400 for a check violation),
+  // while a request that never reached the server resolves with `status: 0` (#773). An entry may
+  // also be a promise, to answer later, or `{ reject }`, for a request whose promise rejects.
+  type Result = { data: null; error: unknown; status: number }
+  const upsertResults: (Result | Promise<Result> | { reject: Error })[] = []
   const upsert = vi.fn(() => ({
-    then: (onFulfilled: (r: { data: null; error: null }) => unknown) => {
+    then: (onFulfilled: (r: Result) => unknown, onRejected?: (e: unknown) => unknown) => {
       upsertThen()
-      return Promise.resolve({ data: null, error: null }).then(onFulfilled)
+      const next = upsertResults.shift() ?? { data: null, error: null, status: 201 }
+      const answer = 'reject' in next ? Promise.reject(next.reject) : Promise.resolve(next)
+      return answer.then(onFulfilled, onRejected)
     },
   }))
   const capture: {
@@ -38,6 +46,7 @@ const h = vi.hoisted(() => {
   return {
     upsertThen,
     upsert,
+    upsertResults,
     maybeSingle,
     capture,
     channel,
@@ -61,11 +70,12 @@ vi.mock('../lib/supabase', () => ({
 }))
 
 import { useSettings } from './useSettings'
-import { readSettingsSnapshot } from './snapshot'
+import { readSettingsSnapshot, writeSettingsSnapshot } from './snapshot'
 
 beforeEach(() => {
   h.upsertThen.mockClear()
   h.upsert.mockClear()
+  h.upsertResults.length = 0
   h.capture.result = { data: { theme: 'cork', default_view: 'calendar' }, error: null }
 })
 
@@ -505,4 +515,296 @@ test('an unsubscribe on the server reaches an open tab as the Daily Agenda turni
     })
   })
   expect(result.current.settings?.dailyAgendaHour).toBeNull()
+})
+
+// ——— #773: a save the database refuses is rolled back, not just logged ———
+
+const REMINDERS_ON = {
+  data: {
+    theme: 'cork',
+    week_start: 0,
+    timezone: 'America/New_York',
+    keyboard_shortcuts: true,
+    reminder_lead_minutes: 30,
+  },
+  error: null,
+}
+const CHECK_VIOLATION = {
+  data: null,
+  error: {
+    code: '23514',
+    message: 'reminders and the Daily Agenda require a concrete IANA timezone',
+  },
+  status: 400,
+}
+
+test('a save the database refuses returns the tab and its snapshot to the server settings', async () => {
+  h.capture.result = REMINDERS_ON
+  h.upsertResults.push(CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-refused', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveTimezone(null))
+
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+  expect(readSettingsSnapshot('user-refused')?.settings.timezone).toBe('America/New_York')
+})
+
+test('a save that never reached the server stays applied and in the snapshot', async () => {
+  // The offline case `apply` promises: a user's own save must survive a reload while the device
+  // cannot reach the server, so only a refusal the database returned is rolled back.
+  h.upsertResults.push({
+    data: null,
+    error: { code: '', message: 'TypeError: Failed to fetch' },
+    status: 0,
+  })
+  const { result } = renderHook(() => useSettings('user-transport', true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+
+  act(() => result.current.saveTheme('brutal'))
+
+  await waitFor(() => expect(h.upsertThen).toHaveBeenCalled())
+  await act(async () => {})
+  expect(result.current.settings?.theme).toBe('brutal')
+  expect(readSettingsSnapshot('user-transport')?.settings.theme).toBe('brutal')
+})
+
+test('after a refused save, the next unrelated save carries the server settings', async () => {
+  h.capture.result = REMINDERS_ON
+  h.upsertResults.push(CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-next', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveTimezone(null))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveTheme('brutal'))
+  expect(h.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      theme: 'brutal',
+      timezone: 'America/New_York',
+      reminder_lead_minutes: 30,
+    }),
+    { onConflict: 'user_id' },
+  )
+})
+
+test('a refused save is reported until a later save is accepted', async () => {
+  h.capture.result = REMINDERS_ON
+  h.upsertResults.push(CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-report', true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+  expect(result.current.saveRefused).toBe(false)
+
+  act(() => result.current.saveTimezone(null))
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+
+  act(() => result.current.saveTheme('brutal'))
+  await waitFor(() => expect(result.current.saveRefused).toBe(false))
+})
+
+test('a save that never reached the server is not reported as refused', async () => {
+  h.upsertResults.push({
+    data: null,
+    error: { code: '', message: 'TypeError: Failed to fetch' },
+    status: 0,
+  })
+  const { result } = renderHook(() => useSettings('user-offline-report', true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+
+  act(() => result.current.saveTheme('brutal'))
+  await waitFor(() => expect(h.upsertThen).toHaveBeenCalled())
+  await act(async () => {})
+  expect(result.current.saveRefused).toBe(false)
+})
+
+// ——— #773 review: overlapping saves, status boundaries, and where `confirmed` comes from ———
+
+type UpsertResult = { data: null; error: unknown; status: number }
+function deferred() {
+  let settle!: (r: UpsertResult) => void
+  const promise = new Promise<UpsertResult>((resolve) => (settle = resolve))
+  return { promise, settle }
+}
+const ACCEPTED: UpsertResult = { data: null, error: null, status: 201 }
+
+test('an older save accepted after a newer refusal leaves the tab on what the server holds', async () => {
+  h.capture.result = REMINDERS_ON
+  const first = deferred()
+  h.upsertResults.push(first.promise, CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-order', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveTheme('brutal'))
+  act(() => result.current.saveTimezone(null))
+  // The newer save is refused while the older one is still in flight: nothing settles yet.
+  await act(async () => {})
+  expect(result.current.saveRefused).toBe(false)
+
+  await act(async () => {
+    first.settle(ACCEPTED)
+    await first.promise
+  })
+  expect(result.current.settings?.theme).toBe('brutal')
+  expect(result.current.settings?.timezone).toBe('America/New_York')
+  expect(result.current.saveRefused).toBe(true)
+  expect(readSettingsSnapshot('user-order')?.settings.theme).toBe('brutal')
+})
+
+test('a refused save overtaken by an accepted one is neither rolled back nor reported', async () => {
+  h.capture.result = REMINDERS_ON
+  const first = deferred()
+  h.upsertResults.push(first.promise, ACCEPTED)
+  const { result } = renderHook(() => useSettings('user-overtaken', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  // Automatic is refused while Reminders are on, but the next save turns Reminders off, and the
+  // server accepts that one: it now holds Automatic with Reminders off.
+  act(() => result.current.saveTimezone(null))
+  act(() => result.current.saveReminderLeadMinutes(null))
+  await act(async () => {})
+  await act(async () => {
+    first.settle(CHECK_VIOLATION)
+    await first.promise
+  })
+
+  expect(result.current.settings?.timezone).toBeNull()
+  expect(result.current.settings?.reminderLeadMinutes).toBeNull()
+  expect(result.current.saveRefused).toBe(false)
+})
+
+test('an RLS denial (403) is a refusal and is rolled back', async () => {
+  h.upsertResults.push({ data: null, error: { code: '42501', message: 'denied' }, status: 403 })
+  const { result } = renderHook(() => useSettings('user-403', true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+
+  act(() => result.current.saveTheme('brutal'))
+
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+  expect(result.current.settings?.theme).toBe('cork')
+})
+
+test.each([
+  [401, 'an expired session'],
+  [500, 'the edge of the server errors'],
+  [503, 'a server that could not answer'],
+])('a %i (%s) says nothing about the row, so the change is kept', async (status) => {
+  h.upsertResults.push({ data: null, error: { code: '', message: 'unavailable' }, status })
+  const { result } = renderHook(() => useSettings(`user-${status}`, true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+
+  act(() => result.current.saveTheme('brutal'))
+
+  await waitFor(() => expect(h.upsertThen).toHaveBeenCalled())
+  await act(async () => {})
+  expect(result.current.settings?.theme).toBe('brutal')
+  expect(result.current.saveRefused).toBe(false)
+  expect(readSettingsSnapshot(`user-${status}`)?.settings.theme).toBe('brutal')
+})
+
+test('a refusal after an offline boot returns to the snapshot, not to the defaults', async () => {
+  writeSettingsSnapshot('user-boot', {
+    theme: 'glass',
+    weekStart: 1,
+    timezone: 'Asia/Tokyo',
+    keyboardShortcuts: true,
+    reminderLeadMinutes: 30,
+    dailyAgendaHour: null,
+  })
+  h.capture.result = { data: null, error: { message: 'FetchError: Failed to fetch' } }
+  h.upsertResults.push(CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-boot', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('Asia/Tokyo'))
+
+  act(() => result.current.saveTimezone(null))
+
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+  expect(result.current.settings).toMatchObject({ theme: 'glass', timezone: 'Asia/Tokyo' })
+})
+
+test('a refusal keeps a change another device made', async () => {
+  h.capture.result = REMINDERS_ON
+  h.upsertResults.push(CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-remote', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => {
+    h.capture.handler!({
+      eventType: 'UPDATE',
+      new: { ...REMINDERS_ON.data, user_id: 'user-remote', week_start: 6 },
+      old: {},
+    })
+  })
+  act(() => result.current.saveTimezone(null))
+
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+  expect(result.current.settings).toMatchObject({ weekStart: 6, timezone: 'America/New_York' })
+})
+
+test('a refusal keeps an earlier save the server accepted', async () => {
+  h.capture.result = REMINDERS_ON
+  h.upsertResults.push(ACCEPTED, CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-earlier', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveWeekStart(6))
+  await waitFor(() => expect(h.upsertThen).toHaveBeenCalledTimes(1))
+  await act(async () => {})
+  act(() => result.current.saveTimezone(null))
+
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+  expect(result.current.settings).toMatchObject({ weekStart: 6, timezone: 'America/New_York' })
+})
+
+test('an older acceptance arriving late does not move the confirmed settings backwards', async () => {
+  h.capture.result = REMINDERS_ON
+  const first = deferred()
+  h.upsertResults.push(first.promise, ACCEPTED, CHECK_VIOLATION)
+  const { result } = renderHook(() => useSettings('user-late', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveWeekStart(6))
+  act(() => result.current.saveWeekStart(3))
+  await act(async () => {})
+  await act(async () => {
+    first.settle(ACCEPTED)
+    await first.promise
+  })
+  act(() => result.current.saveTimezone(null))
+
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+  expect(result.current.settings?.weekStart).toBe(3)
+})
+
+test('a save that never reached the server does not clear a refusal', async () => {
+  h.capture.result = REMINDERS_ON
+  h.upsertResults.push(CHECK_VIOLATION, {
+    data: null,
+    error: { code: '', message: 'TypeError: Failed to fetch' },
+    status: 0,
+  })
+  const { result } = renderHook(() => useSettings('user-still-refused', true))
+  await waitFor(() => expect(result.current.settings?.timezone).toBe('America/New_York'))
+
+  act(() => result.current.saveTimezone(null))
+  await waitFor(() => expect(result.current.saveRefused).toBe(true))
+  act(() => result.current.saveTheme('brutal'))
+  await waitFor(() => expect(h.upsertThen).toHaveBeenCalledTimes(2))
+  await act(async () => {})
+
+  expect(result.current.saveRefused).toBe(true)
+})
+
+test('a rejected save request keeps the change, like an offline one', async () => {
+  h.upsertResults.push({ reject: new TypeError('Failed to fetch') })
+  const { result } = renderHook(() => useSettings('user-rejected', true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+
+  act(() => result.current.saveTheme('brutal'))
+  await waitFor(() => expect(h.upsertThen).toHaveBeenCalled())
+  await act(async () => {})
+
+  expect(result.current.settings?.theme).toBe('brutal')
+  expect(result.current.saveRefused).toBe(false)
+  expect(readSettingsSnapshot('user-rejected')?.settings.theme).toBe('brutal')
 })
