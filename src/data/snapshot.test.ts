@@ -269,6 +269,7 @@ test('settings round-trip and clear together with the board', () => {
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
   expect(readSettingsSnapshot('u1')?.settings.theme).toBe('glass')
   clearSnapshots()

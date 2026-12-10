@@ -24,8 +24,8 @@ session (the residual session-fixation guard). `ProtectedRoute` is unchanged —
 The blocking same-origin `/auth-token-bootstrap.js` is the first script in `<head>`. On
 `/auth/reset` and `/auth/confirm`, it copies `token_hash` into closure memory and immediately replaces
 the live URL with the bare pathname while preserving `history.state`; every other route is left
-alone. A classic blocking script is deliberate: the first module version still lost to a tiny
-deferred end-of-body probe while its dependency graph loaded. `useTokenRedemption()` reads the
+alone, apart from the `/invite` and `/unsubscribe` captures below. A classic blocking script is
+deliberate: the first module version still lost to a tiny deferred end-of-body probe while its dependency graph loaded. `useTokenRedemption()` reads the
 closure idempotently — required because StrictMode evaluates state initializers twice — and consumes
 the shared copy only after mount, so a later client-side visit cannot replay it. **Do not move the
 scrub into the app module or a React effect.** Cloudflare Web Analytics reads the live
@@ -48,6 +48,12 @@ keeps its own fixed `emailRedirectTo`. The token is cleared on accept, decline, 
 never succeed for this Account (unavailable, expired, email mismatch — not "unverified", which
 confirming fixes), "Not now", and `SIGNED_OUT`. An Invitation never establishes a session:
 `redeemDecision()` and the redemption paths are untouched.
+
+**`/unsubscribe` is a third capture, and is not a redemption either (#770).** On `/unsubscribe` the
+script scrubs a Daily Agenda unsubscribe token into `__magicAgendaUnsubscribeCapture`, which only
+reads: the public `UnsubscribePage` holds it in component state and stores it nowhere. The token
+can only turn that Account's Daily Agenda off, so the page needs no session. Its detail is in
+[Installable PWA and offline read](pwa-offline.md#the-daily-agenda-770).
 
 ## A password is chosen after the address is confirmed
 

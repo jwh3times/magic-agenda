@@ -25,6 +25,7 @@ import { readLastUserId } from '../lib/lastUser'
 import { buildInfo, buildLabel } from '../lib/buildInfo'
 import { useRole } from '../access/useRole'
 import { useBoardSharing } from '../access/useBoardSharing'
+import { useRollout } from '../access/useRollout'
 import { useBoardDirectoryContext, useBoardSession } from '../board/BoardDirectoryProvider'
 import { DEFAULT_VIEW } from '../board/selection'
 import type { ViewName } from '../types/task'
@@ -38,6 +39,8 @@ export interface SectionContext {
 export interface RenderContext extends SectionContext {
   /** The `board-sharing` feature flag (#438): shows Board membership administration. */
   boardSharing: boolean
+  /** The `daily-agenda` rollout (#770): shows the Daily Agenda control in Notifications. */
+  dailyAgenda: boolean
 }
 
 export interface SettingsSection {
@@ -51,7 +54,11 @@ const SECTIONS: SettingsSection[] = [
   { id: 'appearance', title: 'Appearance', render: (ctx) => <AppearanceSection {...ctx} /> },
   { id: 'dates', title: 'Dates', render: () => <DatesSection /> },
   { id: 'keyboard', title: 'Keyboard shortcuts', render: () => <KeyboardSection /> },
-  { id: 'notifications', title: 'Notifications', render: () => <NotificationsSection /> },
+  {
+    id: 'notifications',
+    title: 'Notifications',
+    render: (ctx) => <NotificationsSection dailyAgenda={ctx.dailyAgenda} />,
+  },
   { id: 'install', title: 'Install the app', render: () => <InstallSection /> },
   {
     id: 'boards',
@@ -99,6 +106,7 @@ function SettingsShell({ defaultView, onChangeView }: SectionContext) {
   const isMobile = useIsMobile()
   const { isAdmin } = useRole()
   const boardSharing = useBoardSharing()
+  const dailyAgenda = useRollout('daily-agenda')
   const [active, jumpTo] = useActiveSection(SECTION_IDS, !isMobile)
   const version = buildLabel(buildInfo)
 
@@ -155,7 +163,7 @@ function SettingsShell({ defaultView, onChangeView }: SectionContext) {
           >
             {s.title}
           </h2>
-          {s.render({ defaultView, onChangeView, boardSharing })}
+          {s.render({ defaultView, onChangeView, boardSharing, dailyAgenda })}
         </section>
       ))}
     </main>

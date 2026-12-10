@@ -13,7 +13,8 @@ React + TypeScript SPA on Supabase (Postgres + Auth), deployed to Cloudflare Pag
 [magicagenda.app](https://magicagenda.app). Pages live in `src/pages/`: `BoardPage` (the app),
 `SettingsPage`, `AdminPage` (aggregate-only, admins on an `aal2` session), `Landing` (the public
 marketing page at `/` for signed-out visitors), `Login`, `AuthCallback`, `AuthConfirm`,
-`ResetPassword`, `InvitePage` (the public `/invite` landing for Board Invitation links), and the
+`ResetPassword`, `InvitePage` (the public `/invite` landing for Board Invitation links),
+`UnsubscribePage` (the public `/unsubscribe` confirm page for Daily Agenda emails), and the
 static legal pages `Privacy` / `Terms` (both rendered through
 `src/components/LegalLayout.tsx`).
 

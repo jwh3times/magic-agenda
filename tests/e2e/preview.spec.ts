@@ -118,6 +118,37 @@ test('auth token is scrubbed before an end-of-body script reads the URL', async 
   expect(new URL(observedHref!).search).toBe('')
 })
 
+test('/unsubscribe works signed out, scrubs its token, and the CSP admits its POST (#770)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const token = 'bogus-e2e-unsubscribe-token'
+  const posted: string[] = []
+  // The function's answer is stubbed, so this never reaches the real project. A request the CSP
+  // refuses never reaches a route handler either, so `posted` filling at all is the CSP proof.
+  await page.route(
+    (url) => url.pathname === '/functions/v1/daily-agenda-unsubscribe',
+    async (route) => {
+      posted.push(`${route.request().method()} ${new URL(route.request().url()).search}`)
+      await route.fulfill({
+        status: 200,
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: 'The Daily Agenda is off.',
+      })
+    },
+  )
+
+  await page.goto(`/unsubscribe?token=${token}`)
+  await expect(page.getByRole('button', { name: 'Turn off' })).toBeVisible()
+  expect(new URL(page.url()).search).toBe('')
+  expect(posted).toEqual([])
+
+  await page.getByRole('button', { name: 'Turn off' }).click()
+  await expect(page.getByText('Your Daily Agenda is off.', { exact: false })).toBeVisible()
+  expect(posted).toEqual([`POST ?token=${token}`])
+  expect(errors).toEqual([])
+})
+
 test('the service worker survives a reload without breaking CSP or fonts', async ({ page }) => {
   // The bug this guards shipped TWICE (v1.2.37). A first load never reproduces it: the worker is
   // not yet controlling the page, so fonts load normally and land in the HTTP cache. Only on the

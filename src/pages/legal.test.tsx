@@ -28,3 +28,13 @@ test('the legal shell wraps its content in banner and main landmarks', () => {
   // contact block being removed or moved outside main.
   expect(within(main).getByText(/Questions about this policy/)).toBeInTheDocument()
 })
+
+test('the privacy policy says what Resend processes for the Daily Agenda, and how to stop it (#770)', () => {
+  render(<Privacy />)
+  const resend = screen.getByText('Resend').closest('li')!
+  expect(resend).toHaveTextContent(/Daily Agenda/)
+  expect(resend).toHaveTextContent(/task titles, Board names, and due times/i)
+  expect(screen.getByText(/turn the Daily Agenda off/i)).toHaveTextContent(
+    /Settings → Notifications/,
+  )
+})

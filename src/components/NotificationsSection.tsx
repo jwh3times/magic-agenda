@@ -5,9 +5,12 @@ import { goToSection, sectionId } from '../lib/settingsSections'
 import { browserPushGateway, type PushDevice, type PushState } from '../notifications/pushGateway'
 import { rowListStyle } from '../theme/controls'
 import { useThemeOrDefault } from '../theme/ThemeProvider'
-import { Button, Select } from './controls'
+import { Button, Checkbox, Select } from './controls'
 
 const LEADS = [0, 5, 10, 15, 30, 60, 120, 1440]
+/** The hour a Daily Agenda is first set to when it is turned on (#770). */
+const DEFAULT_AGENDA_HOUR = 7
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const select: CSSProperties = { maxWidth: 320 }
 const hintBase: CSSProperties = { margin: 0, fontSize: 13, lineHeight: 1.45 }
 const row: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }
@@ -20,9 +23,18 @@ function leadLabel(minutes: number): string {
   return `${minutes} minutes before`
 }
 
-export function NotificationsSection() {
+function hourLabel(hour: number): string {
+  return `${String(hour).padStart(2, '0')}:00`
+}
+
+interface NotificationsSectionProps {
+  /** Whether the Daily Agenda control is shown: the `daily-agenda` rollout (#770). */
+  dailyAgenda: boolean
+}
+
+export function NotificationsSection({ dailyAgenda }: NotificationsSectionProps) {
   const { user } = useAuth()
-  const { settings, saveReminderLeadMinutes } = useSettingsContext()
+  const { settings, saveReminderLeadMinutes, saveDailyAgendaHour } = useSettingsContext()
   const { conf } = useThemeOrDefault()
   const hint = { ...hintBase, color: conf.mutedFg }
   // Kept with the Account it was read for, like the device list below.
@@ -225,6 +237,59 @@ export function NotificationsSection() {
           Signing out with the Sign out button also removes the device you are on.
         </p>
       </div>
+
+      {dailyAgenda && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <h3 style={{ margin: 0, fontSize: 14 }}>Daily Agenda</h3>
+          <label style={{ ...row, fontWeight: 600 }}>
+            <Checkbox
+              checked={settings.dailyAgendaHour !== null}
+              // Only turning it on needs a concrete Timezone. Turning it off never does, so an
+              // hour left set beside an Automatic Timezone (a refused optimistic save) can be cleared.
+              disabled={!hasConcreteTimezone && settings.dailyAgendaHour === null}
+              onChange={(event) =>
+                saveDailyAgendaHour(event.target.checked ? DEFAULT_AGENDA_HOUR : null)
+              }
+            />
+            Email me a Daily Agenda
+          </label>
+          {settings.dailyAgendaHour !== null && (
+            <>
+              <label
+                htmlFor="settings-daily-agenda-hour"
+                style={{ fontSize: 13, color: conf.mutedFg }}
+              >
+                Daily Agenda time
+              </label>
+              <Select
+                id="settings-daily-agenda-hour"
+                value={settings.dailyAgendaHour}
+                disabled={!hasConcreteTimezone}
+                onChange={(event) => saveDailyAgendaHour(Number(event.target.value))}
+                style={select}
+              >
+                {HOURS.map((hour) => (
+                  <option key={hour} value={hour}>
+                    {hourLabel(hour)}
+                  </option>
+                ))}
+              </Select>
+            </>
+          )}
+          <p style={hint}>
+            Once a day, at this hour in your timezone, an email lists your open Tasks for that day
+            and any that are Overdue, counting the same Tasks Reminders do. A day with nothing to
+            list sends nothing. It goes to your sign-in email address
+            {user?.email ? `, ${user.email}` : ''}, and every email has a link to turn it off.
+          </p>
+          {!hasConcreteTimezone && (
+            <p style={hint}>
+              Choose a specific timezone in Dates before turning on the Daily Agenda, so it knows
+              when your day starts.
+            </p>
+          )}
+        </div>
+      )}
 
       {error && (
         <p role="alert" style={hintBase}>

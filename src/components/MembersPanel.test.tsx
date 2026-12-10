@@ -166,10 +166,10 @@ test('an Editor sees no invitation form', async () => {
   expect(screen.queryByRole('group', { name: 'Invite people to Team' })).toBeNull()
 })
 
-test('the unassigned-reminder opt-in shows on a shared Board and saves the change (#441)', async () => {
+test('the unassigned-Task opt-in, for Reminders and the Daily Agenda, shows on a shared Board and saves (#441, #770)', async () => {
   renderPanel('viewer', 'm3')
   const box = await screen.findByRole('checkbox', {
-    name: 'Also remind me about unassigned tasks on this board',
+    name: 'Include unassigned tasks on this board in my Reminders and Daily Agenda',
   })
   expect(box).not.toBeChecked()
   await userEvent.click(box)
@@ -181,7 +181,7 @@ test('a failed opt-in write reverts the box and says why', async () => {
   h.writeRemind.mockResolvedValueOnce('permission denied')
   renderPanel()
   const box = await screen.findByRole('checkbox', {
-    name: 'Also remind me about unassigned tasks on this board',
+    name: 'Include unassigned tasks on this board in my Reminders and Daily Agenda',
   })
   await userEvent.click(box)
   expect(await screen.findByRole('alert')).toHaveTextContent('permission denied')

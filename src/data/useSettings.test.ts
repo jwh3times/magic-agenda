@@ -88,6 +88,7 @@ test('saveTheme fires the upsert request so the theme persists across reloads', 
       timezone: null,
       keyboard_shortcuts: true,
       reminder_lead_minutes: null,
+      daily_agenda_hour: null,
     },
     { onConflict: 'user_id' },
   )
@@ -110,6 +111,7 @@ test('a settings change from another device is applied', async () => {
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
 })
 
@@ -133,6 +135,7 @@ test('a remote settings event arriving right after a local save is suppressed', 
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
 })
 
@@ -156,6 +159,7 @@ test('a failed load falls back to the snapshot, not to DEFAULTS', async () => {
     timezone: 'Europe/London',
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
 })
 
@@ -169,6 +173,7 @@ test('a failed load with no snapshot falls back to DEFAULTS', async () => {
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
 })
 
@@ -182,6 +187,7 @@ test('a genuinely empty row still means DEFAULTS, and is snapshotted', async () 
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
   expect(readSettingsSnapshot('u1')?.settings.theme).toBe('cork')
 })
@@ -216,6 +222,7 @@ test('an empty row with no session does not overwrite the existing snapshot', as
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
   // ...but the on-disk snapshot, which the next offline boot reads, must be untouched.
   expect(readSettingsSnapshot('u1')?.settings).toEqual({
@@ -259,6 +266,7 @@ test('a row missing the new columns loads as the defaults', async () => {
     timezone: null,
     keyboardShortcuts: true,
     reminderLeadMinutes: null,
+    dailyAgendaHour: null,
   })
 })
 
@@ -424,4 +432,77 @@ test('saveReminderLeadMinutes persists the column and carries the timezone', asy
     { onConflict: 'user_id' },
   )
   expect(result.current.settings?.reminderLeadMinutes).toBe(15)
+})
+
+// ——— #770: the Daily Agenda hour Account Preference ———
+
+test('a stored Daily Agenda hour loads, and a row without the column reads as off', async () => {
+  h.capture.result = {
+    data: { theme: 'cork', week_start: 0, timezone: 'America/New_York', daily_agenda_hour: 6 },
+    error: null,
+  }
+  const enabled = renderHook(() => useSettings('user-1', true))
+  await waitFor(() => expect(enabled.result.current.loading).toBe(false))
+  expect(enabled.result.current.settings?.dailyAgendaHour).toBe(6)
+  enabled.unmount()
+
+  h.capture.result = { data: { theme: 'cork', week_start: 0, timezone: null }, error: null }
+  const disabled = renderHook(() => useSettings('user-2', true))
+  await waitFor(() => expect(disabled.result.current.loading).toBe(false))
+  expect(disabled.result.current.settings?.dailyAgendaHour).toBeNull()
+})
+
+test('saveDailyAgendaHour persists the column and carries the other preferences', async () => {
+  h.capture.result = {
+    data: {
+      theme: 'cork',
+      week_start: 0,
+      timezone: 'America/New_York',
+      reminder_lead_minutes: 15,
+    },
+    error: null,
+  }
+  const { result } = renderHook(() => useSettings('u-agenda', true))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+
+  act(() => result.current.saveDailyAgendaHour(7))
+  expect(h.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      user_id: 'u-agenda',
+      timezone: 'America/New_York',
+      reminder_lead_minutes: 15,
+      daily_agenda_hour: 7,
+    }),
+    { onConflict: 'user_id' },
+  )
+  expect(result.current.settings?.dailyAgendaHour).toBe(7)
+
+  act(() => result.current.saveDailyAgendaHour(null))
+  expect(h.upsert).toHaveBeenLastCalledWith(expect.objectContaining({ daily_agenda_hour: null }), {
+    onConflict: 'user_id',
+  })
+})
+
+test('an unsubscribe on the server reaches an open tab as the Daily Agenda turning off', async () => {
+  h.capture.result = {
+    data: { theme: 'cork', week_start: 0, timezone: 'America/New_York', daily_agenda_hour: 7 },
+    error: null,
+  }
+  const { result } = renderHook(() => useSettings('user-1', true))
+  await waitFor(() => expect(result.current.settings?.dailyAgendaHour).toBe(7))
+
+  act(() => {
+    h.capture.handler!({
+      eventType: 'UPDATE',
+      new: {
+        user_id: 'user-1',
+        theme: 'cork',
+        week_start: 0,
+        timezone: 'America/New_York',
+        daily_agenda_hour: null,
+      },
+      old: {},
+    })
+  })
+  expect(result.current.settings?.dailyAgendaHour).toBeNull()
 })

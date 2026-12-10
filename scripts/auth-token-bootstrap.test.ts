@@ -37,10 +37,12 @@ function runBootstrap(pathname: string, search: string, state: unknown = null) {
   const captures = browserWindow as typeof browserWindow & {
     __magicAgendaAuthTokenCapture: Capture
     __magicAgendaInvitationCapture: Capture
+    __magicAgendaUnsubscribeCapture: Pick<Capture, 'read'>
   }
   return {
     capture: captures.__magicAgendaAuthTokenCapture,
     invitation: captures.__magicAgendaInvitationCapture,
+    unsubscribe: captures.__magicAgendaUnsubscribeCapture,
     location,
     replaceCalls,
     storageReads,
@@ -108,6 +110,43 @@ test('an invitation token anywhere but /invite is left alone', () => {
   const result = runBootstrap('/login', '?token=not-ours')
   expect(result.location.search).toBe('?token=not-ours')
   expect(result.invitation.read()).toBeNull()
+})
+
+// ——— Daily Agenda unsubscribe links (#770) ———
+
+test('captures and scrubs an unsubscribe token on /unsubscribe, without touching storage', () => {
+  const state = { navigation: 'kept' }
+  const token = '0b5f6c1e-2d3a-4b5c-8d9e-0f1a2b3c4d5e.mac_DEF-123'
+  const result = runBootstrap('/unsubscribe', `?token=${token}`, state)
+
+  expect(result.location).toEqual({ pathname: '/unsubscribe', search: '' })
+  expect(result.replaceCalls).toEqual([[state, '', '/unsubscribe']])
+  expect(result.unsubscribe.read()).toBe(token)
+  expect(result.unsubscribe.read()).toBe(token)
+  expect(result.storageReads).toBe(0)
+  // Neither an auth token nor an invitation.
+  expect(result.capture.read()).toBeNull()
+  expect(result.invitation.read()).toBeNull()
+})
+
+test('an unsubscribe token anywhere but /unsubscribe is left alone', () => {
+  // A path no other block scrubs, so only the /unsubscribe guard can keep this URL intact.
+  const result = runBootstrap('/login', '?token=not-ours')
+  expect(result.unsubscribe.read()).toBeNull()
+  expect(result.location.search).toBe('?token=not-ours')
+  expect(result.replaceCalls).toEqual([])
+})
+
+test('an invitation link is not taken for an unsubscribe link', () => {
+  const result = runBootstrap('/invite', '?token=an-invitation')
+  expect(result.unsubscribe.read()).toBeNull()
+  expect(result.invitation.read()).toBe('an-invitation')
+})
+
+test('a bare /unsubscribe is still scrubbed and captures nothing', () => {
+  const result = runBootstrap('/unsubscribe', '?token=')
+  expect(result.location).toEqual({ pathname: '/unsubscribe', search: '' })
+  expect(result.unsubscribe.read()).toBeNull()
 })
 
 test('a bare /invite is still scrubbed and captures nothing', () => {
