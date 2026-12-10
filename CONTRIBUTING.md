@@ -167,8 +167,9 @@ and what is deliberately left out.
 ## Edge functions
 
 Server-side code lives in `supabase/functions/` (Deno 2, not Node). Each function is a
-directory with `handler.ts` (the exported, testable request handler) and `index.ts`
-(just `Deno.serve(handler)`); shared helpers live in `supabase/functions/_shared/`.
+directory with `handler.ts` (the testable request handler, or a `createHandler` factory for
+it) and `index.ts` (the entry point, which wires in the production secrets, stores and clients
+and calls `Deno.serve`); shared helpers live in `supabase/functions/_shared/`.
 Every function holds the service-role key, which bypasses RLS, so each one checks its
 caller itself before the key reaches any data: a user's JWT via `requireUser()`, the cron
 bearer secret via `sameSecret()`, or a signed or capability token. `SECURITY.md`'s
