@@ -395,7 +395,8 @@ Vault entries as `materialize-series`; `tests/rls/daily_agenda.test.ts` asserts 
 that its command names only those entries. Settings → Notifications writes `daily_agenda_hour`: a
 switch that sets 07:00 when turned on, and an hour picker shown while it is on. Turning it on and
 changing the hour need a concrete Timezone; turning it off never does, so an hour left beside an
-Automatic Timezone can still be cleared. **The `daily-agenda` flag gates only that control**,
+Automatic Timezone can still be cleared. Settings → Dates, for its part, disables Automatic while
+Reminders or the Daily Agenda is on (#773). **The `daily-agenda` flag gates only that control**,
 through `useRollout` (`src/access/useRollout.ts`, shared with `board-sharing`): admins always see
 it, and everyone does once the flag is on. The sender ignores the flag by design, so an Account
 whose hour is set receives the email whatever the flag says. The Members panel's opt-in for

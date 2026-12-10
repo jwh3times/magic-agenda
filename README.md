@@ -59,7 +59,8 @@ of three hand‑built themes.
   a task changes its past statistics too.
 - **Week start & timezone** — pick which day your week starts on (Sunday, Monday, or Saturday) and
   set your timezone from the full IANA list, or leave it "Automatic" to follow the browser, in
-  Settings → Dates. The timezone decides which day counts as "today" for the board's today‑highlight,
+  Settings → Dates (Automatic is unavailable while reminders or the Daily Agenda is on, since their
+  sender needs a concrete timezone). The timezone decides which day counts as "today" for the board's today‑highlight,
   overdue badges, and roll‑forward, so a traveling user's board stays on their home date; the week
   start re‑pads the month grid and rotates the weekday headers.
 - **Export & import** — export one Board's tasks, repeating series, Label definitions, and current

@@ -140,6 +140,20 @@ offline cache both remain safely off. `user_settings.daily_agenda_hour` (#770, N
 followed the same rule: its migration shipped a release before `useSettings` began naming it
 ([the Daily Agenda](pwa-offline.md#the-daily-agenda-770)).
 
+**A settings save the database refuses is rolled back (#773).** `useSettings.persist` applies a
+change before the upsert answers. It used to only log a failure, so a row the
+`enforce_reminder_preferences()` trigger refused (Automatic Timezone beside Reminders or the Daily
+Agenda) stayed in the tab, and every later save carried it and was refused too. The hook now keeps
+`confirmed`, the settings the server last stood behind: a load (or the snapshot it falls back to),
+a realtime change, or an accepted save. When the newest save is refused, meaning a 4xx other than
+401, the tab goes back to `confirmed` (ref, state and snapshot) and `saveRefused` is set until a later
+save is accepted or `dismissSaveRefused()` clears it. Status 0, 401, a 5xx or a rejected request
+says nothing about the row, so the change stays local as an offline save always has. Saves can
+overlap, so nothing settles until the last one in flight has answered, and the newest decides.
+`SettingsSaveRefused` shows the notice beside `<Routes>` in `App.tsx`, because the Board's theme
+switcher saves settings as well as `/settings`. Settings → Dates also disables Automatic while
+either Reminders or the Daily Agenda is on, so the UI does not offer a save the trigger would refuse.
+
 Settings are **session-scoped, not page-scoped**: `SettingsProvider` (`src/data/SettingsProvider.tsx`)
 owns the single `useSettings(userId, hasSession)` call above `<Routes>` in `App.tsx`, so navigating
 between `/` and `/settings` no longer refetches or rebuilds the realtime channel. It mounts for
