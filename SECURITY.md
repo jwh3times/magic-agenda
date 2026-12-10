@@ -29,7 +29,9 @@ few days and will coordinate a fix and disclosure timeline with you.
   default‑denies. This is expected.
 - **Keep the service-role key server-side.** It bypasses RLS, so it must never appear in client
   code, committed files, logs, or any `VITE_`-prefixed variable (Vite inlines those into the bundle).
-  The production use is the account-deletion Edge Function described below.
+  Its production holders are the Edge Functions under `supabase/functions/`, all of which read it
+  from the server-side secret environment. Since the key skips RLS, RLS protects nothing inside
+  them; [Where things live](#where-things-live) says what checks each caller instead.
 - **Secrets are git‑ignored.** `.env`, `.env.local`, and `.env.*.local` are ignored; only
   `.env.example` (placeholders) is committed. Rotate keys in the Supabase dashboard if one leaks.
 - **Auth redirect allow‑list.** Supabase Auth only redirects to allow‑listed URLs; keep the list tight
@@ -50,6 +52,23 @@ nosniff`, `Referrer-Policy`, and a minimal `Permissions-Policy`, via `public/_he
 - **Privileged account deletion:** [`delete-account`](supabase/functions/delete-account/handler.ts)
   reads the service-role key from the Edge Function's server-side secret environment. It verifies
   the caller's JWT before creating the privileged client and deletes only that verified account.
+- **The other service-role Edge Functions** each check their caller in one of four ways, before
+  the key reaches any data except through a `service_role`-only command that does the checking:
+  - **A verified user JWT**, checked by `requireUser` in
+    [`_shared/auth.ts`](supabase/functions/_shared/auth.ts) before the key is used. `delete-board`
+    then asks `is_current_board_owner` whether the verified caller owns the Board. For
+    `upload-attachment`, the `reserve_attachment_upload` command refuses a caller who is not an
+    Owner or Editor of the Board.
+  - **The shared cron bearer secret** (`REMINDER_CRON_SECRET`), compared in constant time by
+    [`_shared/bearer.ts`](supabase/functions/_shared/bearer.ts), for the jobs `pg_cron` invokes:
+    `send-reminders`, `send-daily-agenda`, `materialize-series` and `sweep-attachments`.
+  - **A signed, single-purpose unsubscribe token**, for `daily-agenda-unsubscribe`: a public
+    endpoint with no session. Its only write turns off the Daily Agenda of the one Account the
+    token names. See [Installable PWA and offline read](docs/agents/pwa-offline.md).
+  - **A Membership's calendar feed token**, for `ical`: a public, read-only endpoint. Its handler
+    checks only the token's shape, and the authorization is the `service_role`-only `ical_feed`
+    command, which accepts the token only from a current Membership. See
+    [Boards](docs/agents/boards.md#the-calendar-feeds-capability-token-277).
 - **Backups:** the [Backup workflow](.github/workflows/backup.yml) encrypts nightly database dumps
   before uploading them as public-repository artifacts retained for 90 days. Accounts, password
   hashes, Task content, and enrolled MFA factors remain sensitive even though session and temporary

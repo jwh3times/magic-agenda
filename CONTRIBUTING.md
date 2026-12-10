@@ -169,8 +169,10 @@ and what is deliberately left out.
 Server-side code lives in `supabase/functions/` (Deno 2, not Node). Each function is a
 directory with `handler.ts` (the exported, testable request handler) and `index.ts`
 (just `Deno.serve(handler)`); shared helpers live in `supabase/functions/_shared/`.
-Every function verifies the caller's JWT via `requireUser()` before doing anything,
-and only uses the service-role key after that check.
+Every function holds the service-role key, which bypasses RLS, so each one checks its
+caller itself before the key reaches any data: a user's JWT via `requireUser()`, the cron
+bearer secret via `sameSecret()`, or a signed or capability token. `SECURITY.md`'s
+"Where things live" says which function uses which.
 
 - Test: `cd supabase/functions && deno test` (Deno only picks up the dir's deno.json from inside it; the CI `Functions` job does the same).
 - Serve locally: `npx supabase start` (needs Docker), then `npx supabase functions serve <name>`.
