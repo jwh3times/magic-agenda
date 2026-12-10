@@ -43,6 +43,12 @@ export function DatesSection() {
 
   if (!settings) return null
 
+  // The mirror of Notifications' note: Reminders and the Daily Agenda are sent by a server with no
+  // browser timezone to follow, so the database refuses Automatic while either is on (#773).
+  // Offering it would only produce a save that is refused.
+  const automaticBlocked =
+    settings.reminderLeadMinutes !== null || settings.dailyAgendaHour !== null
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={field}>
@@ -71,9 +77,12 @@ export function DatesSection() {
           id="settings-timezone"
           value={settings.timezone ?? ''}
           onChange={(e) => saveTimezone(e.target.value === '' ? null : e.target.value)}
+          aria-describedby={automaticBlocked ? 'settings-timezone-automatic' : undefined}
           style={select}
         >
-          <option value="">Automatic ({auto})</option>
+          <option value="" disabled={automaticBlocked}>
+            Automatic ({auto})
+          </option>
           {groups.map((g) => (
             <optgroup key={g.region} label={g.region}>
               {g.zones.map((z) => (
@@ -87,6 +96,12 @@ export function DatesSection() {
         <div style={{ fontSize: 12, color: conf.mutedFg }}>
           Sets which day counts as “today” for the board and for overdue tasks.
         </div>
+        {automaticBlocked && (
+          <div id="settings-timezone-automatic" style={{ fontSize: 12, color: conf.mutedFg }}>
+            Automatic isn’t available while Reminders or the Daily Agenda is on, because the sender
+            has no browser timezone to follow. Turn them off in Notifications first.
+          </div>
+        )}
       </div>
     </div>
   )
