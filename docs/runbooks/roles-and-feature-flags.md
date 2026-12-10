@@ -50,11 +50,18 @@ update public.feature_flags set enabled = true where key = 'example_feature';
 Every authenticated Account can read every flag and description, so keep confidential information
 out of both. Missing flags are disabled; deleting a flag disables its gate on the next refresh.
 
-### Shared Boards: a two-stage rollout (#443)
+### Staged rollouts: administrators first, then everyone
 
 Flags are global, so "admins first, then everyone" is split across code and the flag:
-`useBoardSharing()` shows the sharing UI (Members, invitations, Assignee, "Assigned to me") to
-**administrators always**, and to everyone once `board-sharing` is enabled.
+`useRollout(flag)` (`src/access/useRollout.ts`) shows a feature to **administrators always**, and
+to everyone once its flag is enabled. Stage 1 needs no flag change; stage 2 is enabling the flag.
+`board-sharing` and `daily-agenda` are the flags it accepts (its `RolloutFlag` type).
+
+### Shared Boards: a two-stage rollout (#443)
+
+`useBoardSharing()` is `useRollout('board-sharing')`: it shows the sharing UI (Members,
+invitations, Assignee, "Assigned to me") to administrators always, and to everyone once
+`board-sharing` is enabled.
 
 1. **Stage 1 — administrators.** Nothing to do: it begins when #443 deploys. Verify with a second,
    non-admin account: invite it from Settings → Boards → Members, open the link signed out, sign in
@@ -71,6 +78,25 @@ Flags are global, so "admins first, then everyone" is split across code and the 
    That hides the controls again, but existing shared Boards, Memberships, and invitations keep
    working, because the flag gates UI only.
 
+### Daily Agenda: a two-stage rollout (#770)
+
+`useRollout('daily-agenda')` shows the Daily Agenda control in Settings → Notifications. The flag
+row is seeded disabled by `20261209120000_daily_agenda_foundation.sql`, and the sender ignores it:
+it gates the control only, so an Account whose hour is already set keeps receiving the email
+whatever the flag says. The sender also needs its runtime secrets before anything is sent; see
+[the Daily Agenda](../agents/pwa-offline.md#the-daily-agenda-770).
+
+1. **Stage 1 — administrators.** As an administrator with a concrete Timezone in Settings → Dates,
+   turn on "Email me a Daily Agenda" and pick the coming hour. Confirm the email arrives once, then
+   follow its unsubscribe link signed out and confirm Settings shows it off.
+2. **Stage 2 — everyone.** When stage 1 has been verified:
+
+   ```sql
+   update public.feature_flags set enabled = true where key = 'daily-agenda';
+   ```
+
+   Setting it back to `false` hides the control again; it turns no one's Daily Agenda off.
+
 ## Consume flags in React
 
 Under `AuthProvider`, use the hooks directly; no additional provider is required:
@@ -81,8 +107,9 @@ const { isAdmin } = useRole()
 ```
 
 Import them from `src/access/useFlags` and `src/access/useRole`. Gate a feature with
-`isEnabled('example_feature')`; use `isAdmin` only to show administrator controls. A UI gate is
-never authorization: enforce every protected read or write independently in database policies.
+`isEnabled('example_feature')`, or with `useRollout` (above) for a staged rollout; use `isAdmin`
+only to show administrator controls. A UI gate is never authorization: enforce every protected
+read or write independently in database policies.
 
 The hooks read on mount, session change, reconnection, window focus, and every minute. `reload()`
 allows an immediate refresh after a flag edit. Requests are ordered so late responses cannot

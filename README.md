@@ -103,6 +103,12 @@ of three hand‑built themes.
   browser or installed app independently, and remove any of them from Settings on another
   device. A concrete IANA timezone keeps server delivery aligned with the same Due Moment used for
   Overdue.
+- **Daily Agenda email** (#770; behind the `daily-agenda` flag, which administrators bypass) — turn
+  it on in Settings → Notifications and pick an hour (07:00 by default) in your timezone; once a
+  day an email to your sign-in address lists your open Tasks for that day and any that are
+  Overdue, counting the same Tasks Reminders do, and a day with nothing to list sends nothing.
+  Every email has a one-click unsubscribe, and its link opens a `/unsubscribe` page that works
+  signed out.
 
 ## Tech stack
 

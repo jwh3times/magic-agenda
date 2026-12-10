@@ -192,9 +192,10 @@ POST and an aggregate-only 200 from the Vault-backed invocation are the activati
 [Recurrence](recurrence.md)) is invoked by `pg_cron` with the same secret and the same
 `reminder_function_url` entry, its function name swapped in at call time — deliberately, rather than
 provisioning a second secret for a job whose worst case is an idempotent, bounded insert. Rotating
-`reminder_cron_secret` now rotates both jobs' credential at once; redeploying only one function's
-`REMINDER_CRON_SECRET` after a rotation leaves the other one 401ing every run. The daily
-`sweep-attachments` job ([Boards](boards.md)) is a third consumer of the same two entries.
+`reminder_cron_secret` now rotates every consuming job's credential at once; redeploying only some
+functions' `REMINDER_CRON_SECRET` after a rotation leaves the others 401ing every run. The daily
+`sweep-attachments` job ([Boards](boards.md)) is a third consumer of the same two entries, and the
+five-minute `send-daily-agenda` job ([below](#the-daily-agenda-770)) a fourth.
 
 `src/sw.ts` is **hand-authored, not generated.** `vite-plugin-pwa` runs in `injectManifest` mode
 (`vite.config.ts`), which only supplies `self.__WB_MANIFEST` (the precache URL list) — none of
@@ -390,10 +391,13 @@ two are missing. `daily-agenda-unsubscribe` needs the same `DAILY_AGENDA_UNSUBSC
 or every token it is handed fails.
 
 The `send-daily-agenda` `pg_cron` job (`20261209180000`) runs every five minutes with the same two
-Vault entries as `materialize-series`. Settings → Notifications writes `daily_agenda_hour`: a
-switch that sets 07:00 when turned on, and an hour picker, both disabled without a concrete
-Timezone. **The `daily-agenda` flag gates only that control**, through `useRollout`
-(`src/access/useRollout.ts`, shared with `board-sharing`): admins always see it, and everyone does
-once the flag is on. The sender ignores the flag by design, so an Account whose hour is set
-receives the email whatever the flag says. The Members panel's opt-in for unassigned Tasks is
-labelled for both Reminders and the Daily Agenda, since the one rule governs both.
+Vault entries as `materialize-series`; `tests/rls/daily_agenda.test.ts` asserts its schedule and
+that its command names only those entries. Settings → Notifications writes `daily_agenda_hour`: a
+switch that sets 07:00 when turned on, and an hour picker shown while it is on. Turning it on and
+changing the hour need a concrete Timezone; turning it off never does, so an hour left beside an
+Automatic Timezone can still be cleared. **The `daily-agenda` flag gates only that control**,
+through `useRollout` (`src/access/useRollout.ts`, shared with `board-sharing`): admins always see
+it, and everyone does once the flag is on. The sender ignores the flag by design, so an Account
+whose hour is set receives the email whatever the flag says. The Members panel's opt-in for
+unassigned Tasks is labelled for both Reminders and the Daily Agenda, since the one rule governs
+both.
