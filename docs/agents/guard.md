@@ -16,6 +16,9 @@ Each `##` heading is one setting, defined in `.agents/skills/open-pr/settings/gu
 - `^(npx (-y |--yes )?)?supabase\b(?=.*\s--yes\b)(?=.*\s--(remote|linked|project-ref|db-url)\b|\s(functions (deploy|delete)|config push)\b)` — `--yes`
   skips the only question Supabase CLI v3 asks before a hosted change, and its default is no. Drop
   `--yes` and let the owner answer, or leave the change to the deploy workflow.
+- `^(npx (-y |--yes )?)?supabase db query\b(?!.*\s--read-only(\s|$))(?=.*\s--(remote|linked|project-ref|db-url)\b)` — without
+  `--read-only` it runs arbitrary SQL against production. Read production with
+  `npx supabase db query --remote --read-only -f <file>` (`docs/agents/verification.md`).
 - `^(export SUPABASE_YES=|\$env:supabase_yes\b)` — `SUPABASE_YES` answers yes to every hosted-change
   question the Supabase CLI asks for the rest of the shell. Never set it.
 - `^npx (-y |--yes )?skills update\b` — it leaves `.claude/skills/` linked to its source instead of

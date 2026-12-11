@@ -342,8 +342,10 @@ Tasks that would remind that Account, split into Today and Overdue. It shares no
 Reminder ledger or push delivery. **Who a Task concerns is one rule for both:**
 `app_private.task_concerns_member()` holds the #441 predicate, and both `reminder_candidate_rows()`
 and `daily_agenda_candidate_rows()` call it. The preference trigger refuses a non-null hour without
-a concrete IANA Timezone, as it does for Reminders. `tests/rls/daily_agenda.test.ts` covers the
-preference, the candidate rows (including the shared targeting rule and paging), and the ledger's
+a concrete IANA Timezone, as it does for Reminders: the sender has no browser to resolve an
+Automatic (NULL) Timezone against
+([UI](ui.md#dates-are-timezone-aware-through-one-context-week-start-through-one-prop)).
+`tests/rls/daily_agenda.test.ts` covers the preference, the candidate rows (including the shared targeting rule and paging), and the ledger's
 key, invisibility and cascade on Account deletion.
 
 `supabase/functions/send-daily-agenda` mirrors `send-reminders`: a pure planner (`domain.ts`), a
@@ -362,6 +364,32 @@ row when the window has moved (an hour changed before anything went), and rewrit
 stores. **The insert sets `next_attempt_at` from the sender's clock**: the column default is the
 database's `now()`, which runs later than the sender's `nowMs`, and the claim refused its own new
 row until the next run. No unit test reaches the store; it was checked against a local stack.
+
+**A settled day stays settled.** A claim takes only a row with neither `sent_at` nor `skipped_at`,
+so once a local day's row ends, `empty` included, nothing more goes that day: moving the hour
+later or adding Tasks afterwards changes nothing until the next local day. An Account with no
+Task to list at its hour gets no email that day, by design.
+
+**When a Daily Agenda doesn't arrive**, read the evidence before the code: one "missing" email
+turned out to be an `empty` skip, and only a production read showed it. Read three sources, in
+this order, through the read-only route in [Verification](verification.md#reading-production),
+selecting statuses, timestamps and counts only:
+
+- `cron.job_run_details`, joined to `cron.job` on `jobid` where `jobname = 'send-daily-agenda'`:
+  whether the job ran every five minutes. A `succeeded` row means the `net.http_post` was queued,
+  not that the function answered.
+- `net._http_response`: the function's answer, by `created` time beside the job's runs.
+  `status_code` 200 carries the handler's counts as JSON in `content` (`planned`, `sent`, `empty`,
+  `ineligible`, `retried`, `failed`, `late`); a 500 is the sender failing, a 401 the bearer. The
+  table is shared with the other `pg_net` jobs, and `pg_net` deletes rows older than its `ttl` (6
+  hours by default), so read it the same day.
+- `public.daily_agenda_deliveries`, the row for the Account × local day (`local_date`): `sent_at`,
+  or `skipped_at` with its `skip_reason`, and `attempt_count` with `last_status_code` for a retried
+  or failed day. **No row does not mean never offered.** A run that failed before claiming (the 500
+  above, from a missing runtime secret or a failed candidate read) records nothing either, and so
+  does a window no run landed in, since `late` marks only rows that exist. Only once the responses
+  are clean does no row mean the candidate query left the Account out: no hour, no concrete
+  Timezone, or no confirmed address.
 
 Every send carries `Idempotency-Key: daily-agenda/<delivery id>`, which Resend keeps for 24 hours,
 longer than the window. Resend answers 409 for a key already used by a request that succeeded, so a
