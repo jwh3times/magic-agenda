@@ -221,8 +221,8 @@ the area it covers; do not rely on this page's summaries for it.
   covers, several PRs at once, and dependency PRs.
 - [**Local runs**](docs/agents/local-runs.md) — judging a local result, formatting, Edge Functions,
   this repository's host ports, the local stack, and the Windows machine's traps.
-- [**Verification**](docs/agents/verification.md) — tests that pass for the wrong reason, and
-  checking specs, records and claims before reporting them.
+- [**Verification**](docs/agents/verification.md) — tests that pass for the wrong reason,
+  checking specs, records and claims before reporting them, and reading production read-only.
 
 ### Required human follow-up
 
