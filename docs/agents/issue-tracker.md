@@ -155,6 +155,11 @@ jwh3times 5 — private, and holds both repositories' issues. A public issue is 
 
 No workflow sets `Phase`, `Priority`, `Size` or `Gate`: set them on every new item.
 
+**No board value parks or defers an issue.** Parking is the `deferred` label
+([Triage labels](triage-labels.md)). A `Gate` other than `Nothing — ready to work` means waiting
+(it goes with `blocked`), not parked, and `Priority` only ranks: a `P3` issue is low in the queue,
+not out of it.
+
 Two kinds of order are kept apart:
 
 - **Dependency order** is GitHub's native `blocked_by` dependencies (see Wayfinding operations),

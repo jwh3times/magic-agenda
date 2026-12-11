@@ -94,9 +94,13 @@ published by `TodayProvider` and read with `useToday()`. The provider re-evaluat
 and on `visibilitychange`, so a board left open across midnight rolls over on its own.
 
 `user_settings.timezone` is an IANA id where **NULL means "follow the browser"**, which is what
-every pre-4.1 row means and why a single-device user sees no change. Item 3.2's server-side sender
-cannot read NULL as "browser" — it has no browser — so that flow must prompt for a concrete zone
-rather than auto-capturing one here. The calendar feed (#277,
+every pre-4.1 row means and why a single-device user sees no change. Settings → Dates' Automatic
+option stores NULL. A server-side reader has no browser to resolve NULL against, so the senders
+need a concrete zone: the preference trigger (`public.enforce_reminder_preferences()`) refuses a
+Reminder lead time or a [Daily Agenda](pwa-offline.md#the-daily-agenda-770) hour unless `timezone`
+names a zone in `pg_timezone_names`, and Settings → Dates disables Automatic while either is on
+(#773). Settings → Notifications won't turn either on until a specific zone is chosen in Dates,
+rather than capturing the browser's zone for the user. The calendar feed (#277,
 [Boards](boards.md#the-calendar-feeds-capability-token-277)) is a second server-side reader of the
 same NULL and resolves it differently again: **through the zone the feed link was copied in**
 (`tz` on the URL, from `browserTimezone()`). It used to emit RFC 5545 floating local time, on the
