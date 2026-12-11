@@ -101,7 +101,7 @@ Reminder lead time or a [Daily Agenda](pwa-offline.md#the-daily-agenda-770) hour
 names a zone in `pg_timezone_names`, and Settings → Dates disables Automatic while either is on
 (#773). Settings → Notifications won't turn either on until a specific zone is chosen in Dates,
 rather than capturing the browser's zone for the user. The calendar feed (#277,
-[Boards](boards.md#the-calendar-feeds-capability-token-277)) is a second server-side reader of the
+[Boards](boards.md#the-calendar-feeds-capability-token-277)) is a third server-side reader of the
 same NULL and resolves it differently again: **through the zone the feed link was copied in**
 (`tz` on the URL, from `browserTimezone()`). It used to emit RFC 5545 floating local time, on the
 reasoning that a calendar client picks its own display zone. A real-client check disproved that:

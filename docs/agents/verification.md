@@ -57,13 +57,13 @@ was wrong, or a test that passed while proving nothing.
 
 ## Reading production
 
-- **The read-only route is `npx supabase db query --remote --read-only -f <file>`** (Supabase CLI
-  3.5, the version `package.json` pins). It runs the file's statement in a read-only transaction
+- **The read-only route is `npx supabase db query --remote --read-only -f <file>`** (the Supabase
+  CLI `package.json` pins, 3.5 when this was written). It runs the file's statement in a read-only transaction
   against the linked project and asks no confirmation. Without `--read-only` the same command can
   write to production, which is why `workspace.md` lists it under **Never run**. Put the SQL in a
   file rather than on the command line. If a harness refuses the read, hand the maintainer the
   command and the file instead of reporting the claim verified.
-- **Its role can't run `service_role`-only functions.** `public.daily_agenda_candidate_rows()`, like
+- **The role this route connects as can't run `service_role`-only functions.** `public.daily_agenda_candidate_rows()`, like
   every function granted only to `service_role`, answers `permission denied`, while `cron.*`, `net._http_response`, `auth.users` and the
   `public` tables read fine. A diagnosis rebuilds the candidate set from the tables.
 - **Select statuses, timestamps and counts only**: never an email address, a Task title, a Board
