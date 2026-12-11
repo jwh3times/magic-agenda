@@ -13,6 +13,19 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.5] - 2026-12-10
+
+### Docs
+
+- **The Doc map now routes the client state and sync code and Edge Function changes to the docs
+  that describe them (#778).** A change to `useTasks`, `useSettings`, `useSyncedTable`,
+  `SettingsProvider`, the offline snapshot, realtime or undo in `src/data/` now points the docs
+  refresh at `docs/agents/state-and-sync.md` (and, for the `localStorage` snapshot envelopes, at
+  `docs/agents/pwa-offline.md`); `TodayProvider` and `DueClockProvider` point at
+  `docs/agents/ui.md`; and a change to an Edge Function's file layout or caller check points at
+  `CONTRIBUTING.md`'s "Edge functions" section. Two recent refreshes found those docs only by
+  searching their text.
+
 ## [1.19.4] - 2026-12-10
 
 ### Changed
@@ -7118,7 +7131,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.4...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.5...HEAD
+[1.19.5]: https://github.com/jwh3times/magic-agenda/compare/v1.19.4...v1.19.5
 [1.19.4]: https://github.com/jwh3times/magic-agenda/compare/v1.19.3...v1.19.4
 [1.19.3]: https://github.com/jwh3times/magic-agenda/compare/v1.19.2...v1.19.3
 [1.19.2]: https://github.com/jwh3times/magic-agenda/compare/v1.19.1...v1.19.2
