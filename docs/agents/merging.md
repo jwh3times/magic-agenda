@@ -124,6 +124,14 @@ That phrase covers all of this, without asking between steps:
 - **An axe-core bump can flag real violations the old scanner couldn't see.** Treat a new violation
   as a sharper scanner, not noise: fix it app-side in its own PR to `main`, then
   `@dependabot recreate` the bump.
+- **The shared-skills PR (`chore/take-skills`, opened by `release-stamper[bot]`) is rebuilt from
+  outside.** The `consumers.yml` workflow in `jwh3times/skills` rewrites the branch from this
+  repository's `main` whenever a run has something to sync, so its head can move after any merge
+  to `main`, a catch-up included. On #781 a sync replaced the `gh pr update-branch` merge within
+  a minute, and the new head carried a `test-prover` update the approved head lacked. Before
+  catching it up, check `gh run list -R jwh3times/skills --workflow consumers.yml --limit 1` and
+  wait out a run in progress. After a `head-moved`, diff the new head against `origin/main`: more
+  content than was approved needs the maintainer's word again.
 
 ## Changing the required checks
 
