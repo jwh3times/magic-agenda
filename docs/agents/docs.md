@@ -19,10 +19,14 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `testing`, `supabase-config`, `tooling`, `dev-flow`, `backups`, and the prose of `releases`.
   **When:** the area changes, in the same PR — a migration's policies, grants or lifecycle
   functions: `boards.md`; `src/data/recurrence.ts` or `src/data/series.ts`: `recurrence.md`;
-  `src/dnd/`: `drag-and-drop.md`; `src/theme/`: `ui.md`; a workflow or required check:
-  `releases.md` and `testing.md`; `.agents/`, `.claude/`, `.codex/`, `.mcp.json`,
-  `scripts/sync-agents.mjs`, `scripts/node-test-suites.ts` or the `Agents` job in
-  `.github/workflows/ci.yml`: `tooling.md`.
+  `src/dnd/`: `drag-and-drop.md`; `src/theme/`, `src/data/TodayProvider.tsx` or
+  `src/data/DueClockProvider.tsx`: `ui.md`; the client state and sync code in `src/data/`
+  (`src/data/useTasks.ts`, `src/data/useSettings.ts`, `src/data/useSyncedTable.ts`,
+  `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
+  `src/data/realtime.ts`, `src/data/undo.ts`): `state-and-sync.md`, and for `src/data/snapshot.ts`'s
+  `localStorage` envelopes `pwa-offline.md` too; a workflow or required check: `releases.md` and
+  `testing.md`; `.agents/`, `.claude/`, `.codex/`, `.mcp.json`, `scripts/sync-agents.mjs`,
+  `scripts/node-test-suites.ts` or the `Agents` job in `.github/workflows/ci.yml`: `tooling.md`.
 - `docs/agents/merging.md`, `docs/agents/local-runs.md`, `docs/agents/verification.md` — from open
   PR to finished merge and its follow-ups; running suites, lint and the local stack without a false
   result; proving a test, fix or claim. **When:** a lesson is learned that no script or test
@@ -49,7 +53,9 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   an Edge Function is added, renamed or removed (the tree); an architecture fact it restates changes
   (the architecture notes).
 - `CONTRIBUTING.md` — the workflow and standards. **When:** the development flow, a required
-  check, or the commands its job in `.github/workflows/ci.yml` runs change.
+  check, or the commands its job in `.github/workflows/ci.yml` runs change; an Edge Function's
+  file layout under `supabase/functions/` or the way a function authorizes its caller changes
+  (the "Edge functions" section).
 - `SUPPORT.md` — where to ask for help. **When:** the issue templates or the support route change.
 - `CODE_OF_CONDUCT.md`, `LICENSE` — `owner-only`.
 - `THIRD_PARTY_NOTICES.md` — the license notices of third-party files kept here. `owner-only`: report
