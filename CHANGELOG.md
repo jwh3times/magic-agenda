@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.9] - 2026-12-11
+
+### Docs
+
+- **`docs/agents/merging.md` warns that the shared-skills PR is rebuilt while it lands.** The
+  `consumers.yml` sync in `jwh3times/skills` rewrites `chore/take-skills` from `main` whenever it
+  has something to sync. On #781 it replaced a catch-up within a minute, and the new head carried a
+  `test-prover` update the approved head lacked. The guide now says to wait out a running sync
+  before catching the PR up, and to diff a moved head against `main` before merging it.
+
 ## [1.19.8] - 2026-12-11
 
 ### Changed
@@ -7165,7 +7175,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.8...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.9...HEAD
+[1.19.9]: https://github.com/jwh3times/magic-agenda/compare/v1.19.8...v1.19.9
 [1.19.8]: https://github.com/jwh3times/magic-agenda/compare/v1.19.7...v1.19.8
 [1.19.7]: https://github.com/jwh3times/magic-agenda/compare/v1.19.6...v1.19.7
 [1.19.6]: https://github.com/jwh3times/magic-agenda/compare/v1.19.5...v1.19.6
