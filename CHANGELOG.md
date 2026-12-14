@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.15] - 2026-12-14
+
+### Changed
+
+- chore(deps): bump the `npm-minor-and-patch` group with 5 updates (#790)
+
 ## [1.19.14] - 2026-12-13
 
 ### Changed
@@ -7205,7 +7211,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.14...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.15...HEAD
+[1.19.15]: https://github.com/jwh3times/magic-agenda/compare/v1.19.14...v1.19.15
 [1.19.14]: https://github.com/jwh3times/magic-agenda/compare/v1.19.13...v1.19.14
 [1.19.13]: https://github.com/jwh3times/magic-agenda/compare/v1.19.12...v1.19.13
 [1.19.12]: https://github.com/jwh3times/magic-agenda/compare/v1.19.11...v1.19.12
