@@ -79,6 +79,11 @@ describe('isAnalyticsConsoleError', () => {
     expect(isAnalyticsConsoleError(text, 'https://a784a867.magic-agenda.pages.dev/')).toBe(true)
   })
 
+  it('reads a plain http URL in the text as well as an https one', () => {
+    const text = "Refused to connect to 'http://cloudflareinsights.com/cdn-cgi/rum'."
+    expect(isAnalyticsConsoleError(text, 'https://a784a867.magic-agenda.pages.dev/')).toBe(true)
+  })
+
   it('keeps an app error whose text only mentions the host outside a URL host', () => {
     const text =
       "Refused to connect to 'https://example.com/?next=cloudflareinsights.com' because it " +
