@@ -33,8 +33,9 @@ describe('isAnalyticsUrl', () => {
 })
 
 describe('isAnalyticsConsoleError', () => {
-  // Both messages are the ones Chrome logged on 2026-12-16 for the beacon's refused POST on a
-  // preview origin, with the location Playwright reported for each.
+  // The first two messages are the ones Chrome logged on 2026-12-16 for the beacon's refused POST
+  // on a preview origin, with the location Playwright reported for each. The rest pin how URLs are
+  // read out of a message's text.
   it('ignores the CORS refusal, which names the endpoint in its text', () => {
     const text =
       "Access to XMLHttpRequest at 'https://cloudflareinsights.com/cdn-cgi/rum' from origin " +
@@ -59,6 +60,18 @@ describe('isAnalyticsConsoleError', () => {
         'https://fonts.gstatic.com/s/librefranklin/v1/font.woff2',
       ),
     ).toBe(false)
+  })
+
+  it('finds an analytics URL that is not the first URL in the text', () => {
+    const text =
+      "Page 'https://a784a867.magic-agenda.pages.dev/' was refused a connection to " +
+      "'https://cloudflareinsights.com/cdn-cgi/rum'."
+    expect(isAnalyticsConsoleError(text, 'https://a784a867.magic-agenda.pages.dev/')).toBe(true)
+  })
+
+  it('reads a quoted bare origin up to its closing quote', () => {
+    const text = "Refused to connect to 'https://cloudflareinsights.com' because of the policy."
+    expect(isAnalyticsConsoleError(text, 'https://a784a867.magic-agenda.pages.dev/')).toBe(true)
   })
 
   it('keeps an app error whose text only mentions the host outside a URL host', () => {
