@@ -1,4 +1,5 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { isAnalyticsConsoleError, isAnalyticsUrl } from '../../scripts/cloudflare-analytics'
 import { cspSources } from '../../scripts/csp'
 import { landingReady } from './fixtures/determinism'
 
@@ -6,16 +7,19 @@ import { landingReady } from './fixtures/determinism'
  * These probes intentionally run against the deployed Cloudflare Pages preview. Authenticated app
  * behavior belongs to the isolated local-stack run; this file owns behavior only Pages can prove:
  * its response headers, external-resource CSP, and service-worker navigation behavior.
+ *
+ * Cloudflare Web Analytics failures are ignored everywhere in this file (#794): Pages injects the
+ * beacon at serve time, and its failures leave the app unaffected. `isAnalyticsConsoleError`
+ * checks a message's location as well as its text, because `Failed to load resource` names the
+ * failing URL only in its location.
  */
-
-const IGNORED = [/cloudflareinsights\.com/i, /static\.cloudflareinsights/i]
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('console', (msg: ConsoleMessage) => {
     if (msg.type() !== 'error') return
     const value = msg.text()
-    if (IGNORED.some((pattern) => pattern.test(value))) return
+    if (isAnalyticsConsoleError(value, msg.location().url)) return
     errors.push(value)
   })
   page.on('pageerror', (error) => errors.push(String(error)))
@@ -155,9 +159,10 @@ test('the service worker survives a reload without breaking CSP or fonts', async
   // NEXT navigation does the worker intercept and get refused. The reload IS the test.
   const errors = collectErrors(page)
   const failed: string[] = []
-  page.on('requestfailed', (request) =>
-    failed.push(`${request.url()} ${request.failure()?.errorText}`),
-  )
+  page.on('requestfailed', (request) => {
+    if (isAnalyticsUrl(request.url())) return
+    failed.push(`${request.url()} ${request.failure()?.errorText}`)
+  })
 
   await page.goto('/')
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, {

@@ -1,0 +1,70 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import { isAnalyticsConsoleError, isAnalyticsUrl } from './cloudflare-analytics'
+
+/**
+ * Which failures the deployed-preview probes may ignore as Cloudflare Web Analytics noise (#794).
+ *
+ * The rule decides by hostname. A probe that ignores too much stops seeing real CSP and network
+ * breakage, so the cases that must NOT be ignored matter as much as the ones that must.
+ */
+
+describe('isAnalyticsUrl', () => {
+  it('matches the beacon script and the endpoint it reports to', () => {
+    expect(isAnalyticsUrl('https://static.cloudflareinsights.com/beacon.min.js')).toBe(true)
+    expect(isAnalyticsUrl('https://cloudflareinsights.com/cdn-cgi/rum')).toBe(true)
+  })
+
+  it('does not match a host that only ends with the same letters', () => {
+    expect(isAnalyticsUrl('https://evilcloudflareinsights.com/cdn-cgi/rum')).toBe(false)
+  })
+
+  it('does not match a URL that only mentions the host in its path or query', () => {
+    expect(isAnalyticsUrl('https://example.com/?next=cloudflareinsights.com')).toBe(false)
+    expect(isAnalyticsUrl('https://example.com/cloudflareinsights.com/beacon.min.js')).toBe(false)
+  })
+
+  it('does not match the app itself, Turnstile, or an empty or unparseable location', () => {
+    expect(isAnalyticsUrl('https://a784a867.magic-agenda.pages.dev/')).toBe(false)
+    expect(isAnalyticsUrl('https://challenges.cloudflare.com/turnstile/v0/api.js')).toBe(false)
+    expect(isAnalyticsUrl('')).toBe(false)
+    expect(isAnalyticsUrl('not a url')).toBe(false)
+  })
+})
+
+describe('isAnalyticsConsoleError', () => {
+  // Both messages are the ones Chrome logged on 2026-12-16 for the beacon's refused POST on a
+  // preview origin, with the location Playwright reported for each.
+  it('ignores the CORS refusal, which names the endpoint in its text', () => {
+    const text =
+      "Access to XMLHttpRequest at 'https://cloudflareinsights.com/cdn-cgi/rum' from origin " +
+      "'https://a784a867.magic-agenda.pages.dev' has been blocked by CORS policy: No " +
+      "'Access-Control-Allow-Origin' header is present on the requested resource."
+    expect(isAnalyticsConsoleError(text, 'https://a784a867.magic-agenda.pages.dev/')).toBe(true)
+  })
+
+  it('ignores the failed-resource error, which carries the endpoint only in its location', () => {
+    expect(
+      isAnalyticsConsoleError(
+        'Failed to load resource: net::ERR_FAILED',
+        'https://cloudflareinsights.com/cdn-cgi/rum',
+      ),
+    ).toBe(true)
+  })
+
+  it('keeps the same error from any other resource', () => {
+    expect(
+      isAnalyticsConsoleError(
+        'Failed to load resource: net::ERR_FAILED',
+        'https://fonts.gstatic.com/s/librefranklin/v1/font.woff2',
+      ),
+    ).toBe(false)
+  })
+
+  it('keeps an app error whose text only mentions the host outside a URL host', () => {
+    const text =
+      "Refused to connect to 'https://example.com/?next=cloudflareinsights.com' because it " +
+      'violates the following Content Security Policy directive'
+    expect(isAnalyticsConsoleError(text, 'https://a784a867.magic-agenda.pages.dev/')).toBe(false)
+  })
+})
