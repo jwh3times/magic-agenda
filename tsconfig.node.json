@@ -41,6 +41,8 @@
     "scripts/backup.test.ts",
     "scripts/build-info.ts",
     "scripts/build-info.test.ts",
+    "scripts/cloudflare-analytics.ts",
+    "scripts/cloudflare-analytics.test.ts",
     "scripts/config-preview.test.ts",
     "scripts/csp.ts",
     "scripts/csp-headers.test.ts",
