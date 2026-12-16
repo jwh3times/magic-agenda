@@ -15,6 +15,11 @@ describe('isAnalyticsUrl', () => {
     expect(isAnalyticsUrl('https://cloudflareinsights.com/cdn-cgi/rum')).toBe(true)
   })
 
+  it('matches the host written with a trailing dot, as a sentence-final URL reads', () => {
+    expect(isAnalyticsUrl('https://cloudflareinsights.com.')).toBe(true)
+    expect(isAnalyticsUrl('https://static.cloudflareinsights.com./beacon.min.js')).toBe(true)
+  })
+
   it('does not match a host that only ends with the same letters', () => {
     expect(isAnalyticsUrl('https://evilcloudflareinsights.com/cdn-cgi/rum')).toBe(false)
   })

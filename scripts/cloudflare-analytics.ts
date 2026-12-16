@@ -6,7 +6,8 @@
  * the app is unaffected (`public/_headers`, "CLOUDFLARE WEB ANALYTICS"), so its errors are not the
  * probes' concern. Chrome reports one failure several ways, and the URL is not always in the
  * message text: `Failed to load resource: net::ERR_FAILED` carries it only in the message's
- * location. Matching the text alone let that one through and failed every probe on a preview that
+ * location, and the failed request behind it is reported to `requestfailed` listeners too. Matching
+ * console text alone let both through and failed four of the nine probes on every preview that
  * carried the beacon.
  *
  * The decision is by hostname, never by substring. An ignore rule that matched any mention of the
@@ -19,7 +20,9 @@ const ANALYTICS_HOST = 'cloudflareinsights.com'
 export function isAnalyticsUrl(url: string): boolean {
   let hostname: string
   try {
-    hostname = new URL(url).hostname
+    // A trailing dot is the same host in fully qualified form, and it is also what a URL at the end
+    // of a sentence reads as once a message's text is scanned for URLs.
+    hostname = new URL(url).hostname.replace(/\.$/, '')
   } catch {
     // Chrome reports some console errors with an empty location, and that is not analytics.
     return false
