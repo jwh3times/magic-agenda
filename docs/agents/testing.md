@@ -201,6 +201,17 @@ Cloudflare served it and the browser accepted both the script and frame. The tes
 not require a solved challenge; Cloudflare documents automated browsers as unsupported for managed
 production challenges.
 
+**The preview probes ignore Cloudflare Web Analytics failures, decided by URL host (#794).** Pages
+injects the analytics beacon at serve time, and its failures leave the app unaffected (the
+"CLOUDFLARE WEB ANALYTICS" note in `public/_headers`). `collectErrors` drops a console error whose
+location, or any URL in its text, is on `cloudflareinsights.com` or a subdomain, and the
+service-worker probe drops such URLs from its `requestfailed` list. The location matters because
+Chrome's `Failed to load resource: net::ERR_FAILED` names the failing URL only there, so a filter on
+the message text alone lets it through. The rule lives in `scripts/cloudflare-analytics.ts`,
+unit-tested in `scripts/cloudflare-analytics.test.ts` under `npm test`. It matches the host, never a
+substring, so a real refusal of a URL that only mentions the host in a query string still fails the
+probe; keep it that way rather than widening the match.
+
 **Finding the preview is not obvious and the obvious way does not work.** This repo has no GitHub
 Deployments — Cloudflare reports as a check run named `Cloudflare Pages` whose `details_url` points
 at the dashboard, and no GitHub API exposes the preview URL. `scripts/preview-url.mjs` polls that
