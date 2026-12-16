@@ -13,6 +13,20 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.18] - 2026-12-16
+
+### Internal
+
+- **The deployed-preview checks ignore Cloudflare Web Analytics failures by address, not by
+  wording (#794).** Cloudflare now adds its analytics beacon to every preview deployment, and on a
+  preview the beacon's report is refused. The checks meant to ignore that, but only recognized it
+  when the error's text named the analytics host. Chrome's `Failed to load resource` error names it
+  only in the error's location, and one check counted every failed request, so four of the nine
+  failed the required `E2E` check on every pull request. A shared helper,
+  `scripts/cloudflare-analytics.ts`, now decides by the URL's host (`cloudflareinsights.com` and
+  its subdomains) from the error's location, any URL in its text, or the failed request. An address
+  that only mentions that host in its path or query is still reported.
+
 ## [1.19.17] - 2026-12-15
 
 ### Changed
@@ -7223,7 +7237,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.17...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.18...HEAD
+[1.19.18]: https://github.com/jwh3times/magic-agenda/compare/v1.19.17...v1.19.18
 [1.19.17]: https://github.com/jwh3times/magic-agenda/compare/v1.19.16...v1.19.17
 [1.19.16]: https://github.com/jwh3times/magic-agenda/compare/v1.19.15...v1.19.16
 [1.19.15]: https://github.com/jwh3times/magic-agenda/compare/v1.19.14...v1.19.15
