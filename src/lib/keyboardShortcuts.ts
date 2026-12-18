@@ -1,4 +1,5 @@
 import type { ViewName } from '../types/task'
+import { VIEW_OPTIONS } from './displayNames'
 
 /**
  * Which board command a key press means, decided without touching the DOM (#269).
@@ -44,19 +45,19 @@ export interface ShortcutState {
   blocked: boolean
 }
 
-/** Board views in the order the number keys select them, matching the view switcher. */
-export const VIEW_KEYS: Readonly<Record<string, ViewName>> = {
-  '1': 'calendar',
-  '2': 'week',
-  '3': 'agenda',
-  '4': 'kanban',
-}
+/**
+ * Board views by the number key that selects them: 1 is the View switcher's first View, and so on.
+ * Built from the same list as the switcher and the help line below, so the three cannot disagree.
+ */
+export const VIEW_KEYS: Readonly<Record<string, ViewName>> = Object.fromEntries(
+  VIEW_OPTIONS.map((v, i) => [String(i + 1), v.key]),
+)
 
 /** The single-character shortcuts, for the help overlay. One table so the two cannot drift. */
 export const CHARACTER_SHORTCUTS: readonly { keys: string; label: string }[] = [
   { keys: 'n', label: 'New task' },
   { keys: 't', label: 'Go to today' },
-  { keys: '1–4', label: 'Calendar, Week, Agenda, Board view' },
+  { keys: '1–4', label: `${VIEW_OPTIONS.map((v) => v.label).join(', ')} view` },
   { keys: '/', label: 'Search tasks' },
   { keys: '?', label: 'Show keyboard shortcuts' },
 ]

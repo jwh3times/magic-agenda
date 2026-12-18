@@ -1,11 +1,7 @@
 import { useTheme } from '../theme/ThemeProvider'
 import { segWrapStyle, viewBtnStyle } from '../theme/chrome'
+import type { ViewOption } from '../lib/displayNames'
 import type { ViewName } from '../types/task'
-
-export interface ViewOption {
-  key: ViewName
-  label: string
-}
 
 export function ViewSwitcher({
   views,
@@ -13,7 +9,7 @@ export function ViewSwitcher({
   onChange,
   compact = false,
 }: {
-  views: ViewOption[]
+  views: readonly ViewOption[]
   view: ViewName
   onChange: (v: ViewName) => void
   /** Tighter buttons, for the phone toolbar's row, which also carries the logo and two icons. */

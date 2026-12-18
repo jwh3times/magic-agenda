@@ -219,14 +219,14 @@ test('renders the calendar board with mock tasks and an inbox', () => {
   expect(screen.getByText('Inbox')).toBeInTheDocument()
 })
 
-test('switches between Calendar and Board (kanban) views', async () => {
+test('switches between Calendar and Kanban views', async () => {
   const user = userEvent.setup()
   renderBoard()
 
   // Workflow Status words also appear in the filter dropdown, so scope to the column spans.
   expect(screen.queryByText('In Progress', { selector: 'span' })).not.toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'Board' }))
+  await user.click(screen.getByRole('button', { name: 'Kanban' }))
   expect(screen.getByText('To Do', { selector: 'span' })).toBeInTheDocument()
   expect(screen.getByText('In Progress', { selector: 'span' })).toBeInTheDocument()
   expect(screen.getByText('Completed', { selector: 'span' })).toBeInTheDocument()
@@ -515,7 +515,7 @@ describe('mobile layout', () => {
     await user.click(screen.getByText('Inbox'))
     expect(screen.getByText('Renew passport')).toBeInTheDocument() // expanded again
 
-    await user.click(screen.getByRole('button', { name: 'Board' }))
+    await user.click(screen.getByRole('button', { name: 'Kanban' }))
     expect(screen.getByText('In Progress', { selector: 'span' })).toBeInTheDocument()
   })
 
@@ -1261,7 +1261,9 @@ describe('keyboard shortcuts and the command palette (#269)', () => {
     const user = userEvent.setup()
     renderBoard()
     await user.keyboard('?')
-    expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument()
+    const help = screen.getByRole('dialog', { name: 'Keyboard shortcuts' })
+    // The number keys' Views, named as the View switcher names them (#800).
+    expect(within(help).getByText('Calendar, Week, Agenda, Kanban view')).toBeInTheDocument()
   })
 
   test('quick-add from the palette creates the task immediately and says where it went', async () => {
@@ -1281,6 +1283,33 @@ describe('keyboard shortcuts and the command palette (#269)', () => {
     expect(editorTitle()).toBeInTheDocument()
     await user.keyboard('{Control>}k{/Control}')
     expect(palette()).not.toBeInTheDocument()
+  })
+
+  test('the palette offers each Theme under its full name, found by either half (#800)', async () => {
+    const user = userEvent.setup()
+    renderBoard()
+    await user.keyboard('{Control>}k{/Control}')
+    expect(screen.getByRole('option', { name: 'Theme: Cork' })).toBeInTheDocument()
+    await user.keyboard('Brutalist')
+    expect(screen.getByRole('option', { name: 'Theme: Neon-Brutalist' })).toBeInTheDocument()
+    await user.clear(within(palette()!).getByRole('combobox'))
+    await user.keyboard('Glass')
+    expect(screen.getByRole('option', { name: 'Theme: Aurora-Glass' })).toBeInTheDocument()
+  })
+
+  test('the palette and the View switcher call the kanban View "Kanban" (#800)', async () => {
+    const user = userEvent.setup()
+    renderBoard()
+    expect(screen.getByRole('button', { name: 'Kanban' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Board' })).not.toBeInTheDocument()
+
+    // Before typing, while the palette lists every command.
+    await user.keyboard('{Control>}k{/Control}')
+    expect(screen.getByRole('option', { name: 'Calendar view' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Board view' })).not.toBeInTheDocument()
+    await user.keyboard('Kanban')
+    await user.click(screen.getByRole('option', { name: 'Kanban view' }))
+    expect(screen.getByText('In Progress', { selector: 'span' })).toBeInTheDocument()
   })
 
   test('a read-only board offers neither New task nor quick-add in the palette', async () => {

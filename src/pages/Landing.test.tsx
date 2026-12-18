@@ -59,6 +59,23 @@ test('shows the OAuth app name "Magic Agenda" as real text, not only as image al
   expect(screen.getByText(/^Magic Agenda is a drag-and-drop task board/)).toBeInTheDocument()
 })
 
+test('the Theme section invites the visitor to pick a style, and names all three Themes (#800)', () => {
+  renderLanding()
+  const preview = screen.getByRole('region', { name: 'Live board preview' })
+  expect(
+    within(preview).getByRole('heading', { level: 2, name: 'Pick your style. Make it yours.' }),
+  ).toBeInTheDocument()
+  expect(
+    within(preview).getByText(
+      'Put book club on Friday. Move it to Sunday. Keep the checklist with the note. Choose the ' +
+        'warmth of Cork, the bold colors of Neon-Brutalist or the soft light of Aurora-Glass.',
+    ),
+  ).toBeInTheDocument()
+  for (const name of ['Cork', 'Neon-Brutalist', 'Aurora-Glass']) {
+    expect(within(preview).getByRole('button', { name })).toBeInTheDocument()
+  }
+})
+
 test('links the legal pages', () => {
   renderLanding()
   expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')

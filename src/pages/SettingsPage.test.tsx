@@ -107,6 +107,21 @@ test('renders the Appearance section with theme and default-view controls', asyn
   expect(screen.getByRole('link', { name: '← Board' })).toHaveAttribute('href', '/')
 })
 
+test('the Theme switcher calls each Theme by its full name (#800)', async () => {
+  renderPage()
+  await screen.findByRole('heading', { name: 'Appearance' })
+  for (const name of ['Cork', 'Neon-Brutalist', 'Aurora-Glass']) {
+    expect(screen.getByRole('button', { name })).toBeInTheDocument()
+  }
+})
+
+test('the default-view choice calls the kanban View "Kanban", and keeps its saved value (#800)', async () => {
+  renderPage()
+  const select = await screen.findByLabelText('Default view')
+  expect(within(select).getByRole('option', { name: 'Kanban' })).toHaveValue('kanban')
+  expect(within(select).queryByRole('option', { name: 'Board' })).not.toBeInTheDocument()
+})
+
 test('arriving from the Board for the install steps lands on that section, once', async () => {
   function HistoryState() {
     return <output aria-label="history state">{JSON.stringify(useLocation().state)}</output>

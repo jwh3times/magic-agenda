@@ -248,7 +248,7 @@ export function viewBtnStyle(theme: ThemeName, conf: ThemeConf, active: boolean)
   }
 }
 
-/** Segmented theme button (Cork / Neon / Aurora). */
+/** Segmented theme button (Cork / Neon-Brutalist / Aurora-Glass). */
 export function themeBtnStyle(theme: ThemeName, conf: ThemeConf, active: boolean): CSSProperties {
   const glass = theme === 'glass'
   const brutal = theme === 'brutal'
@@ -273,6 +273,13 @@ export function themeBtnStyle(theme: ThemeName, conf: ThemeConf, active: boolean
     color: active ? (brutal ? '#111' : conf.toolbarFg) : conf.toolbarSub,
     boxShadow: active && brutal ? `2px 2px 0 ${conf.accent}` : 'none',
   }
+}
+
+/** Each Theme's colour chip in the Theme switcher, drawn the same whichever Theme is active. */
+export const THEME_SWATCHES: Readonly<Record<ThemeName, string>> = {
+  cork: '#caa46b',
+  brutal: '#CD4128',
+  glass: '#7452ff',
 }
 
 export function swatchStyle(sw: string): CSSProperties {
