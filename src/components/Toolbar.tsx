@@ -7,7 +7,8 @@ import {
 } from '../theme/chrome'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { BoardSwitcher } from './BoardSwitcher'
-import { ViewSwitcher, type ViewOption } from './ViewSwitcher'
+import type { ViewOption } from '../lib/displayNames'
+import { ViewSwitcher } from './ViewSwitcher'
 import { MagicAgendaLogo } from './MagicAgendaLogo'
 import type { ViewName } from '../types/task'
 

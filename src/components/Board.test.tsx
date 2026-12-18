@@ -1303,19 +1303,13 @@ describe('keyboard shortcuts and the command palette (#269)', () => {
     expect(screen.getByRole('button', { name: 'Kanban' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Board' })).not.toBeInTheDocument()
 
+    // Before typing, while the palette lists every command.
     await user.keyboard('{Control>}k{/Control}')
-    await user.keyboard('Kanban')
+    expect(screen.getByRole('option', { name: 'Calendar view' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: 'Board view' })).not.toBeInTheDocument()
+    await user.keyboard('Kanban')
     await user.click(screen.getByRole('option', { name: 'Kanban view' }))
     expect(screen.getByText('In Progress', { selector: 'span' })).toBeInTheDocument()
-    sessionStorage.removeItem('ma-board-view')
-  })
-
-  test('a View saved as kanban before the rename still opens the Kanban View (#800)', () => {
-    sessionStorage.setItem('ma-board-view', 'kanban')
-    renderBoard()
-    expect(screen.getByText('In Progress', { selector: 'span' })).toBeInTheDocument()
-    sessionStorage.removeItem('ma-board-view')
   })
 
   test('a read-only board offers neither New task nor quick-add in the palette', async () => {

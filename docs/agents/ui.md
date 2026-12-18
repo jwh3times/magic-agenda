@@ -260,7 +260,7 @@ grid column's minimum is the widest row's min-content. A text input's min-conten
 ~20-character width, whatever its `min-width`, so a row with a name field and themed buttons pushed
 a Label row's Delete button 35–57px off a 402px phone. `rowListStyle` makes the column
 `minmax(0, 1fr)`. The `phone-width settings` block in `tests/e2e/smoke.spec.ts` checks every theme
-at 360px, because jsdom has no layout engine to catch it.
+at 360px, and the Theme switcher's wrap at 320px, because jsdom has no layout engine to catch it.
 
 **The Settings layout branches on `useIsMobile()`, not a media query.** On desktop a sticky
 `<nav aria-label="Settings sections">` sits beside the content column and the page is capped at
@@ -332,9 +332,11 @@ all use it; a new `<select>` should too. A select on a dark surface also needs
   key that does nothing.
 - **`src/lib/displayNames.ts` is the one place a Theme or View is named** (#800): Cork,
   Neon-Brutalist, Aurora-Glass; Calendar, Week, Agenda, Kanban. The Settings Theme switcher, the
-  View switcher, the default-view choice, the palette's commands, the `?` overlay's number-key line
-  and the landing page all read it, so no surface can drift to a short name again, as "Neon",
-  "Aurora" and a "Board" View once did. Only the labels are shown: the keys (`brutal`, `kanban`)
+  View switcher, the default-view choice, the palette's commands, the number keys and the `?`
+  overlay's line for them, and the landing page's Theme buttons all read it, so no control can drift
+  to a short name again, as "Neon", "Aurora" and a "Board" View once did. The landing page's
+  sentences (the Theme paragraph, "Four views") spell the names out as copy; change them by hand
+  if a name changes. Only the labels are shown: the keys (`brutal`, `kanban`)
   are what `user_settings` and the saved View store, and they never change. The full Theme names
   are too wide for one row at 320 px, so the Theme switcher wraps; a smoke test at that width
   checks that no name breaks across lines.

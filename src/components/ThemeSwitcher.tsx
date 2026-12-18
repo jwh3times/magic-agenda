@@ -1,13 +1,6 @@
 import { THEME_OPTIONS } from '../lib/displayNames'
 import { useTheme } from '../theme/ThemeProvider'
-import { segWrapStyle, themeBtnStyle, swatchStyle } from '../theme/chrome'
-import type { ThemeName } from '../types/task'
-
-const SWATCHES: Record<ThemeName, string> = {
-  cork: '#caa46b',
-  brutal: '#CD4128',
-  glass: '#7452ff',
-}
+import { segWrapStyle, themeBtnStyle, swatchStyle, THEME_SWATCHES } from '../theme/chrome'
 
 export function ThemeSwitcher() {
   const { theme, setTheme, conf } = useTheme()
@@ -22,7 +15,7 @@ export function ThemeSwitcher() {
           onClick={() => setTheme(t.key)}
           style={themeBtnStyle(theme, conf, theme === t.key)}
         >
-          <span style={swatchStyle(SWATCHES[t.key])} />
+          <span style={swatchStyle(THEME_SWATCHES[t.key])} />
           {t.label}
         </button>
       ))}

@@ -45,13 +45,13 @@ export interface ShortcutState {
   blocked: boolean
 }
 
-/** Board views in the order the number keys select them, matching the view switcher. */
-export const VIEW_KEYS: Readonly<Record<string, ViewName>> = {
-  '1': 'calendar',
-  '2': 'week',
-  '3': 'agenda',
-  '4': 'kanban',
-}
+/**
+ * Board views by the number key that selects them: 1 is the View switcher's first View, and so on.
+ * Built from the same list as the switcher and the help line below, so the three cannot disagree.
+ */
+export const VIEW_KEYS: Readonly<Record<string, ViewName>> = Object.fromEntries(
+  VIEW_OPTIONS.map((v, i) => [String(i + 1), v.key]),
+)
 
 /** The single-character shortcuts, for the help overlay. One table so the two cannot drift. */
 export const CHARACTER_SHORTCUTS: readonly { keys: string; label: string }[] = [

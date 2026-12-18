@@ -1,11 +1,7 @@
 import { useTheme } from '../theme/ThemeProvider'
 import { segWrapStyle, viewBtnStyle } from '../theme/chrome'
+import type { ViewOption } from '../lib/displayNames'
 import type { ViewName } from '../types/task'
-
-export interface ViewOption {
-  key: ViewName
-  label: string
-}
 
 export function ViewSwitcher({
   views,
