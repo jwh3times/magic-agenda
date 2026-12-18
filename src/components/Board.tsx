@@ -46,7 +46,7 @@ import { taskLimitError } from '../data/taskLimits'
 import { applyFilters, isFilterActive, EMPTY_FILTER, type FilterQuery } from '../data/filters'
 import { isArchived } from '../data/completion'
 import { overdueTasks } from '../data/selectors'
-import type { ViewOption } from './ViewSwitcher'
+import { THEME_OPTIONS, VIEW_OPTIONS } from '../lib/displayNames'
 import { BoardActionContext, type BoardActions, type OpenOptions } from './boardActionContext'
 import { useTaskBoard, type SaveConflict } from '../data/taskBoardContext'
 import type { RecurScope, SaveModifiers } from '../data/series'
@@ -56,7 +56,6 @@ import {
   NO_RECUR,
   type Task,
   type TaskDraft,
-  type ThemeName,
   type ViewName,
   type WorkflowStatus,
 } from '../types/task'
@@ -125,23 +124,6 @@ export const UNDONE_NOTICE =
  */
 export const CARRYING_NOTICE =
   'Finish moving this card first: press space to drop it, or escape to cancel.'
-
-const VIEWS: ViewOption[] = [
-  { key: 'calendar', label: 'Calendar' },
-  { key: 'week', label: 'Week' },
-  { key: 'agenda', label: 'Agenda' },
-  { key: 'kanban', label: 'Board' },
-]
-
-/**
- * Theme names as the command palette offers them. They must read exactly as ThemeSwitcher's
- * labels do, which keeps its list private to that component; keep the two in step.
- */
-const THEME_OPTIONS: { key: ThemeName; label: string }[] = [
-  { key: 'cork', label: 'Cork' },
-  { key: 'brutal', label: 'Neon' },
-  { key: 'glass', label: 'Aurora' },
-]
 
 const PHONE_OVERLAY_MODIFIERS = [aboveFinger]
 
@@ -480,7 +462,7 @@ export function Board({
   const paletteCommands: PaletteCommand[] = [
     ...(readOnly ? [] : [{ id: 'new-task', label: 'New task', run: actions.onAddInbox }]),
     { id: 'today', label: 'Go to today', run: onToday },
-    ...VIEWS.map((v) => ({
+    ...VIEW_OPTIONS.map((v) => ({
       id: `view-${v.key}`,
       label: `${v.label} view`,
       run: () => changeView(v.key),
@@ -560,7 +542,7 @@ export function Board({
         {theme === 'glass' && blobStyles().map((b, i) => <div key={i} style={b} />)}
 
         <Toolbar
-          views={VIEWS}
+          views={VIEW_OPTIONS}
           view={view}
           onChangeView={changeView}
           showNav={showNav}

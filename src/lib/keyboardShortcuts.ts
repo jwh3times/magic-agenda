@@ -1,4 +1,5 @@
 import type { ViewName } from '../types/task'
+import { VIEW_OPTIONS } from './displayNames'
 
 /**
  * Which board command a key press means, decided without touching the DOM (#269).
@@ -56,7 +57,7 @@ export const VIEW_KEYS: Readonly<Record<string, ViewName>> = {
 export const CHARACTER_SHORTCUTS: readonly { keys: string; label: string }[] = [
   { keys: 'n', label: 'New task' },
   { keys: 't', label: 'Go to today' },
-  { keys: '1–4', label: 'Calendar, Week, Agenda, Board view' },
+  { keys: '1–4', label: `${VIEW_OPTIONS.map((v) => v.label).join(', ')} view` },
   { keys: '/', label: 'Search tasks' },
   { keys: '?', label: 'Show keyboard shortcuts' },
 ]

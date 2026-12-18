@@ -912,7 +912,7 @@ test.describe('phone-width board', () => {
         if (!header) throw new Error('the header did not render')
         expect(header.height).toBeLessThanOrEqual(MAX_HEADER_HEIGHT)
 
-        for (const name of ['Calendar', 'Week', 'Agenda', 'Board', 'Today']) {
+        for (const name of ['Calendar', 'Week', 'Agenda', 'Kanban', 'Today']) {
           const box = await banner.getByRole('button', { name, exact: true }).boundingBox()
           if (!box) throw new Error(`${name} did not render`)
           expect(box.x + box.width, `${name} runs off the screen`).toBeLessThanOrEqual(360 - 10)
@@ -983,6 +983,38 @@ test.describe('phone-width settings', () => {
       ).toBeLessThanOrEqual(clientWidth)
     })
   }
+
+  // The Theme names are spelled out in full (#800), which is too wide for one row on the narrowest
+  // phones: the switcher wraps its buttons rather than cutting or breaking a name. Without the wrap
+  // the buttons shrink and "Neon-Brutalist" breaks at its hyphen; the row then stretches every
+  // button to the same height, so the check counts the lines of each name's own text instead.
+  test.describe('at 320px', () => {
+    test.use({ viewport: { width: 320, height: 800 } })
+
+    for (const theme of ['cork', 'brutal', 'glass'] as const) {
+      test(`the ${theme} Theme switcher wraps and keeps every name whole`, async ({ page }) => {
+        await seedBoard({ theme })
+        await page.goto('/settings')
+        await page.getByRole('heading', { name: 'Appearance' }).waitFor()
+        await page.evaluate(async () => {
+          await document.fonts.ready
+        })
+        for (const name of ['Cork', 'Neon-Brutalist', 'Aurora-Glass']) {
+          const button = page.getByRole('button', { name, exact: true })
+          await expect(button, `${name} is cut off`).toBeInViewport({ ratio: 1 })
+          const lines = await button.evaluate((el) => {
+            // The name's own text node: the colour swatch beside it sits on a different baseline.
+            const text = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)
+            if (!text) return 0
+            const range = document.createRange()
+            range.selectNodeContents(text)
+            return new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size
+          })
+          expect(lines, `${name} breaks across lines`).toBe(1)
+        }
+      })
+    }
+  })
 })
 
 /**

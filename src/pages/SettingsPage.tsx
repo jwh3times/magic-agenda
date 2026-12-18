@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
+import { VIEW_OPTIONS } from '../lib/displayNames'
 import { LinkButton, Select } from '../components/controls'
 import { navItemStyle } from '../theme/controls'
 import { DangerZone } from '../components/DangerZone'
@@ -341,10 +342,11 @@ function AppearanceSection({ defaultView, onChangeView }: SectionContext) {
           onChange={(e) => onChangeView(e.target.value as ViewName)}
           style={{ maxWidth: 240 }}
         >
-          <option value="calendar">Calendar</option>
-          <option value="week">Week</option>
-          <option value="agenda">Agenda</option>
-          <option value="kanban">Board</option>
+          {VIEW_OPTIONS.map((v) => (
+            <option key={v.key} value={v.key}>
+              {v.label}
+            </option>
+          ))}
         </Select>
       </div>
     </div>

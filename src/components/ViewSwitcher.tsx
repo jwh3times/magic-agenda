@@ -13,7 +13,7 @@ export function ViewSwitcher({
   onChange,
   compact = false,
 }: {
-  views: ViewOption[]
+  views: readonly ViewOption[]
   view: ViewName
   onChange: (v: ViewName) => void
   /** Tighter buttons, for the phone toolbar's row, which also carries the logo and two icons. */

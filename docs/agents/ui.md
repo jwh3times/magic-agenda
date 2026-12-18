@@ -329,8 +329,15 @@ all use it; a new `<select>` should too. A select on a dark surface also needs
   shortcuts). It is an Account Preference by the maintainer's decision, so it follows the account to
   every device; [Client state and realtime sync](state-and-sync.md) records how its column shipped.
 - **`CHARACTER_SHORTCUTS` is the one list** the `?` overlay renders, so the overlay cannot describe a
-  key that does nothing. `Board`'s `THEME_OPTIONS`, the palette's theme commands, must read exactly
-  as `ThemeSwitcher`'s labels do, which that component keeps private — keep the two in step.
+  key that does nothing.
+- **`src/lib/displayNames.ts` is the one place a Theme or View is named** (#800): Cork,
+  Neon-Brutalist, Aurora-Glass; Calendar, Week, Agenda, Kanban. The Settings Theme switcher, the
+  View switcher, the default-view choice, the palette's commands, the `?` overlay's number-key line
+  and the landing page all read it, so no surface can drift to a short name again, as "Neon",
+  "Aurora" and a "Board" View once did. Only the labels are shown: the keys (`brutal`, `kanban`)
+  are what `user_settings` and the saved View store, and they never change. The full Theme names
+  are too wide for one row at 320 px, so the Theme switcher wraps; a smoke test at that width
+  checks that no name breaks across lines.
 
 **Quick-add is `src/data/quickAdd.ts`, a pure token grammar with no natural-language dependency.** It
 recognizes one date phrase **at the end of the line only** — `today`, `tomorrow`, a weekday,

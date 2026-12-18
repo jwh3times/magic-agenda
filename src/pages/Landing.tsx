@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
 import type { ThemeName } from '../types/task'
+import { THEME_OPTIONS } from '../lib/displayNames'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { previewHeight } from '../components/landing/previewHeight'
@@ -26,12 +27,6 @@ const BoardPreview = lazy(() =>
  * Styling follows the auth pages (`authChrome.ts`), not the board themes: dark violet, so the
  * marketing chrome frames the preview instead of competing with it.
  */
-
-const THEMES: { key: ThemeName; label: string }[] = [
-  { key: 'cork', label: 'Cork' },
-  { key: 'brutal', label: 'Neon-Brutalist' },
-  { key: 'glass', label: 'Aurora-Glass' },
-]
 
 const FEATURES = [
   ['Drag and drop', 'Move tasks across days, the week, columns, and the inbox.'],
@@ -77,9 +72,10 @@ export function Landing() {
           }}
         >
           {/* The app name is real text, not just a logo's accessible name. Google's branding
-              verification checks that the name on the home page matches the configured app name
-              and that the logo identifies the brand — neither can be satisfied by a wordmark that
-              is drawn rather than written. */}
+              verification compares the app name configured for the consent screen with the name
+              on this home page, and a wordmark that is drawn rather than written cannot satisfy
+              it. Only the name has to match: nothing requires this logo to match the
+              consent-screen logo, so the logo can change without a new review. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {/* Decorative: the text beside it already names the product. */}
             <MagicAgendaLogo compact variant="color" height={32} decorative />
@@ -152,6 +148,31 @@ export function Landing() {
         </main>
 
         <section aria-label="Live board preview" style={{ marginTop: isMobile ? 32 : 44 }}>
+          <h2
+            style={{
+              margin: 0,
+              textAlign: 'center',
+              fontSize: isMobile ? 24 : 30,
+              lineHeight: 1.15,
+              letterSpacing: '-0.5px',
+              fontWeight: 800,
+            }}
+          >
+            Pick your style. Make it yours.
+          </h2>
+          <p
+            style={{
+              margin: isMobile ? '10px auto 20px' : '12px auto 26px',
+              maxWidth: 620,
+              textAlign: 'center',
+              fontSize: isMobile ? 15 : 16,
+              lineHeight: 1.55,
+              opacity: 0.72,
+            }}
+          >
+            Put book club on Friday. Move it to Sunday. Keep the checklist with the note. Choose the
+            warmth of Cork, the bold colors of Neon-Brutalist or the soft light of Aurora-Glass.
+          </p>
           <Suspense
             fallback={
               <div
@@ -176,7 +197,7 @@ export function Landing() {
               flexWrap: 'wrap',
             }}
           >
-            {THEMES.map((t) => {
+            {THEME_OPTIONS.map((t) => {
               const active = t.key === theme
               return (
                 <button

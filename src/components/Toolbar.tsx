@@ -12,7 +12,7 @@ import { MagicAgendaLogo } from './MagicAgendaLogo'
 import type { ViewName } from '../types/task'
 
 export interface ToolbarProps {
-  views: ViewOption[]
+  views: readonly ViewOption[]
   view: ViewName
   onChangeView: (v: ViewName) => void
   showNav: boolean
