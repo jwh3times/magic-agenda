@@ -379,3 +379,8 @@ authority for Theme values.
 
 `icons/favicon-120.png` is the dark-tile mark for the Google OAuth consent screen, rendered from
 `public/favicon.svg` with `@resvg/resvg-js-cli`.
+
+**One line differs from the kit as delivered.** In `system/preview.html` the Theme picker built the
+logo's `src` straight from the `<select>`'s value, which CodeQL rates a high "XSS through DOM"
+alert, and the merge gate blocks on it (#806). The line now maps the value to one of three string
+literals first. Keep it that way when replacing the kit.

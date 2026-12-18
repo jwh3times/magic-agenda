@@ -28,7 +28,7 @@ footer{position:sticky;bottom:0}footer:has(button[hidden]){display:none}
 <script>
 const q=s=>document.querySelector(s), days=['Friday','Saturday','Sunday'], colors=['yellow','pink','lilac','blue','mint','orange']
 let tasks=['Book club','Call Sam','Buy flowers'].map((title,d)=>({title,d})), old,timer,drag
-q('#theme').onchange=e=>{document.body.dataset.theme=e.target.value;q('#logo').src='../identity/lockup-'+e.target.value+'.svg'}
+q('#theme').onchange=e=>{const v=e.target.value,t=v==='brutal'?'brutal':v==='glass'?'glass':'cork';document.body.dataset.theme=t;q('#logo').src='../identity/lockup-'+t+'.svg'}
 function change(message){old=structuredClone(tasks);clearTimeout(timer);q('[role=status]').textContent=message;q('#undo').hidden=false;timer=setTimeout(()=>{q('#undo').hidden=true;q('[role=status]').textContent=''},6000)}
 q('#undo').onclick=()=>{tasks=old;draw();q('#undo').hidden=true;q('[role=status]').textContent='Change undone';q('input').focus()}
 q('form').onsubmit=e=>{e.preventDefault();const title=q('input').value.trim();if(!title)return;change('Added to Friday');tasks.push({title,d:0});q('input').value='';draw()}
