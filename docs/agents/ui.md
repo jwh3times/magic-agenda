@@ -35,7 +35,7 @@ board down, so it is not a modal. Five things are easy to break:
   deliberately leaving the keyboard down so it does not cover the filters (#573).
 - **Selection belongs to the action bar, not to the controls.** Select toggles it while the bar is
   open, but shutting the bar leaves selection running, and `BulkActionBar`'s Done ends it.
-- **The two rows are measured, not assumed.** Row one holds the logo's tile, `ViewSwitcher` with its
+- **The two rows are measured, not assumed.** Row one holds the compact mark, `ViewSwitcher` with its
   `compact` buttons, the controls button, and Settings. Row two holds `BoardSwitcher`, the date
   controls (Calendar and Week only), and New task, which shows only `+` but keeps "+ New task" as its
   accessible name. Row two wraps instead of overflowing: the Board creator takes a line of its own while it is open, and a
@@ -355,3 +355,24 @@ that merely contains a date-like word is left alone. Four decisions shape it:
 
 The original 821-line vanilla-JS prototype. The visual layer and the reorder/recurrence logic were
 ported from it. It is **not built**, is in `.prettierignore`, and should not be edited.
+
+## `design/brand-kit/` is the identity's source, reference-only
+
+The "Three notes, one spark" kit (#799): SVG masters, PNG exports, the brand guide, campaign art,
+fonts with their OFL notices, a preview page and a theme snapshot. Like the prototype it is not
+built and not formatted. The app takes three things from it:
+
+- **The logo** is `src/components/MagicAgendaLogo.tsx`, the kit's geometry drawn inline. Its
+  default `mono` variant fills with `currentColor`, so the board toolbar's logo is the Theme's
+  `toolbarFg` with no Theme value of its own: the full lockup on desktop, the compact mark on
+  phones. The auth, invitation, unsubscribe, two-factor and legal pages use the multicolour lockup;
+  the landing header's mark is `decorative`, because the text beside it names the product. Every
+  logo is one of these; there is no logo image asset.
+- **The public icons** in `public/` are byte copies of `design/brand-kit/public/`: change the kit,
+  then copy. `icon-maskable-192.png` stays in the kit, since the manifest lists only the 512 px
+  maskable icon.
+- **The theme snapshot** (`system/themes.*`) is reference only. `ThemeProvider` stays the one
+  authority for Theme values.
+
+`icons/favicon-120.png` is the dark-tile mark for the Google OAuth consent screen, rendered from
+`public/favicon.svg` with `@resvg/resvg-js-cli`.

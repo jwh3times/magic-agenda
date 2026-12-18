@@ -231,3 +231,23 @@ _Avoid_: Category color
 The visual appearance of a Task's note or card. It carries no classification meaning and is
 independent of Label Color.
 _Avoid_: Label color, category color
+
+**Theme**:
+The look an Account chooses for its Boards: Cork, Neon-Brutalist or Aurora-Glass. It changes how
+every Board appears to that Account and never changes a Board's content, so a Task looks different,
+but stays the same, in each Theme.
+_Avoid_: skin, style, "Neon" or "Aurora" as a Theme's name
+
+**View**:
+One of four arrangements of a Board's Tasks: Calendar, Week, Agenda or Kanban. Switching View
+rearranges the same Tasks and changes none of them.
+_Avoid_: mode, layout
+
+**Kanban**:
+The View that arranges a Board's Tasks in columns by Workflow Status.
+_Avoid_: Board view, "Board" as the View's name
+
+**Appearance**:
+Whether the pages outside a Board are light or dark: System, which follows the device, Light or
+Dark. It belongs to the device, not the Account, and never affects a Theme.
+_Avoid_: theme, dark mode, color scheme

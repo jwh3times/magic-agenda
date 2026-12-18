@@ -4,8 +4,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { useTokenRedemption } from '../auth/redemption'
 import { MIN_PASSWORD, PASSWORD_RULE } from '../auth/passwordPolicy'
 import { Spinner } from '../components/Spinner'
-import { authCard, authField, authLogo, authPage, authSubmit } from './authChrome'
-import logoDark from '../assets/logo-dark.svg'
+import { authCard, authField, AUTH_LOGO_HEIGHT, authPage, authSubmit } from './authChrome'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 /**
  * Password-recovery landing page. The emailed link carries ?token_hash=…&type=recovery, redeemed
@@ -67,7 +67,7 @@ export function ResetPassword() {
       <div style={authPage}>
         <main style={authCard}>
           <h1 style={{ margin: '0 0 6px' }}>
-            <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+            <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
           <p style={{ margin: '0 0 22px', opacity: 0.55, fontSize: 14 }}>
             {firstPassword
@@ -124,7 +124,7 @@ export function ResetPassword() {
       <div style={authPage}>
         <main style={authCard}>
           <h1 style={{ margin: '0 0 6px' }}>
-            <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+            <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
           <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, opacity: 0.75 }}>
             {redemption.hadToken
@@ -153,7 +153,7 @@ export function ResetPassword() {
       <div style={authPage}>
         <main style={authCard}>
           <h1 style={{ margin: '0 0 6px' }}>
-            <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+            <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
           <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, opacity: 0.75 }}>
             Couldn’t reach the server to check your reset link. Check your connection and open the
@@ -171,7 +171,7 @@ export function ResetPassword() {
     <div style={authPage}>
       <main style={authCard}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
         <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, opacity: 0.75 }}>
           This password reset link is invalid or has expired. Request a new one from the sign-in

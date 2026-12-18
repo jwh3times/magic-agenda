@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Agenda • Theme preview</title><link rel="stylesheet" href="themes.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--ma-pageBg);color:var(--ma-numFg);font:16px/1.5 var(--ma-ui);min-height:100vh}
+header,form,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,footer{background:var(--ma-toolbarBg);color:var(--ma-toolbarFg);padding:20px 5%;justify-content:space-between}
+header img{width:min(62vw,245px)}.wrap{margin:auto;padding:4vw 5%;max-width:1400px}
+button,select,input{font:inherit;color:inherit;border:1px solid currentColor;padding:8px 12px;background:transparent;border-radius:var(--ma-cellRadius);max-width:100%;min-height:44px}
+option,input{background:white;color:#111}button{background:var(--ma-accent);color:var(--ma-accentFg);font-weight:bold;cursor:pointer}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin:28px 0}
+section{background:var(--ma-cellBg);border:var(--ma-cellBorder);border-radius:var(--ma-cellRadius);padding:16px;min-height:240px}
+h1{font-size:clamp(28px,4vw,54px);letter-spacing:-.04em;margin:0}h2{font-size:20px;margin:0 0 20px}
+article{font:700 23px/1.3 var(--ma-title);background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-edge,#111);border-radius:var(--ma-cellRadius);padding:18px;overflow-wrap:anywhere;margin:14px 0;cursor:grab}
+article select{display:block;margin-top:20px;font:16px var(--ma-ui)}
+[data-theme=cork] article{font-size:32px;transform:rotate(-1.5deg);box-shadow:1px 4px 7px #36220f42}
+[data-theme=brutal] article{font-weight:400;box-shadow:5px 5px #111;border:3px solid #111}
+[data-theme=glass]{background:radial-gradient(ellipse at 70% 38%,#30205b,transparent 52%),#0b0f1f}
+.target,:focus-visible{outline:3px solid var(--ma-focusRing);outline-offset:3px}
+header :focus-visible,footer :focus-visible{outline-color:var(--ma-toolbarFg)}
+article :focus-visible{outline-color:var(--note-ink)}
+footer{position:sticky;bottom:0}footer:has(button[hidden]){display:none}
+[data-theme=glass] footer{background:#16192b}
+</style>
+<body class="ma" data-theme="cork"><header><img id="logo" src="../identity/lockup-cork.svg" alt="Magic Agenda">
+<label>Theme <select id="theme" autocomplete="off"><option value="cork">Cork</option><option value="brutal">Neon-Brutalist</option><option value="glass">Aurora-Glass</option></select></label></header>
+<div class="wrap"><h1>Your week, on sticky notes.</h1><p>Switch themes, drag a note or choose a day from its menu. Reload to reset this sample.</p>
+<form><input required maxlength="500" placeholder="Task title" aria-label="Task title"><button>Add to Friday</button></form>
+<main></main></div><footer><span role="status"></span><button hidden id="undo">Undo</button></footer>
+<script>
+const q=s=>document.querySelector(s), days=['Friday','Saturday','Sunday'], colors=['yellow','pink','lilac','blue','mint','orange']
+let tasks=['Book club','Call Sam','Buy flowers'].map((title,d)=>({title,d})), old,timer,drag
+q('#theme').onchange=e=>{document.body.dataset.theme=e.target.value;q('#logo').src='../identity/lockup-'+e.target.value+'.svg'}
+function change(message){old=structuredClone(tasks);clearTimeout(timer);q('[role=status]').textContent=message;q('#undo').hidden=false;timer=setTimeout(()=>{q('#undo').hidden=true;q('[role=status]').textContent=''},6000)}
+q('#undo').onclick=()=>{tasks=old;draw();q('#undo').hidden=true;q('[role=status]').textContent='Change undone';q('input').focus()}
+q('form').onsubmit=e=>{e.preventDefault();const title=q('input').value.trim();if(!title)return;change('Added to Friday');tasks.push({title,d:0});q('input').value='';draw()}
+function move(i,d){if(!tasks[i]||tasks[i].d===d)return;change('Moved to '+days[d]);tasks[i].d=d;draw();q('#task'+i).focus()}
+function draw(){q('main').replaceChildren();days.forEach((day,d)=>{
+const col=document.createElement('section');col.innerHTML='<h2>'+day+'</h2>';q('main').append(col)
+col.ondragover=e=>{e.preventDefault();col.classList.add('target')};col.ondragleave=()=>col.classList.remove('target');col.ondrop=e=>{e.preventDefault();col.classList.remove('target');move(drag,d)}
+tasks.forEach((task,i)=>{if(task.d!==d)return
+const card=document.createElement('article');card.className='note';card.draggable=true;card.dataset.paper=colors[i%6];card.textContent=task.title
+card.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',task.title)};card.ondragend=()=>{drag=undefined;document.querySelectorAll('.target').forEach(x=>x.classList.remove('target'))}
+const sel=document.createElement('select');sel.id='task'+i;sel.setAttribute('aria-label','Move '+task.title+' to day');days.forEach(x=>sel.add(new Option(x,x)));sel.selectedIndex=d;sel.onchange=()=>move(i,sel.selectedIndex);card.append(sel);col.append(card)})})}
+draw()
+</script></body></html>

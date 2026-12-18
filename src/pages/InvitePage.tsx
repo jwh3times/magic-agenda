@@ -25,8 +25,8 @@ import {
   clearPendingInvitation,
   readPendingInvitation,
 } from '../invite/pendingInvitation'
-import { authCard, authField, authLogo, authPage, authSubmit } from './authChrome'
-import logoDark from '../assets/logo-dark.svg'
+import { authCard, authField, AUTH_LOGO_HEIGHT, authPage, authSubmit } from './authChrome'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
 const link = { color: '#a78bfa', fontWeight: 700, fontSize: 14 } as const
@@ -36,7 +36,7 @@ function Card({ children }: { children: ReactNode }) {
     <div style={authPage}>
       <main style={authCard}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
         {children}
       </main>

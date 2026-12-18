@@ -28,6 +28,20 @@ test('the HTML shell is not cache-first', () => {
   expect(isCacheFirst(new URL(`${APP}/`), APP)).toBe(false)
 })
 
+// Icon URLs are not versioned, so a new deploy replaces the bytes behind the same name (#799).
+// Cache-first would keep answering with the icons the worker first saw.
+test.each([
+  '/favicon.svg',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/og.png',
+])('the public icon %s is not cache-first, so a deploy that replaces it is seen', (path) => {
+  expect(isCacheFirst(new URL(`${APP}${path}`), APP)).toBe(false)
+})
+
 test('Google Fonts are cache-first', () => {
   expect(isCacheFirst(new URL('https://fonts.googleapis.com/css2?family=Caveat'), APP)).toBe(true)
   expect(isCacheFirst(new URL('https://fonts.gstatic.com/s/caveat/x.woff2'), APP)).toBe(true)

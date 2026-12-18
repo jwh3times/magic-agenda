@@ -5,8 +5,8 @@ import {
   turnOffDailyAgenda,
   type UnsubscribeOutcome,
 } from '../notifications/dailyAgendaUnsubscribe'
-import { authCard, authLogo, authPage, authSubmit } from './authChrome'
-import logoDark from '../assets/logo-dark.svg'
+import { authCard, AUTH_LOGO_HEIGHT, authPage, authSubmit } from './authChrome'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
 const link = { color: '#a78bfa', fontWeight: 700 } as const
@@ -24,7 +24,7 @@ function Card({ children }: { children: ReactNode }) {
     <div style={authPage}>
       <main style={authCard}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Daily Agenda email</h2>
         {children}
