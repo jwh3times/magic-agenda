@@ -207,9 +207,10 @@ user's device and only updates when the browser byte-compares `/sw.js` on a late
 navigations were cache-first, a bad deploy could make itself permanent for anyone who installed
 the worker before the fix shipped — see `docs/runbooks/service-worker-rollback.md`, which exists
 specifically because that failure mode has no other way back. Only content-hashed build assets
-under `/assets/` and the two Google Fonts hosts are cache-first (`isCacheFirst()`); everything else,
-including `/index.html` itself, goes to the network first and falls back to cache only when the
-fetch throws.
+under `/assets/` and the two Google Fonts hosts are cache-first (`isCacheFirst()`). Navigations,
+`/index.html` included, go to the network first and fall back to the cached shell only when the
+fetch throws. The worker leaves every other request alone, so the browser fetches it from the
+network.
 
 **The public icons keep their names across a redesign, so they must never be cache-first (#799).**
 `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, the manifest icons and `og.png` are not
