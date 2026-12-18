@@ -157,7 +157,7 @@ and what is deliberately left out.
   in the DB mappers (`src/data/mappers.ts`).
 - **`order` is reserved SQL** → the column is `order_index`; `done` is derived from `status`, never
   stored. Reindex both source and destination on cross‑container moves.
-- **`design/` is reference only** — the original prototype. Don't edit it or let formatters touch it
+- **`design/` is reference only** — the original prototype and the brand kit. Don't edit it or let formatters touch it
   (it's in `.prettierignore`).
 - **Schema changes** go through a new file in `supabase/migrations/` (CLI‑managed) and **auto‑apply to
   production on merge** via the `Deploy Migrations` workflow; regenerate `src/types/database.types.ts`

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
 import { MagicAgendaLogo } from './MagicAgendaLogo'
 
 test('the logo is an image named "Magic Agenda", with or without the wordmark', () => {

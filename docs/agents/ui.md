@@ -360,19 +360,22 @@ ported from it. It is **not built**, is in `.prettierignore`, and should not be 
 
 The "Three notes, one spark" kit (#799): SVG masters, PNG exports, the brand guide, campaign art,
 fonts with their OFL notices, a preview page and a theme snapshot. Like the prototype it is not
-built and not formatted. The app takes three things from it:
+built and not formatted. The app takes two things from it:
 
 - **The logo** is `src/components/MagicAgendaLogo.tsx`, the kit's geometry drawn inline. Its
   default `mono` variant fills with `currentColor`, so the board toolbar's logo is the Theme's
   `toolbarFg` with no Theme value of its own: the full lockup on desktop, the compact mark on
   phones. The auth, invitation, unsubscribe, two-factor and legal pages use the multicolour lockup;
   the landing header's mark is `decorative`, because the text beside it names the product. Every
-  logo is one of these; there is no logo image asset.
+  logo in the app is one of these; the app bundles no logo image.
 - **The public icons** in `public/` are byte copies of `design/brand-kit/public/`: change the kit,
   then copy. `icon-maskable-192.png` stays in the kit, since the manifest lists only the 512 px
-  maskable icon.
-- **The theme snapshot** (`system/themes.*`) is reference only. `ThemeProvider` stays the one
-  authority for Theme values.
+  maskable icon. Two consumers outside the page head read them by URL: the auth email templates
+  show `apple-touch-icon.png` from the production origin, and push notifications use
+  `icon-192.png` as icon and badge. Changing the bytes changes both.
+
+The kit's theme snapshot (`system/themes.*`) is not one of them: `ThemeProvider` stays the one
+authority for Theme values.
 
 `icons/favicon-120.png` is the dark-tile mark for the Google OAuth consent screen, rendered from
 `public/favicon.svg` with `@resvg/resvg-js-cli`.

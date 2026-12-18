@@ -19,7 +19,7 @@ export const authPage: CSSProperties = {
 }
 
 /**
- * The lockup's height on every auth card: 280px wide, inside the card's 344px content box. On a
+ * The lockup's height on every auth card: 280px wide, inside the card's 342px content box. On a
  * narrower phone `MagicAgendaLogo` shrinks to the box rather than overflow it (the old logo, fixed
  * at 381px wide, pushed the page 59px past a 390px viewport).
  */

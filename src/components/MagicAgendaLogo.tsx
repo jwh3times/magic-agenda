@@ -1,20 +1,14 @@
 import type { CSSProperties } from 'react'
 
 /**
- * The "Three notes, one spark" mark and wordmark, drawn inline so it can take the colour of the
- * text around it. The geometry is the kit's (`design/brand-kit/identity/`): the masters there are
- * the source, and these paths are copied from them, letters outlined from Space Grotesk Bold.
- *
- * - `mono` (default) fills everything with `currentColor`. The board toolbar uses it, so the logo
- *   is cream on Cork, white on Neon-Brutalist and pale blue on Aurora-Glass without any Theme
- *   knowing about it.
+ * - `mono` fills everything with `currentColor`.
  * - `ink` is the kit's ink lockup, for light surfaces.
  * - `color` is the multicolour lockup: rose, lilac and yellow notes with white letters, for dark
  *   surfaces.
  */
-export type LogoVariant = 'mono' | 'ink' | 'color'
+type LogoVariant = 'mono' | 'ink' | 'color'
 
-export interface MagicAgendaLogoProps {
+interface MagicAgendaLogoProps {
   /** The mark alone, without the wordmark. */
   compact?: boolean
   /** Rendered height in pixels; the width follows the artwork's proportions. */
@@ -25,12 +19,12 @@ export interface MagicAgendaLogoProps {
 }
 
 const INK = '#191922'
-const NOTES: Record<LogoVariant, [string, string, string]> = {
-  mono: ['currentColor', 'currentColor', 'currentColor'],
-  ink: [INK, INK, INK],
-  color: ['#FF8DAA', '#BDA5FF', '#FFE471'],
+/** The three notes, back to front, and the letters, per variant. */
+const FILLS: Record<LogoVariant, { notes: [string, string, string]; letters: string }> = {
+  mono: { notes: ['currentColor', 'currentColor', 'currentColor'], letters: 'currentColor' },
+  ink: { notes: [INK, INK, INK], letters: INK },
+  color: { notes: ['#FF8DAA', '#BDA5FF', '#FFE471'], letters: '#FFFFFF' },
 }
-const LETTERS: Record<LogoVariant, string> = { mono: 'currentColor', ink: INK, color: '#FFFFFF' }
 
 // Glyph outlines in font units, each placed at its x offset on a baseline of y = 73, scaled by
 // 0.071 and flipped (font units grow upwards). The kit's empty path for the space is dropped.
@@ -69,11 +63,19 @@ const GLYPHS: [number, string][] = [
 
 /**
  * `maxWidth` and `height: auto` let the lockup shrink with a narrow container instead of
- * overflowing it: the auth card's content box is 224 px wide on a 320 px phone. The `height`
+ * overflowing it: the auth card's content box is 222 px wide on a 320 px phone. The `height`
  * prop still sets the size wherever there is room, through the SVG's own width and height.
  */
 const fluid: CSSProperties = { display: 'block', flexShrink: 0, maxWidth: '100%', height: 'auto' }
 
+/**
+ * The "Three notes, one spark" mark and wordmark, drawn inline so it can take the colour of the
+ * text around it. The geometry is the kit's (`design/brand-kit/identity/`): the masters there are
+ * the source, and these paths are copied from them, letters outlined from Space Grotesk Bold.
+ *
+ * The default `mono` variant is what the board toolbar uses, so the logo is cream on Cork, white
+ * on Neon-Brutalist and pale blue on Aurora-Glass without any Theme knowing about it.
+ */
 export function MagicAgendaLogo({
   compact = false,
   height = 34,
@@ -81,8 +83,10 @@ export function MagicAgendaLogo({
   variant = 'mono',
 }: MagicAgendaLogoProps) {
   const width = compact ? 100 : 584
-  const [rose, lilac, yellow] = NOTES[variant]
-  const letters = LETTERS[variant]
+  const {
+    notes: [rose, lilac, yellow],
+    letters,
+  } = FILLS[variant]
   return (
     <svg
       viewBox={`0 0 ${width} 100`}
