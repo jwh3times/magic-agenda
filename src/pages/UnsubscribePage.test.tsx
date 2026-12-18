@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -31,6 +31,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   Reflect.deleteProperty(window, '__magicAgendaUnsubscribeCapture')
+})
+
+test('the card is headed by the logo, named "Magic Agenda"', async () => {
+  renderPage()
+  const heading = await screen.findByRole('heading', { level: 1, name: 'Magic Agenda' })
+  expect(within(heading).getByRole('img', { name: 'Magic Agenda' })).toBeInTheDocument()
 })
 
 test('opening the link changes nothing until Turn off is pressed', async () => {

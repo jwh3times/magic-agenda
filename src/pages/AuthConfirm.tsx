@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useTokenRedemption } from '../auth/redemption'
 import { Spinner } from '../components/Spinner'
-import { authCard, authLogo, authPage } from './authChrome'
-import logoDark from '../assets/logo-dark.svg'
+import { authCard, AUTH_LOGO_HEIGHT, authPage } from './authChrome'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 /**
  * Signup-confirmation landing. The emailed link carries ?token_hash=…&type=signup, redeemed
@@ -33,7 +33,7 @@ export function AuthConfirm() {
       <div style={authPage}>
         <main style={authCard}>
           <h1 style={{ margin: '0 0 6px' }}>
-            <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+            <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
           <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, opacity: 0.75 }}>
             {redemption.hadToken
@@ -54,7 +54,7 @@ export function AuthConfirm() {
       <div style={authPage}>
         <main style={authCard}>
           <h1 style={{ margin: '0 0 6px' }}>
-            <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+            <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
           <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, opacity: 0.75 }}>
             Couldn’t reach the server to confirm your account. Check your connection and open the
@@ -73,7 +73,7 @@ export function AuthConfirm() {
       <div style={authPage}>
         <main style={authCard}>
           <h1 style={{ margin: '0 0 6px' }}>
-            <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+            <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
           <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, opacity: 0.75 }}>
             This confirmation link is invalid or has expired. Try signing in — if your account is

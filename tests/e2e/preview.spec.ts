@@ -153,6 +153,41 @@ test('/unsubscribe works signed out, scrubs its token, and the CSP admits its PO
   expect(errors).toEqual([])
 })
 
+test('every icon the page and the manifest name is served as an image (#799)', async ({
+  page,
+  request,
+}) => {
+  // Pages answers a missing file with the SPA shell and a 200, so a status check alone would pass
+  // a renamed or uncopied icon. The content type is what tells an image from index.html.
+  await page.goto('/')
+  const head = await page.evaluate(() => ({
+    links: [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map(
+      (link) => link.getAttribute('href') ?? '',
+    ),
+    manifest: document.querySelector('link[rel="manifest"]')?.getAttribute('href') ?? '',
+    // The social image's URL is absolute and names production, which serves the previous
+    // deploy's file. The preview's own copy is the one this change ships.
+    social: new URL(
+      document.querySelector('meta[property="og:image"]')?.getAttribute('content') ?? '',
+    ).pathname,
+  }))
+  expect(head.manifest, 'the page links no web-app manifest').not.toBe('')
+  const manifest = (await (await request.get(head.manifest)).json()) as {
+    icons: { src: string; purpose?: string }[]
+  }
+  expect(manifest.icons.map((icon) => icon.purpose)).toEqual(['any', 'any', 'maskable'])
+
+  const paths = [...head.links, ...manifest.icons.map((icon) => icon.src), head.social]
+  expect(paths).toEqual(
+    expect.arrayContaining(['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/og.png']),
+  )
+  for (const path of paths) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    expect(response.headers()['content-type'], path).toMatch(/^image\//)
+  }
+})
+
 test('the service worker survives a reload without breaking CSP or fonts', async ({ page }) => {
   // The bug this guards shipped TWICE (v1.2.37). A first load never reproduces it: the worker is
   // not yet controlling the page, so fonts load normally and land in the HTTP cache. Only on the

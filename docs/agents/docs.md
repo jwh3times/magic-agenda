@@ -94,7 +94,7 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   (`.agents/skills/triage/OUT-OF-SCOPE.md`). `frozen` for this skill.
 - `docs/plans/`, `docs/specs/`, `docs/superpowers/` — dated historical records. `frozen`.
 - `docs/research/*.md` — dated investigations, superseded by later work. `amend-only`.
-- `design/` — the reference-only prototype. `frozen`.
+- `design/` — the reference-only prototype and the brand kit. `frozen`.
 - `.agents/skills/*/**` — skills, mirrored to `.claude/skills/`: the `mattpocock/skills` set and the
   skills from `jwh3times/skills` that the `shared-skills` block in `AGENTS.md` installs, all
   vendored (`skills-lock.json`). `frozen`. **When:** a skill is added, removed or replaced:

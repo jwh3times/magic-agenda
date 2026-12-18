@@ -62,6 +62,28 @@ test('the mobile toolbar is a banner landmark carrying the page heading', () => 
   }
 })
 
+// Width over height of the heading's logo: the full lockup is 5.84:1, the mark alone is square.
+function logoProportion(): number {
+  const heading = screen.getByRole('heading', { level: 1, name: 'Magic Agenda' })
+  const logo = within(heading).getByRole('img', { name: 'Magic Agenda' })
+  return Number(logo.getAttribute('width')) / Number(logo.getAttribute('height'))
+}
+
+test('desktop shows the full lockup (#799)', () => {
+  renderToolbar()
+  expect(logoProportion()).toBeCloseTo(5.84)
+})
+
+test('phones show the mark alone, whole rather than cropped (#799)', () => {
+  stubMobile()
+  try {
+    renderToolbar()
+    expect(logoProportion()).toBe(1)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 describe('phone controls (#564)', () => {
   afterEach(() => vi.unstubAllGlobals())
 

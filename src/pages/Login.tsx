@@ -3,8 +3,15 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { throwawayPassword } from '../auth/passwordPolicy'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '../auth/TurnstileWidget'
-import logoDark from '../assets/logo-dark.svg'
-import { authCard, authField, authLinkBtn, authLogo, authPage, authSubmit } from './authChrome'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
+import {
+  authCard,
+  authField,
+  authLinkBtn,
+  AUTH_LOGO_HEIGHT,
+  authPage,
+  authSubmit,
+} from './authChrome'
 
 type Mode = 'signin' | 'signup' | 'forgot'
 
@@ -130,7 +137,7 @@ export function Login() {
     <div style={authPage}>
       <main style={authCard}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
         <p style={{ margin: '0 0 22px', opacity: 0.55, fontSize: 14 }}>
           {mode === 'signin'

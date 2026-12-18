@@ -1,0 +1,204 @@
+{
+  "cork": {
+    "appName": "Corkboard",
+    "pageBg": "#caa46b",
+    "pageSize": "24px 24px, 31px 31px, 17px 17px",
+    "toolbarBg": "#6b4a2b",
+    "toolbarFg": "#fbf3e6",
+    "toolbarSub": "rgba(251,243,230,.65)",
+    "toolbarBorder": "1px solid rgba(0,0,0,.25)",
+    "accent": "#b8472e",
+    "accentFg": "#fff",
+    "boardBg": "transparent",
+    "boardBorder": "none",
+    "boardPad": "0",
+    "boardShadow": "none",
+    "weekFg": "rgba(46,30,12,.8)",
+    "weekBg": "transparent",
+    "cellBg": "rgba(255,250,240,.10)",
+    "cellBorder": "1px solid rgba(74,50,22,.32)",
+    "cellRadius": "3px",
+    "cellToday": "rgba(255,247,225,.22)",
+    "cellTodayRing": "inset 0 0 0 2px rgba(184,71,46,.85)",
+    "cellOut": "rgba(120,90,55,.12)",
+    "numFg": "#3a2611",
+    "numTodayFg": "#b8472e",
+    "weekendBg": "rgba(120,90,55,.06)",
+    "scrollThumb": "rgba(74,50,22,.38)",
+    "focusRing": "#2f1d0c",
+    "dangerFg": "#7f1a10",
+    "mutedFg": "rgba(58,38,17,.88)",
+    "successFg": "#174424",
+    "chartMark": "#8f3520",
+    "panelBg": "rgba(58,38,17,.60)",
+    "panelSubFg": "rgba(251,243,230,.85)",
+    "toggledOnFg": "#a8402a",
+    "ui": "'Libre Franklin',sans-serif",
+    "title": "'Caveat',cursive",
+    "notes": {
+      "yellow": {
+        "bg": "#FCE98B",
+        "edge": "#E9D055",
+        "ink": "#5a521e"
+      },
+      "pink": {
+        "bg": "#F8B6C8",
+        "edge": "#EE9BB2",
+        "ink": "#6e2740"
+      },
+      "blue": {
+        "bg": "#AAD4F2",
+        "edge": "#86BEE8",
+        "ink": "#1d3f5b"
+      },
+      "mint": {
+        "bg": "#B4E3BE",
+        "edge": "#92D4A0",
+        "ink": "#1f5733"
+      },
+      "lilac": {
+        "bg": "#CFC0EC",
+        "edge": "#B6A2E1",
+        "ink": "#402f6b"
+      },
+      "orange": {
+        "bg": "#FBC78A",
+        "edge": "#F2B062",
+        "ink": "#6b3e1a"
+      }
+    }
+  },
+  "brutal": {
+    "appName": "TASKS//",
+    "pageBg": "#F2EEDF",
+    "pageSize": "26px 26px, 26px 26px",
+    "toolbarBg": "#111",
+    "toolbarFg": "#fff",
+    "toolbarSub": "rgba(255,255,255,.55)",
+    "toolbarBorder": "3px solid #111",
+    "accent": "#CD4128",
+    "accentFg": "#fff",
+    "boardBg": "#fff",
+    "boardBorder": "3px solid #111",
+    "boardPad": "0",
+    "boardShadow": "8px 8px 0 #111",
+    "weekFg": "#111",
+    "weekBg": "#111",
+    "cellBg": "#fff",
+    "cellBorder": "2px solid #111",
+    "cellRadius": "0",
+    "cellToday": "#FFF6C2",
+    "cellTodayRing": "inset 0 0 0 3px #111",
+    "cellOut": "#EDE9DA",
+    "numFg": "#111",
+    "numTodayFg": "#E10000",
+    "weekendBg": "#FBF7E4",
+    "scrollThumb": "rgba(17,17,17,.55)",
+    "focusRing": "#111111",
+    "dangerFg": "#b42318",
+    "mutedFg": "rgba(17,17,17,.7)",
+    "successFg": "#1e7a3e",
+    "chartMark": "#CD4128",
+    "panelBg": "#fff",
+    "panelSubFg": "#767676",
+    "toggledOnFg": "#CD4128",
+    "ui": "'Space Grotesk',sans-serif",
+    "title": "'Archivo Black',sans-serif",
+    "notes": {
+      "yellow": {
+        "bg": "#FFE600",
+        "ink": "#111"
+      },
+      "pink": {
+        "bg": "#FF5DA8",
+        "ink": "#111"
+      },
+      "blue": {
+        "bg": "#3D6CF2",
+        "ink": "#fff"
+      },
+      "mint": {
+        "bg": "#00E0A4",
+        "ink": "#08231b"
+      },
+      "lilac": {
+        "bg": "#B388FF",
+        "ink": "#160a2e"
+      },
+      "orange": {
+        "bg": "#FF7A2F",
+        "ink": "#1a0c02"
+      }
+    }
+  },
+  "glass": {
+    "appName": "Aurora",
+    "pageBg": "#0b0f1f",
+    "pageImg": "none",
+    "pageSize": "auto",
+    "toolbarBg": "rgba(255,255,255,.04)",
+    "toolbarFg": "#eaf0ff",
+    "toolbarSub": "rgba(234,240,255,.5)",
+    "toolbarBorder": "1px solid rgba(255,255,255,.10)",
+    "accent": "#7452ff",
+    "accentFg": "#fff",
+    "boardBg": "rgba(255,255,255,.03)",
+    "boardBorder": "1px solid rgba(255,255,255,.09)",
+    "boardPad": "0",
+    "boardShadow": "0 30px 80px rgba(0,0,0,.45)",
+    "weekFg": "rgba(234,240,255,.55)",
+    "weekBg": "transparent",
+    "cellBg": "rgba(255,255,255,.035)",
+    "cellBorder": "1px solid rgba(255,255,255,.07)",
+    "cellRadius": "12px",
+    "cellToday": "rgba(124,92,255,.16)",
+    "cellTodayRing": "inset 0 0 0 1px rgba(150,120,255,.7)",
+    "cellOut": "rgba(255,255,255,.012)",
+    "numFg": "rgba(234,240,255,.85)",
+    "numTodayFg": "#9379FF",
+    "weekendBg": "rgba(255,255,255,.02)",
+    "scrollThumb": "rgba(234,240,255,.28)",
+    "focusRing": "#eaf0ff",
+    "dangerFg": "#ff8f85",
+    "mutedFg": "rgba(234,240,255,.6)",
+    "successFg": "#3f9d63",
+    "chartMark": "#7452ff",
+    "panelBg": "rgba(255,255,255,.04)",
+    "panelSubFg": "rgba(234,240,255,.5)",
+    "toggledOnFg": "#9d85ff",
+    "ui": "'Manrope',sans-serif",
+    "title": "'Manrope',sans-serif",
+    "notes": {
+      "yellow": {
+        "bg": "rgba(250,210,80,.14)",
+        "edge": "rgba(250,210,80,.42)",
+        "ink": "#FBEFC4"
+      },
+      "pink": {
+        "bg": "rgba(244,114,182,.15)",
+        "edge": "rgba(244,114,182,.45)",
+        "ink": "#FAD3E6"
+      },
+      "blue": {
+        "bg": "rgba(96,165,250,.15)",
+        "edge": "rgba(96,165,250,.45)",
+        "ink": "#CFE3FF"
+      },
+      "mint": {
+        "bg": "rgba(52,211,153,.15)",
+        "edge": "rgba(52,211,153,.45)",
+        "ink": "#C5F3E1"
+      },
+      "lilac": {
+        "bg": "rgba(167,139,250,.16)",
+        "edge": "rgba(167,139,250,.46)",
+        "ink": "#E2D7FF"
+      },
+      "orange": {
+        "bg": "rgba(251,146,60,.15)",
+        "edge": "rgba(251,146,60,.45)",
+        "ink": "#FBDFC0"
+      }
+    }
+  }
+}

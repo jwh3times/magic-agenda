@@ -53,6 +53,8 @@ test('shows the OAuth app name "Magic Agenda" as real text, not only as image al
   const { container } = renderLanding()
   const header = container.querySelector('header') as HTMLElement
   expect(within(header).getByText('Magic Agenda')).toBeInTheDocument()
+  // The mark beside it is decorative, so a screen reader hears the name once, from the text.
+  expect(within(header).queryByRole('img')).not.toBeInTheDocument()
   // ...and the purpose sentence names the app, so name and purpose are tied together on the page.
   expect(screen.getByText(/^Magic Agenda is a drag-and-drop task board/)).toBeInTheDocument()
 })

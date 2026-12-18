@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from './AuthProvider'
 import type { TotpFactor } from './mfa'
-import logoDark from '../assets/logo-dark.svg'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 import {
   authCard,
   authField,
   authLinkBtn,
-  authLogo,
+  AUTH_LOGO_HEIGHT,
   authPage,
   authSubmit,
 } from '../pages/authChrome'
@@ -74,7 +74,7 @@ export function MfaChallenge() {
     <div style={authPage}>
       <main style={authCard}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <img src={logoDark} alt="Magic Agenda" style={authLogo} />
+          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
         <p style={{ margin: '0 0 22px', opacity: 0.55, fontSize: 14 }}>
           Enter the six-digit code from your authenticator app.

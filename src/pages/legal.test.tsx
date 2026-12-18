@@ -12,6 +12,16 @@ test('terms of service renders its heading', () => {
   expect(screen.getByRole('heading', { level: 1, name: /terms of service/i })).toBeInTheDocument()
 })
 
+test.each([
+  ['privacy policy', Privacy],
+  ['terms of service', Terms],
+])('the %s links home through the logo, named "Magic Agenda"', (_, Page) => {
+  render(<Page />)
+  const home = within(screen.getByRole('banner')).getByRole('link', { name: 'Magic Agenda home' })
+  expect(home).toHaveAttribute('href', '/')
+  expect(within(home).getByRole('img', { name: 'Magic Agenda' })).toBeInTheDocument()
+})
+
 test('the legal shell wraps its content in banner and main landmarks', () => {
   render(<Privacy />)
   expect(screen.getByRole('banner')).toBeInTheDocument()

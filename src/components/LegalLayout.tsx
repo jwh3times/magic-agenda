@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import logoDark from '../assets/logo-dark.svg'
+import { MagicAgendaLogo } from './MagicAgendaLogo'
 
 const link: CSSProperties = { color: '#a78bfa', textDecoration: 'none' }
 
@@ -26,7 +26,7 @@ export function LegalLayout({
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
         <header>
           <a href="/" aria-label="Magic Agenda home" style={{ display: 'inline-block' }}>
-            <img src={logoDark} alt="Magic Agenda" style={{ height: 30, display: 'block' }} />
+            <MagicAgendaLogo variant="color" height={30} />
           </a>
         </header>
         <main>

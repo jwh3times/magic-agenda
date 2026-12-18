@@ -8,7 +8,7 @@ import {
 import { useIsMobile } from '../lib/useMediaQuery'
 import { BoardSwitcher } from './BoardSwitcher'
 import { ViewSwitcher, type ViewOption } from './ViewSwitcher'
-import logoDark from '../assets/logo-dark.svg'
+import { MagicAgendaLogo } from './MagicAgendaLogo'
 import type { ViewName } from '../types/task'
 
 export interface ToolbarProps {
@@ -76,18 +76,8 @@ export function Toolbar({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
           <h1 style={{ margin: 0, flex: 'none' }}>
-            {/* The logo's tile only: the box is as wide as the tile, and cover keeps the height. */}
-            <img
-              src={logoDark}
-              alt="Magic Agenda"
-              style={{
-                height: TOOLBAR_CONTROL_HEIGHT,
-                width: 30,
-                display: 'block',
-                objectFit: 'cover',
-                objectPosition: 'left center',
-              }}
-            />
+            {/* The mark alone, whole: it takes the toolbar's foreground, as on desktop. */}
+            <MagicAgendaLogo compact height={30} />
           </h1>
           {/* Fits from 360px up; narrower than that it scrolls rather than push the page wider. */}
           <div
@@ -216,7 +206,8 @@ export function Toolbar({
     <header style={c.toolbar}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
         <h1 style={{ margin: 0, flex: 'none' }}>
-          <img src={logoDark} alt="Magic Agenda" style={{ height: 80, display: 'block' }} />
+          {/* Single colour: the toolbar's foreground in each Theme, so no Theme needs a logo. */}
+          <MagicAgendaLogo height={40} />
         </h1>
         <BoardSwitcher />
         <ViewSwitcher views={views} view={view} onChange={onChangeView} />

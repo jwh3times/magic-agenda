@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, test } from 'vitest'
@@ -81,6 +81,13 @@ test('a session that owes a code gets the prompt instead of the board', async ()
   renderApp()
   expect(await screen.findByLabelText('Six-digit code')).toBeInTheDocument()
   expect(screen.queryByText('the board')).not.toBeInTheDocument()
+})
+
+test('the two-factor prompt is headed by the logo, named "Magic Agenda"', async () => {
+  gated()
+  renderApp()
+  const heading = await screen.findByRole('heading', { level: 1, name: 'Magic Agenda' })
+  expect(within(heading).getByRole('img', { name: 'Magic Agenda' })).toBeInTheDocument()
 })
 
 test('the board does not paint while the assurance level is still unknown', async () => {

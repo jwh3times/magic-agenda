@@ -4,6 +4,7 @@ import type { ThemeName } from '../types/task'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { previewHeight } from '../components/landing/previewHeight'
+import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 // The preview drags in TaskCard, cardStyles, chrome and the mock board — ~30 kB that the hero,
 // the copy, and the CTA do not need. Loading it separately keeps the entry chunk (which every
@@ -75,19 +76,13 @@ export function Landing() {
             gap: 16,
           }}
         >
-          {/* The app name is real text, not just the logo's alt attribute, and the mark beside it is
-              the same one uploaded to the OAuth consent screen. Google's branding verification
-              checks that the name on the home page matches the configured app name and that the
-              logo identifies the brand — neither can be satisfied by an <img> whose wordmark lives
-              inside an SVG the DOM never sees (and which renders lowercase "magic agenda"). */}
+          {/* The app name is real text, not just a logo's accessible name. Google's branding
+              verification checks that the name on the home page matches the configured app name
+              and that the logo identifies the brand — neither can be satisfied by a wordmark that
+              is drawn rather than written. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img
-              src="/apple-touch-icon.png"
-              alt=""
-              width={32}
-              height={32}
-              style={{ display: 'block', borderRadius: 8 }}
-            />
+            {/* Decorative: the text beside it already names the product. */}
+            <MagicAgendaLogo compact variant="color" height={32} decorative />
             <span style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-0.3px' }}>
               Magic Agenda
             </span>

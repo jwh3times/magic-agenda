@@ -225,7 +225,6 @@ npm run dev      # start the dev server at http://localhost:5473 (it fails if th
 src/
 ├─ access/       session-scoped account role and feature-flag hooks
 ├─ admin/        AdminPage API client and aggregate charts
-├─ assets/       the logo SVG
 ├─ auth/         AuthProvider + ProtectedRoute + the auth gateway (only module calling supabase.auth)
 ├─ board/        Board directory/selection/creation/rename/deletion, role capabilities,
 │                BoardDirectoryProvider
@@ -248,7 +247,7 @@ supabase/migrations/   SQL schema (CLI‑managed)
 supabase/functions/    Edge Functions (daily-agenda-unsubscribe, delete-account, delete-board, ical,
                        materialize-series, send-daily-agenda, send-reminders, sweep-attachments,
                        upload-attachment) and _shared/
-design/                the original prototype (reference only — not built)
+design/                the original prototype and the brand kit, brand-kit/ (reference only — not built)
 ```
 
 ## Architecture notes

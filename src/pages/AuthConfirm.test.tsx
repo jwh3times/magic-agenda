@@ -140,7 +140,7 @@ test('the error card is a main landmark with the page heading', async () => {
 
 test('the logo is fluid so it cannot overflow the card', async () => {
   render(tree())
-  const logo = await screen.findByAltText('Magic Agenda')
+  const logo = await screen.findByRole('img', { name: 'Magic Agenda' })
   expect(logo.style.maxWidth).toBe('100%')
   expect(logo.style.height).toBe('auto')
 })

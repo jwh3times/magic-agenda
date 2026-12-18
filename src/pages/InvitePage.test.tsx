@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -119,6 +119,13 @@ test('without a held token there is nothing to show', () => {
   h.auth.session = {}
   renderPage()
   expect(screen.getByText(/no invitation waiting/)).toBeInTheDocument()
+})
+
+test('the card is headed by the logo, named "Magic Agenda"', () => {
+  h.auth.session = {}
+  renderPage()
+  const heading = screen.getByRole('heading', { level: 1, name: 'Magic Agenda' })
+  expect(within(heading).getByRole('img', { name: 'Magic Agenda' })).toBeInTheDocument()
 })
 
 test('a signed-in session owing two-factor sees the challenge first', () => {

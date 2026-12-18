@@ -19,18 +19,11 @@ export const authPage: CSSProperties = {
 }
 
 /**
- * The wordmark on every auth card.
- *
- * `height: auto` is load-bearing, not a default. The source is 900×260, so a fixed `height: 110`
- * gives a used width of 381px with no way to shrink — 37px past the card's 344px content box at
- * every viewport width, and 59px past the viewport itself below ~450px. Clamping the width while
- * keeping the fixed height would squash the image instead, because `object-fit` defaults to `fill`.
+ * The lockup's height on every auth card: 280px wide, inside the card's 342px content box. On a
+ * narrower phone `MagicAgendaLogo` shrinks to the box rather than overflow it (the old logo, fixed
+ * at 381px wide, pushed the page 59px past a 390px viewport).
  */
-export const authLogo: CSSProperties = {
-  maxWidth: '100%',
-  height: 'auto',
-  display: 'block',
-}
+export const AUTH_LOGO_HEIGHT = 48
 
 export const authCard: CSSProperties = {
   width: 'min(400px, 100%)',

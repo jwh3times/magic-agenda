@@ -28,6 +28,9 @@ export default defineConfig({
       registerType: 'prompt',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // The social image is for link-preview crawlers, which never run the worker. At about
+        // 760 KB it would be most of every install's download for nothing.
+        globIgnores: ['og.png'],
       },
       manifest: {
         // Must stay "Magic Agenda": it has to match the OAuth consent screen and the
