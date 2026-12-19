@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useTokenRedemption } from '../auth/redemption'
 import { Spinner } from '../components/Spinner'
-import { AUTH_LOGO_HEIGHT, useAuthChrome } from './authChrome'
+import { usePublicPalette } from '../theme/publicPalette'
+import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 /**
@@ -19,7 +20,7 @@ export function AuthConfirm() {
   const { session, loading } = useAuth()
   const navigate = useNavigate()
   const redemption = useTokenRedemption('signup')
-  const chrome = useAuthChrome()
+  const chrome = authChrome(usePublicPalette())
 
   // Only leave for the board off *our own* redemption — `attempted` is what distinguishes it from
   // an unrelated session that was already there (which gets the refusal card instead).

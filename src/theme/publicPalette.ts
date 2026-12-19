@@ -3,7 +3,9 @@
  * are Landing, Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage,
  * Privacy, Terms and the two-factor challenge, plus the shared pieces they use (`authChrome`,
  * `LegalLayout`, `Spinner`). BoardPage, Settings and Admin follow the Account's Theme instead
- * (`themeConf`), and nothing here reaches them.
+ * (`themeConf`). One piece crosses over: `Spinner` is also the loading screen of BoardPage,
+ * Settings and Admin, so it draws from this palette there too. That is invisible while Dark is
+ * the only palette; whoever adds Light decides what those loading screens follow.
  *
  * It exists so that Appearance (CONTEXT.md) can swap the Dark palette for a Light one in one
  * place. Only Dark exists so far, and it is today's navy exactly. Read it through
@@ -11,7 +13,9 @@
  * place that will decide which palette is in effect.
  *
  * `src/theme/publicPalette.test.ts` fails on any colour written straight into one of those files,
- * and holds every palette's text to WCAG AA on the surface it sits on.
+ * and holds each palette's full-strength text to WCAG AA on the surface it sits on. It does not
+ * reach the pages' secondary text, which is still this text faded with `opacity`; a Light palette
+ * needs that measured, or replaced with a muted colour of its own.
  */
 export interface PublicPalette {
   /** The page fill, under the glow. */

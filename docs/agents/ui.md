@@ -147,10 +147,13 @@ branching that CSS vars cannot express cleanly.
 **The pages outside a Board draw from the public-page palette, not a Theme (#801).** Landing,
 Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage, Privacy, Terms and the
 two-factor challenge, with the shared `authChrome`, `LegalLayout` and `Spinner`, read every colour
-from `theme/publicPalette.ts` through `usePublicPalette()` (or `useAuthChrome()`, its auth-card
-styles). Only the Dark palette exists, today's navy, so that Appearance can add a Light one in that
-one module. `publicPalette.test.ts` fails on a colour literal written into any of those files
-(Google's button and mark are the one allowed exception) and holds every palette's text to 4.5:1.
+from `theme/publicPalette.ts` through `usePublicPalette()`; the auth card's styles are
+`authChrome(usePublicPalette())`. Only the Dark palette exists, today's navy, so that Appearance can
+add a Light one in that one module. `publicPalette.test.ts` fails on a colour literal written into
+any of those files (Google's button and mark live apart, in `components/GoogleBrand.tsx`, because
+their colours are Google's) and holds each palette's full-strength text to 4.5:1. Two things a Light
+palette must settle: the secondary text on these pages is still faded with `opacity`, which that
+check does not measure, and `Spinner` is also the loading screen of BoardPage, Settings and Admin.
 
 `theme/chrome.ts` contains shared or theme-branching chrome factories, not speculative interaction
 states. The DnD adapter publishes a hover state only for the phone Calendar's grid cells and

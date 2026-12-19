@@ -26,13 +26,13 @@ import {
   readPendingInvitation,
 } from '../invite/pendingInvitation'
 import { usePublicPalette } from '../theme/publicPalette'
-import { AUTH_LOGO_HEIGHT, authChrome, useAuthChrome } from './authChrome'
+import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
 
 function Card({ children }: { children: ReactNode }) {
-  const chrome = useAuthChrome()
+  const chrome = authChrome(usePublicPalette())
   return (
     <div style={chrome.page}>
       <main style={chrome.card}>
@@ -69,7 +69,7 @@ export function InvitePage() {
     adoptCapturedInvitation()
     return readPendingInvitation()
   })
-  const { link } = useAuthChrome()
+  const { link } = authChrome(usePublicPalette())
 
   if (loading) return <Spinner />
   if (!token) {

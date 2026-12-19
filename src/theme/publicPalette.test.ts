@@ -27,19 +27,21 @@ const PUBLIC_SOURCES = import.meta.glob<string>(
 )
 
 /**
- * Colours that belong to someone else's brand, not to the page: Google's sign-in button and its
- * four-colour mark, which Google's branding guidelines fix whatever the page around them is.
+ * Hex colours of every length, the CSS colour functions, and the named colours a hand-written style
+ * reaches for, written as a whole value (`'white'`) or as the last word of one (`'1px solid white'`).
+ * `transparent`, `inherit` and `currentColor` are not page colours and are allowed.
  */
-const BRAND_COLOURS: Record<string, string[]> = {
-  '../pages/Login.tsx': ['#4285F4', '#34A853', '#FBBC05', '#EA4335', '#fff', '#1f1f1f'],
-}
+const COLOUR =
+  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|['"` ](?:white|black|gray|grey|silver|red|green|blue|navy|purple|violet|indigo|pink)['"`]/g
 
-/** Comments are dropped first, so an issue reference such as `#131` is not read as a colour. */
+/**
+ * Comments are dropped first, so an issue reference such as `#131` is not read as a colour. A `//`
+ * after a colon is kept, so a URL in a string survives. Known blind spot: a string holding `/*` or
+ * a bare `//` would hide what follows it; none of the scanned files has one.
+ */
 function colourLiterals(source: string): string[] {
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-  return [
-    ...code.matchAll(/#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?\b|(?:rgb|hsl)a?\(/g),
-  ].map((m) => m[0])
+  return [...code.matchAll(COLOUR)].map((m) => m[0])
 }
 
 describe('the public pages take their colours from the palette', () => {
@@ -48,9 +50,8 @@ describe('the public pages take their colours from the palette', () => {
     expect(Object.keys(PUBLIC_SOURCES)).toHaveLength(13)
   })
 
-  it.each(Object.entries(PUBLIC_SOURCES))('%s writes no colour of its own', (file, source) => {
-    const allowed = BRAND_COLOURS[file] ?? []
-    expect(colourLiterals(source).filter((c) => !allowed.includes(c))).toEqual([])
+  it.each(Object.entries(PUBLIC_SOURCES))('%s writes no colour of its own', (_file, source) => {
+    expect(colourLiterals(source)).toEqual([])
   })
 
   it('reads a comment as a comment and a string as a colour', () => {
@@ -58,6 +59,14 @@ describe('the public pages take their colours from the palette', () => {
     expect(colourLiterals("const u = 'https://x.test'; const c = 'rgba(0,0,0,.5)'")).toEqual([
       'rgba(',
     ])
+    expect(colourLiterals("a: '#fff8', b: 'oklch(70% .1 280)', c: '1px solid white'")).toEqual([
+      '#fff8',
+      'oklch(',
+      " white'",
+    ])
+    expect(
+      colourLiterals("c: 'transparent', d: 'inherit', e: 'currentColor', f: 'whitespace'"),
+    ).toEqual([])
   })
 })
 
@@ -81,7 +90,8 @@ function textPairs(p: PublicPalette): [string, string, RGB][] {
     ['an error on a card', p.errorFg, card],
     ['an invitation error on a card', p.inviteErrorFg, card],
     ['a two-factor error on a card', p.twoFactorErrorFg, card],
-    ['the accent foreground on the accent', p.accentFg, parseColor(p.accent)[0]],
+    ['text on a selected landing Theme chip', p.text, over(p.accentSoft, page)],
+    ['the accent foreground on the accent', p.accentFg, over(p.accent, page)],
   ]
 }
 

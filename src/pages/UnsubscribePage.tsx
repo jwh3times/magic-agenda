@@ -6,7 +6,7 @@ import {
   type UnsubscribeOutcome,
 } from '../notifications/dailyAgendaUnsubscribe'
 import { usePublicPalette } from '../theme/publicPalette'
-import { AUTH_LOGO_HEIGHT, useAuthChrome } from './authChrome'
+import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
@@ -21,7 +21,7 @@ function SettingsLink() {
 }
 
 function Card({ children }: { children: ReactNode }) {
-  const chrome = useAuthChrome()
+  const chrome = authChrome(usePublicPalette())
   return (
     <div style={chrome.page}>
       <main style={chrome.card}>
@@ -49,7 +49,7 @@ export function UnsubscribePage() {
   const [token] = useState(capturedUnsubscribeToken)
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState<UnsubscribeOutcome | null>(null)
-  const chrome = useAuthChrome()
+  const chrome = authChrome(usePublicPalette())
 
   if (!token) {
     return (

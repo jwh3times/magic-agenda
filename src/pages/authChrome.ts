@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react'
-import { publicPageBackground, usePublicPalette, type PublicPalette } from '../theme/publicPalette'
+import { publicPageBackground, type PublicPalette } from '../theme/publicPalette'
 
 /**
  * Shared styling for the auth pages (Login, ResetPassword, AuthConfirm, InvitePage,
  * UnsubscribePage and the two-factor challenge): the glass card over the glowing page. Every colour
- * comes from the public-page palette (#801), so the card follows whichever palette is in effect.
+ * comes from the public-page palette (#801): call it as `authChrome(usePublicPalette())`, so the
+ * card follows whichever palette is in effect.
  */
 export interface AuthChrome {
   page: CSSProperties
@@ -75,11 +76,6 @@ export function authChrome(p: PublicPalette): AuthChrome {
     },
     link: { color: p.link, fontWeight: 700, fontSize: 14 },
   }
-}
-
-/** The auth styles in the palette now in effect. */
-export function useAuthChrome(): AuthChrome {
-  return authChrome(usePublicPalette())
 }
 
 /**
