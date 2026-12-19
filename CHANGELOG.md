@@ -13,6 +13,30 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.26] - 2026-12-19
+
+### Changed
+
+- **The board's controls use the brand kit's icons, not text glyphs (#802).** Search, New task, the
+  close buttons (the Task editor, the keyboard shortcuts help, a toast's dismiss, removing a
+  checklist step, clearing a time), the completion and checklist ticks, the bulk-select badge, and
+  the pin buttons and Pinned filter now draw the kit's search, add, close, done and pin icons.
+  They are drawn in the text colour around them, so they match every Theme, and the card's pin
+  button takes the card's own ink. The editor's "Inbox" button shows the done icon while the Task
+  is in the Inbox.
+- Buttons that show only an icon now show their name as a tooltip on hover: Pin or Unpin,
+  Complete or Reopen, Close, Dismiss, Check item or Uncheck item, Remove item, and New task on
+  phones. Screen readers hear the same names as before. The one exception is the editor's Inbox
+  button, which is now announced as "Inbox" (it was "✓ Inbox").
+
+### Internal
+
+- One `Icon` component (`src/components/Icon.tsx`) draws the kit's UI icons inline, from path data
+  copied from `design/brand-kit/ui/` into `src/components/iconPaths.ts`: no sprite and no icon
+  library. Every icon is hidden from assistive technology, so the control around it carries the
+  name. `Icon.test.tsx` fails if the replaced glyphs come back in the six components that used
+  them.
+
 ## [1.19.25] - 2026-12-19
 
 ### Internal
@@ -7326,7 +7350,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.25...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.26...HEAD
+[1.19.26]: https://github.com/jwh3times/magic-agenda/compare/v1.19.25...v1.19.26
 [1.19.25]: https://github.com/jwh3times/magic-agenda/compare/v1.19.24...v1.19.25
 [1.19.24]: https://github.com/jwh3times/magic-agenda/compare/v1.19.23...v1.19.24
 [1.19.23]: https://github.com/jwh3times/magic-agenda/compare/v1.19.22...v1.19.23
