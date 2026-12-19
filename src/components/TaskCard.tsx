@@ -83,6 +83,9 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
   const isKanban = variant === 'kanban'
   const hasDesc = isInboxLike && task.description.trim().length > 0
   const selected = actions?.selectedIds?.has(task.id) ?? false
+  // Each icon-only button's accessible name, which its tooltip repeats.
+  const pinName = task.pinned ? 'Unpin' : 'Pin'
+  const completionName = completed ? 'Reopen' : 'Complete'
 
   return (
     <div
@@ -144,8 +147,8 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
         {onTogglePin && (
           <button
             type="button"
-            aria-label={task.pinned ? 'Unpin' : 'Pin'}
-            title={task.pinned ? 'Unpin' : 'Pin'}
+            aria-label={pinName}
+            title={pinName}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()
@@ -162,8 +165,8 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
         {onToggleCompletion ? (
           <button
             type="button"
-            aria-label={completed ? 'Reopen' : 'Complete'}
-            title={completed ? 'Reopen' : 'Complete'}
+            aria-label={completionName}
+            title={completionName}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()

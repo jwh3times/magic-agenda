@@ -14,7 +14,7 @@ describe('Icon', () => {
       expect(svg).toHaveAttribute('viewBox', '0 0 24 24')
       expect(svg).toHaveAttribute('stroke', 'currentColor')
       expect(svg).toHaveAttribute('fill', 'none')
-      // Inline paths, never a sprite: the install section's tests forbid `<use>`.
+      // Inline paths, never a sprite with `<use>`.
       expect(container.querySelector('use, img, image')).toBeNull()
       expect(container.querySelector('path')).not.toBeNull()
     },
@@ -50,7 +50,10 @@ describe('controls draw their pin, close and done with Icon', () => {
     expect(Object.keys(ICON_CONTROL_SOURCES)).toHaveLength(6)
   })
 
-  test.each(Object.entries(ICON_CONTROL_SOURCES))('%s has no 📌, ✕ or ✓ glyph', (_, source) => {
-    expect(source).not.toMatch(/📌|✕|✖|✓|✔|×/u)
-  })
+  test.each(Object.entries(ICON_CONTROL_SOURCES))(
+    '%s has no pin, close or tick glyph',
+    (_, source) => {
+      expect(source).not.toMatch(/📌|✕|✖|✓|✔|×/u)
+    },
+  )
 })

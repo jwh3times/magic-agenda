@@ -8,11 +8,11 @@ interface IconProps {
 
 /**
  * One icon of the UI set, inline in `currentColor`, so it takes the colour of the text around it
- * in every Theme. Never a sprite with `<use>`: the install section's tests forbid it, and an inline
- * path needs no request to draw offline.
+ * in every Theme. Never a sprite with `<use>`, like the install section's pictures: an inline path
+ * needs no request to draw offline.
  *
- * Always hidden from assistive technology: the control it sits in carries the name, through its
- * text or its `aria-label`, and an icon-only control also carries a `title` for pointer users.
+ * Always hidden from assistive technology, so the control it sits in must carry the name, through
+ * its text or its `aria-label`; an icon-only control must also carry a `title` for pointer users.
  */
 export function Icon({ name, size = 16 }: IconProps) {
   return (

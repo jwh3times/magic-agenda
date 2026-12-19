@@ -79,6 +79,11 @@ describe('cardStyles', () => {
     expect(cardStyles('glass', task({ pinned: true }), 'cell').showPin).toBe(false)
   })
 
+  it('the pin button takes the card’s ink, so its currentColor icon reads on every paper', () => {
+    for (const theme of ['cork', 'brutal', 'glass'] as const)
+      expect(cardStyles(theme, task(), 'cell').pinBtn.color).toBe('inherit')
+  })
+
   it('glass pinned cards glow; unpinned do not', () => {
     const off = String(cardStyles('glass', task(), 'cell').wrap.boxShadow)
     const on = String(cardStyles('glass', task({ pinned: true }), 'cell').wrap.boxShadow)

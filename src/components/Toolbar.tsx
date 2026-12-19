@@ -233,7 +233,7 @@ export function Toolbar({
           disabled={addDisabled}
           title={addDisabled ? 'Offline — changes are disabled' : undefined}
           // The plus is an icon now, hidden from assistive technology; the name keeps it, so the
-          // shortcuts, tests and screen readers that know "+ New task" still find the button.
+          // tests and screen readers that know "+ New task" still find the button.
           aria-label="+ New task"
           style={{ ...c.addBtn, gap: 6 }}
         >
