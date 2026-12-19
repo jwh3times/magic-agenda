@@ -9,6 +9,7 @@ import { useBoardActions } from './boardActionContext'
 import { useLabel } from '../labels/LabelDirectoryProvider'
 import { initialsOf, isShared, memberName, useBoardMembers } from '../board/boardMembersContext'
 import { labelPresentation } from '../labels/presentation'
+import { Icon } from './Icon'
 
 // Theme-neutral, like the bulk action bar: a selected card must read as selected on every paper.
 const SELECTED_STYLE: CSSProperties = {
@@ -25,10 +26,8 @@ const SELECTED_BADGE: CSSProperties = {
   borderRadius: '50%',
   background: '#2f80ed',
   color: '#fff',
-  fontSize: 12,
-  fontWeight: 700,
-  lineHeight: '20px',
-  textAlign: 'center',
+  display: 'grid',
+  placeItems: 'center',
   zIndex: 2,
 }
 
@@ -84,6 +83,9 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
   const isKanban = variant === 'kanban'
   const hasDesc = isInboxLike && task.description.trim().length > 0
   const selected = actions?.selectedIds?.has(task.id) ?? false
+  // Each icon-only button's accessible name, which its tooltip repeats.
+  const pinName = task.pinned ? 'Unpin' : 'Pin'
+  const completionName = completed ? 'Reopen' : 'Complete'
 
   return (
     <div
@@ -92,7 +94,7 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
     >
       {selected && (
         <span aria-hidden="true" style={SELECTED_BADGE}>
-          ✓
+          <Icon name="done" size={12} />
         </span>
       )}
       {s.showPin && <div style={s.pinStyle} />}
@@ -145,7 +147,8 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
         {onTogglePin && (
           <button
             type="button"
-            aria-label={task.pinned ? 'Unpin' : 'Pin'}
+            aria-label={pinName}
+            title={pinName}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()
@@ -153,7 +156,7 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
             }}
             style={s.pinBtn}
           >
-            📌
+            <Icon name="pin" size={13} />
           </button>
         )}
         {/* Without a handler this is a status indicator, not a control — so it renders as a span.
@@ -162,7 +165,8 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
         {onToggleCompletion ? (
           <button
             type="button"
-            aria-label={completed ? 'Reopen' : 'Complete'}
+            aria-label={completionName}
+            title={completionName}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()
@@ -170,14 +174,14 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
             }}
             style={onTogglePin ? { ...s.check, marginLeft: '0px' } : s.check}
           >
-            {completed ? '✓' : ''}
+            {completed && <Icon name="done" size={13} />}
           </button>
         ) : (
           <span
             aria-hidden="true"
             style={onTogglePin ? { ...s.check, marginLeft: '0px' } : s.check}
           >
-            {completed ? '✓' : ''}
+            {completed && <Icon name="done" size={13} />}
           </span>
         )}
       </div>

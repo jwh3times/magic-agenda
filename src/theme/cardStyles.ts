@@ -278,9 +278,6 @@ export function cardStyles(
     border: `1.5px solid ${inkSoft(0.4)}`,
     background: completed ? labelColor : 'transparent',
     color: completed ? '#fff' : 'transparent',
-    fontSize: '12px',
-    lineHeight: 1,
-    fontWeight: 800,
     padding: 0,
   }
   const pinBtn: CSSProperties = {
@@ -293,8 +290,9 @@ export function cardStyles(
     cursor: 'pointer',
     border: 'none',
     background: 'transparent',
-    fontSize: '12px',
-    lineHeight: 1,
+    // The pin icon draws in `currentColor`, so it must be the card's ink, not the browser's
+    // button text colour.
+    color: 'inherit',
     padding: 0,
     opacity: task.pinned ? 1 : 0.35,
   }

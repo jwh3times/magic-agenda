@@ -37,7 +37,7 @@ of three hand‑built themes.
 - **Custom Labels** — create, rename, recolor, reorder, and delete your board's Labels from
   Settings → Labels; the five starter Labels are ordinary, editable definitions, not built-ins.
   Deleting a Label leaves its tasks in place and Unlabeled.
-- **Search & filter** — by text, Label (including Unlabeled), status, and a "📌 Pinned" quick filter; non‑matching
+- **Search & filter** — by text, Label (including Unlabeled), status, and a "Pinned" quick filter; non‑matching
   cards hide live.
 - **Command palette, quick-add & keyboard shortcuts** — press Ctrl+K (⌘K on a Mac) for a command
   palette: type "groceries tomorrow" to add a task straight onto tomorrow, or switch views and themes

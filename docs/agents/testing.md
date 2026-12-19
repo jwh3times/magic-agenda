@@ -377,7 +377,8 @@ is a deliberate tradeoff worth understanding before it costs one:
   3.49:1, cork 4.46:1). Panel, weekday-header and filter-bar tests now hold them. When the dump was
   rerun after the fix, the only board text left under 4.5:1 was the ✓ in a checkbox. That's a
   state graphic, which needs 3:1, and it reads 3.74–3.87:1. That last result comes from that one
-  measurement, and no test holds it.
+  measurement, and no test holds it. Since #802 the tick is the kit's `done` icon, an SVG stroke in
+  the same colours, so axe's colour-contrast rule no longer judges it at all.
 
 - **The a11y baseline asserts counts by strict equality, in both directions.** A count that rose is
   a regression; a count that FELL means the baseline is stale and the lower number must be

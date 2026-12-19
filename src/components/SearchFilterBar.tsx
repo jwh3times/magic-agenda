@@ -8,6 +8,7 @@ import { isShared, useBoardMembers } from '../board/boardMembersContext'
 import { chevronSelect } from '../theme/selectChevron'
 import { filterBarChrome } from '../theme/chrome'
 import { useLabelDirectoryContext } from '../labels/LabelDirectoryProvider'
+import { Icon } from './Icon'
 
 export interface SearchFilterBarProps {
   /** Lets the phone's controls button point at this bar with `aria-controls` (#564). */
@@ -109,10 +110,14 @@ export function SearchFilterBar({
           ...control,
           cursor: 'pointer',
           fontWeight: 700,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 5,
           ...(query.pinned ? chrome.toggledOn : {}),
         }}
       >
-        📌 Pinned
+        <Icon name="pin" size={14} />
+        Pinned
       </button>
       {mine && (
         // "Assigned to me" (#440): only on a Board more than one person is on.

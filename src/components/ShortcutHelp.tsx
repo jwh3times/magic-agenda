@@ -3,6 +3,7 @@ import { useTheme } from '../theme/ThemeProvider'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { CHARACTER_SHORTCUTS } from '../lib/keyboardShortcuts'
 import { editorChrome } from './editorChrome'
+import { Icon } from './Icon'
 
 export interface ShortcutHelpProps {
   /** The account's preference: whether the single-character shortcuts listed here are on. */
@@ -81,10 +82,11 @@ export function ShortcutHelp({ characterShortcuts, onClose, onOpenSettings }: Sh
           <button
             type="button"
             aria-label="Close"
+            title="Close"
             onClick={onClose}
             style={{ ...c.btn(c.fieldBg, c.fg), padding: '6px 10px' }}
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
         {!characterShortcuts && (

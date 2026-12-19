@@ -33,3 +33,8 @@ test('info tone drops the prefix and can carry an action', async () => {
   await user.click(screen.getByRole('button', { name: 'Refresh' }))
   expect(onClick).toHaveBeenCalledOnce()
 })
+
+test('the icon-only Dismiss button carries its name as a tooltip', () => {
+  render(<Toast message="boom" onDismiss={() => {}} />)
+  expect(screen.getByRole('button', { name: 'Dismiss' })).toHaveAttribute('title', 'Dismiss')
+})

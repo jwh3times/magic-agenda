@@ -775,3 +775,24 @@ test('the editor dialog is named by its heading (#486)', () => {
   renderEditor(standalone())
   expect(screen.getByRole('dialog', { name: 'Edit task' })).toBeInTheDocument()
 })
+
+test('the editor’s icon-only buttons carry their names as tooltips', () => {
+  renderEditor(
+    mkInstance({
+      checklist: [
+        { id: 'c1', text: 'Open step', done: false },
+        { id: 'c2', text: 'Done step', done: true },
+      ],
+    }),
+  )
+  expect(screen.getByRole('button', { name: 'Close' })).toHaveAttribute('title', 'Close')
+  const check = screen.getByRole('button', { name: 'Check item' })
+  const uncheck = screen.getByRole('button', { name: 'Uncheck item' })
+  expect(check).toHaveAttribute('title', 'Check item')
+  expect(uncheck).toHaveAttribute('title', 'Uncheck item')
+  // The tick is drawn only on a done step.
+  expect(check.querySelector('svg')).toBeNull()
+  expect(uncheck.querySelector('svg')).not.toBeNull()
+  for (const remove of screen.getAllByRole('button', { name: 'Remove item' }))
+    expect(remove).toHaveAttribute('title', 'Remove item')
+})

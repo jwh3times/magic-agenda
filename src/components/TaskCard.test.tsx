@@ -139,3 +139,36 @@ test('the Completion control uses Complete and Reopen product language', () => {
   )
   expect(screen.getByRole('button', { name: 'Reopen' })).toBeInTheDocument()
 })
+
+test.each([
+  { state: 'open and unpinned', over: {}, pin: 'Pin', completion: 'Complete', tick: false },
+  {
+    state: 'completed and pinned',
+    over: { pinned: true, status: 'completed', reopenStatus: 'todo' },
+    pin: 'Unpin',
+    completion: 'Reopen',
+    tick: true,
+  },
+] as const)(
+  'on a card $state, the icon-only pin and completion buttons carry their name as a tooltip',
+  ({ over, pin, completion, tick }) => {
+    renderCard(
+      mkTask(over),
+      {},
+      {
+        popId: null,
+        onOpen: vi.fn(),
+        onTogglePin: vi.fn(),
+        onToggleCompletion: vi.fn(),
+        onAddDay: vi.fn(),
+        onAddInbox: vi.fn(),
+        onAddStatus: vi.fn(),
+      },
+    )
+    expect(screen.getByRole('button', { name: pin })).toHaveAttribute('title', pin)
+    const box = screen.getByRole('button', { name: completion })
+    expect(box).toHaveAttribute('title', completion)
+    // The tick is drawn only once the Task is completed; an open box is empty.
+    expect(box.querySelector('svg') !== null).toBe(tick)
+  },
+)
