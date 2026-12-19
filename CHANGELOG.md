@@ -13,6 +13,25 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.22] - 2026-12-18
+
+### Changed
+
+- Each Theme and View now goes by one name everywhere. Settings and the command palette call the
+  Themes Cork, Neon-Brutalist and Aurora-Glass in full, as the landing page does, and typing
+  "Brutalist" or "Glass" in the palette finds them. The kanban View is "Kanban" (it was "Board")
+  in the View switcher, the palette, the Settings default-view choice and the keyboard shortcuts
+  help. Saved Themes and Views are unchanged and load as before.
+- On narrow phones the Settings Theme switcher wraps onto a second row instead of breaking a
+  Theme's name.
+- The landing page's Theme section invites visitors to "Pick your style. Make it yours.", with a
+  short example of moving a Task between days.
+
+### Internal
+
+- `src/lib/displayNames.ts` is the one list of Theme and View names; the number keys follow its
+  View order. A smoke test checks the Theme switcher at 320px.
+
 ## [1.19.21] - 2026-12-18
 
 ### Changed
@@ -7282,7 +7301,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.21...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.22...HEAD
+[1.19.22]: https://github.com/jwh3times/magic-agenda/compare/v1.19.21...v1.19.22
 [1.19.21]: https://github.com/jwh3times/magic-agenda/compare/v1.19.20...v1.19.21
 [1.19.20]: https://github.com/jwh3times/magic-agenda/compare/v1.19.19...v1.19.20
 [1.19.19]: https://github.com/jwh3times/magic-agenda/compare/v1.19.18...v1.19.19
