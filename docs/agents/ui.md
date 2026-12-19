@@ -37,8 +37,8 @@ board down, so it is not a modal. Five things are easy to break:
   open, but shutting the bar leaves selection running, and `BulkActionBar`'s Done ends it.
 - **The two rows are measured, not assumed.** Row one holds the compact mark, `ViewSwitcher` with its
   `compact` buttons, the controls button, and Settings. Row two holds `BoardSwitcher`, the date
-  controls (Calendar and Week only), and New task, which shows only `+` but keeps "+ New task" as its
-  accessible name. Row two wraps instead of overflowing: the Board creator takes a line of its own while it is open, and a
+  controls (Calendar and Week only), and New task, which shows only the add icon but keeps "+ New
+  task" as its accessible name. Row two wraps instead of overflowing: the Board creator takes a line of its own while it is open, and a
   window under about 340px gets a third row. `smoke.spec.ts` (`phone-width board`) checks all four
   views at 390×844 and every theme's fit at 360×800, since jsdom has no layout engine. It measures
   the shell's layers rather than the document, because `.app-root` is `overflow: hidden` and clips
@@ -380,7 +380,7 @@ ported from it. It is **not built**, is in `.prettierignore`, and should not be 
 
 The "Three notes, one spark" kit (#799): SVG masters, PNG exports, the brand guide, campaign art,
 fonts with their OFL notices, a preview page and a theme snapshot. Like the prototype it is not
-built and not formatted. The app takes two things from it:
+built and not formatted. The app takes three things from it:
 
 - **The logo** is `src/components/MagicAgendaLogo.tsx`, the kit's geometry drawn inline. Its
   default `mono` variant fills with `currentColor`, so the board toolbar's logo is the Theme's
@@ -388,6 +388,16 @@ built and not formatted. The app takes two things from it:
   phones. The auth, invitation, unsubscribe, two-factor and legal pages use the multicolour lockup;
   the landing header's mark is `decorative`, because the text beside it names the product. Every
   logo in the app is one of these; the app bundles no logo image.
+- **The UI icons** are `src/components/Icon.tsx`, with path data copied from
+  `design/brand-kit/ui/*.svg` into `src/components/iconPaths.ts` (#802): change the kit, then copy.
+  Only the icons a control uses are copied (search, add, close, done and pin). `Icon` draws
+  inline on the kit's 24 px grid with a 2 px round stroke in `currentColor`, so an icon takes the
+  text colour around it in every Theme; never a `<use>` sprite, an icon library or an emoji glyph.
+  It is always `aria-hidden`, so the control carries the name: an icon-only button needs an
+  `aria-label` and a `title` that repeats it. The card's pin button sets `color: 'inherit'` in
+  `cardStyles` for that reason, or the pin would draw in the browser's button text colour.
+  `Icon.test.tsx` fails if the old glyphs (📌, ✕, ✓ and their variants) come back in the six
+  components that used them.
 - **The public icons** in `public/` are byte copies of `design/brand-kit/public/`: change the kit,
   then copy. `icon-maskable-192.png` stays in the kit, since the manifest lists only the 512 px
   maskable icon. Two consumers outside the page head read them by URL: the auth email templates
