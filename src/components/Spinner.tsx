@@ -1,4 +1,7 @@
+import { usePublicPalette } from '../theme/publicPalette'
+
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
+  const palette = usePublicPalette()
   return (
     <div
       style={{
@@ -6,8 +9,8 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
         inset: 0,
         display: 'grid',
         placeItems: 'center',
-        background: '#0b0f1f',
-        color: '#eaf0ff',
+        background: palette.pageBg,
+        color: palette.text,
         fontFamily: 'system-ui, sans-serif',
       }}
     >
@@ -17,8 +20,8 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
             width: 34,
             height: 34,
             borderRadius: '50%',
-            border: '3px solid rgba(255,255,255,.15)',
-            borderTopColor: '#7452ff',
+            border: `3px solid ${palette.spinnerTrack}`,
+            borderTopColor: palette.accent,
             animation: 'spin .8s linear infinite',
           }}
         />

@@ -16,7 +16,7 @@ without building recovery codes as a feature — see [Not in scope](#not-in-scop
 **Why they cannot fix it themselves.** The step-up gate is rendered in place by both `HomeRoute` and
 `ProtectedRoute`, so `/settings` — where `TwoFactorSection` would let them remove the factor — is
 unreachable while the gate is up. The only control the gate offers is Sign out
-(`src/auth/MfaChallenge.tsx:153`), which is deliberate: with no backup codes it is the only escape
+(`src/auth/MfaChallenge.tsx:149`), which is deliberate: with no backup codes it is the only escape
 the client can honestly offer.
 
 - **What you need:** the project's `service_role` key (or a Supabase access token with admin rights)

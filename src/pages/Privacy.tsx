@@ -1,8 +1,8 @@
 import { LegalLayout } from '../components/LegalLayout'
-
-const a = { color: '#a78bfa' }
+import { usePublicPalette } from '../theme/publicPalette'
 
 export function Privacy() {
+  const a = { color: usePublicPalette().link }
   return (
     <LegalLayout title="Privacy Policy" lastUpdated="December 9, 2026">
       <p>

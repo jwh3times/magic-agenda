@@ -4,46 +4,15 @@ import { useAuth } from '../auth/AuthProvider'
 import { throwawayPassword } from '../auth/passwordPolicy'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '../auth/TurnstileWidget'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
-import {
-  authCard,
-  authField,
-  authLinkBtn,
-  AUTH_LOGO_HEIGHT,
-  authPage,
-  authSubmit,
-} from './authChrome'
+import { ContinueWithGoogle } from '../components/GoogleBrand'
+import { usePublicPalette } from '../theme/publicPalette'
+import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
 
 type Mode = 'signin' | 'signup' | 'forgot'
 
-/**
- * Google's official mark, inline. Their branding guidelines require the real multi-colour "G" on a
- * "Continue with Google" button rather than a substitute glyph. Inline SVG because `public/_headers`
- * sets `script-src 'self'` and we add no external asset hosts for this.
- */
-function GoogleMark() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-      <path
-        fill="#4285F4"
-        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"
-      />
-      <path
-        fill="#34A853"
-        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M3.97 10.72a5.41 5.41 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z"
-      />
-    </svg>
-  )
-}
-
 export function Login() {
+  const palette = usePublicPalette()
+  const chrome = authChrome(palette)
   const { session, signIn, signUp, sendPasswordReset, startGoogleSignIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -134,8 +103,8 @@ export function Login() {
   }
 
   return (
-    <div style={authPage}>
-      <main style={authCard}>
+    <div style={chrome.page}>
+      <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
           <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
@@ -149,32 +118,12 @@ export function Login() {
 
         {mode !== 'forgot' && (
           <>
-            <button
-              type="button"
-              onClick={() => void google()}
-              style={{
-                width: '100%',
-                padding: '11px 14px',
-                borderRadius: 10,
-                border: '1px solid rgba(255,255,255,.14)',
-                background: '#fff',
-                color: '#1f1f1f',
-                fontSize: 14,
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-              }}
-            >
-              <GoogleMark /> Continue with Google
-            </button>
+            <ContinueWithGoogle borderColor={palette.controlBorder} onClick={() => void google()} />
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0' }}>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,.1)' }} />
+              <div style={{ flex: 1, height: 1, background: palette.divider }} />
               <span style={{ fontSize: 12, opacity: 0.4 }}>or</span>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,.1)' }} />
+              <div style={{ flex: 1, height: 1, background: palette.divider }} />
             </div>
           </>
         )}
@@ -189,7 +138,7 @@ export function Login() {
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={authField}
+            style={chrome.field}
           />
           {mode === 'signin' && (
             <input
@@ -198,7 +147,7 @@ export function Login() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={authField}
+              style={chrome.field}
             />
           )}
           {mode === 'signup' && (
@@ -213,31 +162,35 @@ export function Login() {
               onClick={() => {
                 changeMode('forgot')
               }}
-              style={{ ...authLinkBtn, alignSelf: 'flex-end', fontSize: 12 }}
+              style={{ ...chrome.linkBtn, alignSelf: 'flex-end', fontSize: 12 }}
             >
               Forgot password?
             </button>
           )}
 
           {accountDeleted && (
-            <div style={{ color: '#86efac', fontSize: 13, lineHeight: 1.4 }}>
+            <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>
               Your account and all of its data have been deleted. Thanks for trying Magic Agenda.
             </div>
           )}
           <TurnstileWidget ref={captchaRef} onToken={captchaTokenChanged} onError={captchaFailed} />
           {captchaError && (
-            <div style={{ color: '#ff8b8b', fontSize: 13, lineHeight: 1.4 }}>{captchaError}</div>
+            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>
+              {captchaError}
+            </div>
           )}
-          {error && <div style={{ color: '#ff8b8b', fontSize: 13, lineHeight: 1.4 }}>{error}</div>}
+          {error && (
+            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
+          )}
           {notice && (
-            <div style={{ color: '#86efac', fontSize: 13, lineHeight: 1.4 }}>{notice}</div>
+            <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>{notice}</div>
           )}
 
           <button
             type="submit"
             disabled={submitDisabled}
             style={{
-              ...authSubmit,
+              ...chrome.submit,
               cursor: submitDisabled ? 'default' : 'pointer',
               opacity: submitDisabled ? 0.6 : 1,
             }}
@@ -259,7 +212,7 @@ export function Login() {
               onClick={() => {
                 changeMode('signin')
               }}
-              style={authLinkBtn}
+              style={chrome.linkBtn}
             >
               Back to sign in
             </button>
@@ -271,7 +224,7 @@ export function Login() {
                 onClick={() => {
                   changeMode(mode === 'signin' ? 'signup' : 'signin')
                 }}
-                style={authLinkBtn}
+                style={chrome.linkBtn}
               >
                 {mode === 'signin' ? 'Sign up' : 'Sign in'}
               </button>

@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest'
+import { contrast, over, parseColor, type RGB } from '../test/contrast'
+import { PUBLIC_PALETTES, type PublicPalette } from './publicPalette'
+
+/**
+ * Every page that will follow Appearance, and the shared pieces they draw with (#801), as source
+ * text. A colour written into one of these instead of read from the palette is a colour Appearance
+ * cannot swap.
+ */
+const PUBLIC_SOURCES = import.meta.glob<string>(
+  [
+    '../pages/authChrome.ts',
+    '../pages/Landing.tsx',
+    '../pages/Login.tsx',
+    '../pages/AuthCallback.tsx',
+    '../pages/AuthConfirm.tsx',
+    '../pages/ResetPassword.tsx',
+    '../pages/InvitePage.tsx',
+    '../pages/UnsubscribePage.tsx',
+    '../pages/Privacy.tsx',
+    '../pages/Terms.tsx',
+    '../components/LegalLayout.tsx',
+    '../components/Spinner.tsx',
+    '../auth/MfaChallenge.tsx',
+  ],
+  { query: '?raw', import: 'default', eager: true },
+)
+
+/**
+ * Hex colours of every length, the CSS colour functions, and the named colours a hand-written style
+ * reaches for, written as a whole value (`'white'`) or as the last word of one (`'1px solid white'`).
+ * Named colours match in any case. `transparent`, `inherit` and `currentColor` are not page
+ * colours and are allowed.
+ */
+const COLOUR =
+  /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|['"` ](?:white|black|gray|grey|silver|red|orange|yellow|green|blue|navy|purple|violet|indigo|pink)['"`]/gi
+
+/**
+ * Comments are dropped first, so an issue reference such as `#131` is not read as a colour. A `//`
+ * after a colon is kept, so a URL in a string survives. Known blind spot: a string holding `/*` or
+ * a bare `//` would hide what follows it; none of the scanned files has one.
+ */
+function colourLiterals(source: string): string[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+  return [...code.matchAll(COLOUR)].map((m) => m[0])
+}
+
+describe('the public pages take their colours from the palette', () => {
+  // A glob that matches nothing is silent, so a renamed page would drop out of the check unseen.
+  it('finds every file it is meant to check', () => {
+    expect(Object.keys(PUBLIC_SOURCES)).toHaveLength(13)
+  })
+
+  it.each(Object.entries(PUBLIC_SOURCES))('%s writes no colour of its own', (_file, source) => {
+    expect(colourLiterals(source)).toEqual([])
+  })
+
+  it('reads a comment as a comment and a string as a colour', () => {
+    expect(colourLiterals("// see #131\nconst c = '#a78bfa' /* #499 */")).toEqual(['#a78bfa'])
+    expect(colourLiterals("const u = 'https://x.test'; const c = 'rgba(0,0,0,.5)'")).toEqual([
+      'rgba(',
+    ])
+    expect(colourLiterals("a: '#fff8', b: 'oklch(70% .1 280)', c: '1px solid white'")).toEqual([
+      '#fff8',
+      'oklch(',
+      " white'",
+    ])
+    expect(colourLiterals("a: '#11223344', b: 'Navy'")).toEqual(['#11223344', "'Navy'"])
+    expect(
+      colourLiterals("c: 'transparent', d: 'inherit', e: 'currentColor', f: 'whitespace'"),
+    ).toEqual([])
+  })
+
+  // Spelled out here, not read from the pattern, so dropping a name from the pattern fails.
+  it.each([
+    'white',
+    'black',
+    'gray',
+    'grey',
+    'silver',
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'blue',
+    'navy',
+    'purple',
+    'violet',
+    'indigo',
+    'pink',
+  ])('reads the named colour %s as a colour', (name) => {
+    expect(colourLiterals(`color: '${name}'`)).toEqual([`'${name}'`])
+  })
+})
+
+/**
+ * Text that must stay readable (WCAG AA, 4.5:1), each over the opaque surface it is drawn on: the
+ * page, a translucent card over the page, or a translucent field over the card. A Light palette
+ * gets the same checks the moment it is added.
+ */
+function textPairs(p: PublicPalette): [string, string, RGB][] {
+  const page = parseColor(p.pageBg)[0]
+  const card = over(p.cardBg, page)
+  const field = over(p.fieldBg, card)
+  return [
+    ['text on the page', p.text, page],
+    ['legal text on the page', p.legalText, page],
+    ['a link on the page', p.link, page],
+    ['text on a card', p.text, card],
+    ['a link on a card', p.link, card],
+    ['text in a field', p.text, field],
+    ['success on a card', p.successFg, card],
+    ['an error on a card', p.errorFg, card],
+    ['an invitation error on a card', p.inviteErrorFg, card],
+    ['a two-factor error on a card', p.twoFactorErrorFg, card],
+    ['text on a selected landing Theme chip', p.text, over(p.accentSoft, page)],
+    ['the accent foreground on the accent', p.accentFg, over(p.accent, page)],
+  ]
+}
+
+describe.each(Object.entries(PUBLIC_PALETTES))('the %s palette', (_name, palette) => {
+  it.each(textPairs(palette))('%s meets 4.5:1', (_label, fg, under) => {
+    expect(contrast(over(fg, under), under)).toBeGreaterThanOrEqual(4.5)
+  })
+})

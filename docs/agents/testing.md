@@ -354,7 +354,10 @@ is a deliberate tradeoff worth understanding before it costs one:
   So `scan()` logs a `color-contrast incomplete: N (reason count, …)` line for every surface,
   unasserted because it moves with seed data and layout. A colour that lands on a translucent
   surface, or as a single character, needs a numeric test in `src/theme/controls.test.ts`, which
-  composites it over the theme's page with `src/test/contrast.ts`. The day numbers in every cell
+  composites it over the theme's page with `src/test/contrast.ts`. The pages outside a Board draw
+  from the public-page palette rather than a Theme, and their numeric test is
+  `src/theme/publicPalette.test.ts` (#801; see [UI](ui.md#theming-is-an-inline-style-object-model-not-css)).
+  The day numbers in every cell
   state, and the phone's selected day, have one. So do Settings' secondary and success text
   (#624), which cork's translucent card hid the same way: 67–90 `bgGradient` nodes on each cork
   Settings, Members and Install scan, against 0–4 in the other themes. Its hints, dimmed with
