@@ -13,6 +13,14 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.23] - 2026-12-18
+
+### Docs
+
+- The merging guide now covers a `Version` run that fails at "Create release App token" with
+  `401 A JSON web token could not be decoded`: re-running it doesn't help, so the owner sets a new
+  release App key in the `release` environment and then re-runs the failed job.
+
 ## [1.19.22] - 2026-12-18
 
 ### Changed
@@ -7301,7 +7309,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.22...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.23...HEAD
+[1.19.23]: https://github.com/jwh3times/magic-agenda/compare/v1.19.22...v1.19.23
 [1.19.22]: https://github.com/jwh3times/magic-agenda/compare/v1.19.21...v1.19.22
 [1.19.21]: https://github.com/jwh3times/magic-agenda/compare/v1.19.20...v1.19.21
 [1.19.20]: https://github.com/jwh3times/magic-agenda/compare/v1.19.19...v1.19.20
