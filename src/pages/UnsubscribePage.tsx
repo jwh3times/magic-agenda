@@ -5,24 +5,26 @@ import {
   turnOffDailyAgenda,
   type UnsubscribeOutcome,
 } from '../notifications/dailyAgendaUnsubscribe'
-import { authCard, AUTH_LOGO_HEIGHT, authPage, authSubmit } from './authChrome'
+import { usePublicPalette } from '../theme/publicPalette'
+import { AUTH_LOGO_HEIGHT, useAuthChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
-const link = { color: '#a78bfa', fontWeight: 700 } as const
-
+/** Inline in the card's body text, so it takes that text's size. */
 function SettingsLink() {
+  const palette = usePublicPalette()
   return (
-    <Link to="/settings" style={link}>
+    <Link to="/settings" style={{ color: palette.link, fontWeight: 700 }}>
       Settings
     </Link>
   )
 }
 
 function Card({ children }: { children: ReactNode }) {
+  const chrome = useAuthChrome()
   return (
-    <div style={authPage}>
-      <main style={authCard}>
+    <div style={chrome.page}>
+      <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
           <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
@@ -47,6 +49,7 @@ export function UnsubscribePage() {
   const [token] = useState(capturedUnsubscribeToken)
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState<UnsubscribeOutcome | null>(null)
+  const chrome = useAuthChrome()
 
   if (!token) {
     return (
@@ -102,7 +105,7 @@ export function UnsubscribePage() {
         type="button"
         disabled={busy}
         onClick={() => void turnOff()}
-        style={{ ...authSubmit, width: '100%' }}
+        style={{ ...chrome.submit, width: '100%' }}
       >
         {busy ? 'Turning off…' : 'Turn off'}
       </button>

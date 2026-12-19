@@ -25,16 +25,17 @@ import {
   clearPendingInvitation,
   readPendingInvitation,
 } from '../invite/pendingInvitation'
-import { authCard, authField, AUTH_LOGO_HEIGHT, authPage, authSubmit } from './authChrome'
+import { usePublicPalette } from '../theme/publicPalette'
+import { AUTH_LOGO_HEIGHT, authChrome, useAuthChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
-const link = { color: '#a78bfa', fontWeight: 700, fontSize: 14 } as const
 
 function Card({ children }: { children: ReactNode }) {
+  const chrome = useAuthChrome()
   return (
-    <div style={authPage}>
-      <main style={authCard}>
+    <div style={chrome.page}>
+      <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
           <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
@@ -68,6 +69,7 @@ export function InvitePage() {
     adoptCapturedInvitation()
     return readPendingInvitation()
   })
+  const { link } = useAuthChrome()
 
   if (loading) return <Spinner />
   if (!token) {
@@ -130,6 +132,8 @@ function SignedInInvitation({ token }: { token: string }) {
   const [preview, setPreview] = useState<InvitationOutcome<InvitationPreview> | null>(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  const palette = usePublicPalette()
+  const { field, link, submit } = authChrome(palette)
 
   useEffect(() => {
     let current = true
@@ -234,14 +238,14 @@ function SignedInInvitation({ token }: { token: string }) {
             aria-invalid={nameInvalid ? true : undefined}
             aria-describedby="invite-display-name-hint"
             onChange={(e) => setNameDraft(e.target.value)}
-            style={authField}
+            style={field}
           />
           <span id="invite-display-name-hint" style={{ fontSize: 13, opacity: 0.75 }}>
             What the board&rsquo;s members see instead of &ldquo;Unnamed member&rdquo;. Up to{' '}
             {DISPLAY_NAME_MAX} characters; you can change it later in Settings → Profile.
           </span>
           {nameInvalid && (
-            <span role="alert" style={{ fontSize: 13, color: '#fca5a5' }}>
+            <span role="alert" style={{ fontSize: 13, color: palette.inviteErrorFg }}>
               {nameInvalid}
             </span>
           )}
@@ -255,14 +259,14 @@ function SignedInInvitation({ token }: { token: string }) {
         )
       )}
       {failure && (
-        <p role="alert" style={{ ...body, color: '#fca5a5' }}>
+        <p role="alert" style={{ ...body, color: palette.inviteErrorFg }}>
           {failure}
         </p>
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button
           type="button"
-          style={authSubmit}
+          style={submit}
           disabled={busy || !!nameInvalid}
           onClick={() => void accept()}
         >

@@ -4,7 +4,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { useTokenRedemption } from '../auth/redemption'
 import { MIN_PASSWORD, PASSWORD_RULE } from '../auth/passwordPolicy'
 import { Spinner } from '../components/Spinner'
-import { authCard, authField, AUTH_LOGO_HEIGHT, authPage, authSubmit } from './authChrome'
+import { usePublicPalette } from '../theme/publicPalette'
+import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 /**
@@ -32,6 +33,8 @@ export function ResetPassword() {
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const palette = usePublicPalette()
+  const chrome = authChrome(palette)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -64,8 +67,8 @@ export function ResetPassword() {
 
   if (showForm) {
     return (
-      <div style={authPage}>
-        <main style={authCard}>
+      <div style={chrome.page}>
+        <main style={chrome.card}>
           <h1 style={{ margin: '0 0 6px' }}>
             <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
@@ -85,7 +88,7 @@ export function ResetPassword() {
               placeholder={firstPassword ? 'Password' : 'New password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={authField}
+              style={chrome.field}
             />
             <input
               type="password"
@@ -93,17 +96,17 @@ export function ResetPassword() {
               placeholder={firstPassword ? 'Confirm password' : 'Confirm new password'}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              style={authField}
+              style={chrome.field}
             />
             <div style={{ fontSize: 12, opacity: 0.5, lineHeight: 1.4 }}>{PASSWORD_RULE}</div>
             {error && (
-              <div style={{ color: '#ff8b8b', fontSize: 13, lineHeight: 1.4 }}>{error}</div>
+              <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
             )}
             <button
               type="submit"
               disabled={busy}
               style={{
-                ...authSubmit,
+                ...chrome.submit,
                 cursor: busy ? 'default' : 'pointer',
                 opacity: busy ? 0.6 : 1,
               }}
@@ -121,8 +124,8 @@ export function ResetPassword() {
   // wasn't used" was a real wrong claim before the guard moved into `redeemDecision`.
   if (redemption.status === 'refused') {
     return (
-      <div style={authPage}>
-        <main style={authCard}>
+      <div style={chrome.page}>
+        <main style={chrome.card}>
           <h1 style={{ margin: '0 0 6px' }}>
             <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
@@ -131,7 +134,7 @@ export function ResetPassword() {
               ? 'You’re already signed in, so this reset link wasn’t used. To reset a password, sign out first and request a new link.'
               : 'You’re already signed in. To reset your password, sign out first and request a new link.'}
           </p>
-          <Link to="/" style={{ color: '#a78bfa', fontWeight: 700, fontSize: 14 }}>
+          <Link to="/" style={chrome.link}>
             Back to your board
           </Link>
         </main>
@@ -150,8 +153,8 @@ export function ResetPassword() {
   // would send a user with a perfectly good link off to request another one.
   if (redemption.failure?.reason === 'offline') {
     return (
-      <div style={authPage}>
-        <main style={authCard}>
+      <div style={chrome.page}>
+        <main style={chrome.card}>
           <h1 style={{ margin: '0 0 6px' }}>
             <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
@@ -159,7 +162,7 @@ export function ResetPassword() {
             Couldn’t reach the server to check your reset link. Check your connection and open the
             link again — it hasn’t been used.
           </p>
-          <Link to="/login" style={{ color: '#a78bfa', fontWeight: 700, fontSize: 14 }}>
+          <Link to="/login" style={chrome.link}>
             Back to sign in
           </Link>
         </main>
@@ -168,8 +171,8 @@ export function ResetPassword() {
   }
 
   return (
-    <div style={authPage}>
-      <main style={authCard}>
+    <div style={chrome.page}>
+      <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
           <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
@@ -177,7 +180,7 @@ export function ResetPassword() {
           This password reset link is invalid or has expired. Request a new one from the sign-in
           page.
         </p>
-        <Link to="/login" style={{ color: '#a78bfa', fontWeight: 700, fontSize: 14 }}>
+        <Link to="/login" style={chrome.link}>
           Back to sign in
         </Link>
       </main>

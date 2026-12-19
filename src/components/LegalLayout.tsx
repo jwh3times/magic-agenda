@@ -1,9 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { MagicAgendaLogo } from './MagicAgendaLogo'
+import { usePublicPalette } from '../theme/publicPalette'
 
-const link: CSSProperties = { color: '#a78bfa', textDecoration: 'none' }
-
-/** Shared, theme-agnostic shell for the public legal pages (/privacy, /terms). */
+/**
+ * Shared shell for the public legal pages (/privacy, /terms), drawn from the public-page palette
+ * rather than a Theme.
+ */
 export function LegalLayout({
   title,
   lastUpdated,
@@ -13,12 +15,14 @@ export function LegalLayout({
   lastUpdated: string
   children: ReactNode
 }) {
+  const palette = usePublicPalette()
+  const link: CSSProperties = { color: palette.link, textDecoration: 'none' }
   return (
     <div
       style={{
         minHeight: '100%',
-        background: '#0b0f1f',
-        color: '#e7ecf6',
+        background: palette.pageBg,
+        color: palette.legalText,
         fontFamily: 'system-ui, sans-serif',
         padding: '40px 20px 64px',
       }}
@@ -41,7 +45,7 @@ export function LegalLayout({
             style={{
               marginTop: 40,
               paddingTop: 18,
-              borderTop: '1px solid rgba(255,255,255,.1)',
+              borderTop: `1px solid ${palette.divider}`,
               fontSize: 13,
               opacity: 0.6,
             }}

@@ -4,14 +4,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { throwawayPassword } from '../auth/passwordPolicy'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '../auth/TurnstileWidget'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
-import {
-  authCard,
-  authField,
-  authLinkBtn,
-  AUTH_LOGO_HEIGHT,
-  authPage,
-  authSubmit,
-} from './authChrome'
+import { usePublicPalette } from '../theme/publicPalette'
+import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
 
 type Mode = 'signin' | 'signup' | 'forgot'
 
@@ -43,7 +37,15 @@ function GoogleMark() {
   )
 }
 
+/**
+ * Google's "Continue with Google" button keeps Google's light button colours whatever the page's
+ * palette: they are Google's brand, not the page's.
+ */
+const GOOGLE_BUTTON = { background: '#fff', color: '#1f1f1f' } as const
+
 export function Login() {
+  const palette = usePublicPalette()
+  const chrome = authChrome(palette)
   const { session, signIn, signUp, sendPasswordReset, startGoogleSignIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -134,8 +136,8 @@ export function Login() {
   }
 
   return (
-    <div style={authPage}>
-      <main style={authCard}>
+    <div style={chrome.page}>
+      <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
           <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
         </h1>
@@ -156,9 +158,8 @@ export function Login() {
                 width: '100%',
                 padding: '11px 14px',
                 borderRadius: 10,
-                border: '1px solid rgba(255,255,255,.14)',
-                background: '#fff',
-                color: '#1f1f1f',
+                border: `1px solid ${palette.controlBorder}`,
+                ...GOOGLE_BUTTON,
                 fontSize: 14,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -172,9 +173,9 @@ export function Login() {
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0' }}>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,.1)' }} />
+              <div style={{ flex: 1, height: 1, background: palette.divider }} />
               <span style={{ fontSize: 12, opacity: 0.4 }}>or</span>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,.1)' }} />
+              <div style={{ flex: 1, height: 1, background: palette.divider }} />
             </div>
           </>
         )}
@@ -189,7 +190,7 @@ export function Login() {
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={authField}
+            style={chrome.field}
           />
           {mode === 'signin' && (
             <input
@@ -198,7 +199,7 @@ export function Login() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={authField}
+              style={chrome.field}
             />
           )}
           {mode === 'signup' && (
@@ -213,31 +214,35 @@ export function Login() {
               onClick={() => {
                 changeMode('forgot')
               }}
-              style={{ ...authLinkBtn, alignSelf: 'flex-end', fontSize: 12 }}
+              style={{ ...chrome.linkBtn, alignSelf: 'flex-end', fontSize: 12 }}
             >
               Forgot password?
             </button>
           )}
 
           {accountDeleted && (
-            <div style={{ color: '#86efac', fontSize: 13, lineHeight: 1.4 }}>
+            <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>
               Your account and all of its data have been deleted. Thanks for trying Magic Agenda.
             </div>
           )}
           <TurnstileWidget ref={captchaRef} onToken={captchaTokenChanged} onError={captchaFailed} />
           {captchaError && (
-            <div style={{ color: '#ff8b8b', fontSize: 13, lineHeight: 1.4 }}>{captchaError}</div>
+            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>
+              {captchaError}
+            </div>
           )}
-          {error && <div style={{ color: '#ff8b8b', fontSize: 13, lineHeight: 1.4 }}>{error}</div>}
+          {error && (
+            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
+          )}
           {notice && (
-            <div style={{ color: '#86efac', fontSize: 13, lineHeight: 1.4 }}>{notice}</div>
+            <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>{notice}</div>
           )}
 
           <button
             type="submit"
             disabled={submitDisabled}
             style={{
-              ...authSubmit,
+              ...chrome.submit,
               cursor: submitDisabled ? 'default' : 'pointer',
               opacity: submitDisabled ? 0.6 : 1,
             }}
@@ -259,7 +264,7 @@ export function Login() {
               onClick={() => {
                 changeMode('signin')
               }}
-              style={authLinkBtn}
+              style={chrome.linkBtn}
             >
               Back to sign in
             </button>
@@ -271,7 +276,7 @@ export function Login() {
                 onClick={() => {
                   changeMode(mode === 'signin' ? 'signup' : 'signin')
                 }}
-                style={authLinkBtn}
+                style={chrome.linkBtn}
               >
                 {mode === 'signin' ? 'Sign up' : 'Sign in'}
               </button>

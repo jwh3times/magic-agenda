@@ -6,6 +6,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { previewHeight } from '../components/landing/previewHeight'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
+import { publicPageBackground, usePublicPalette } from '../theme/publicPalette'
 
 // The preview drags in TaskCard, cardStyles, chrome and the mock board — ~30 kB that the hero,
 // the copy, and the CTA do not need. Loading it separately keeps the entry chunk (which every
@@ -24,8 +25,8 @@ const BoardPreview = lazy(() =>
  * fails: the home page did not explain what the app is. Keep it truthful — every claim below is a
  * feature that actually ships.
  *
- * Styling follows the auth pages (`authChrome.ts`), not the board themes: dark violet, so the
- * marketing chrome frames the preview instead of competing with it.
+ * Styling follows the auth pages (the public-page palette, as `authChrome.ts` does), not the board
+ * themes, so the marketing chrome frames the preview instead of competing with it.
  */
 
 const FEATURES = [
@@ -43,6 +44,7 @@ const FEATURES = [
 export function Landing() {
   const [theme, setTheme] = useState<ThemeName>('cork')
   const isMobile = useIsMobile()
+  const palette = usePublicPalette()
   // Read once, not on every render: `react/purity` treats a bare `new Date()` in render as impure.
   const [year] = useState(() => new Date().getFullYear())
   useDocumentTitle(
@@ -54,9 +56,8 @@ export function Landing() {
     <div
       style={{
         minHeight: '100%',
-        background:
-          'radial-gradient(1200px 600px at 70% -10%, rgba(124,92,255,.25), transparent 60%), #0b0f1f',
-        color: '#eaf0ff',
+        background: publicPageBackground(palette),
+        color: palette.text,
         fontFamily: 'system-ui, sans-serif',
       }}
     >
@@ -86,7 +87,7 @@ export function Landing() {
           <Link
             to="/login"
             style={{
-              color: '#eaf0ff',
+              color: palette.text,
               textDecoration: 'none',
               fontSize: 14,
               fontWeight: 700,
@@ -135,8 +136,8 @@ export function Landing() {
               style={{
                 padding: '13px 26px',
                 borderRadius: 10,
-                background: '#7452ff',
-                color: '#fff',
+                background: palette.accent,
+                color: palette.accentFg,
                 textDecoration: 'none',
                 fontSize: 15,
                 fontWeight: 800,
@@ -180,8 +181,8 @@ export function Landing() {
                 style={{
                   height: previewHeight(isMobile),
                   borderRadius: 14,
-                  background: 'rgba(255,255,255,.03)',
-                  border: '1px solid rgba(255,255,255,.06)',
+                  background: palette.placeholderBg,
+                  border: `1px solid ${palette.placeholderBorder}`,
                 }}
               />
             }
@@ -208,9 +209,9 @@ export function Landing() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: 999,
-                    border: `1px solid ${active ? '#7452ff' : 'rgba(255,255,255,.14)'}`,
-                    background: active ? 'rgba(124,92,255,.18)' : 'transparent',
-                    color: '#eaf0ff',
+                    border: `1px solid ${active ? palette.accent : palette.controlBorder}`,
+                    background: active ? palette.accentSoft : 'transparent',
+                    color: palette.text,
                     fontSize: 13,
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -248,7 +249,7 @@ export function Landing() {
           style={{
             marginTop: isMobile ? 36 : 56,
             paddingTop: 18,
-            borderTop: '1px solid rgba(255,255,255,.08)',
+            borderTop: `1px solid ${palette.footerRule}`,
             display: 'flex',
             justifyContent: 'space-between',
             gap: 12,

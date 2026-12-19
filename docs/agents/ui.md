@@ -144,6 +144,14 @@ return plain style objects with per-theme branching (rotation, pins, hard vs. so
 themes: `cork` / `brutal` / `glass`. **Do not refactor this to CSS variables**: the look depends on the
 branching that CSS vars cannot express cleanly.
 
+**The pages outside a Board draw from the public-page palette, not a Theme (#801).** Landing,
+Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage, Privacy, Terms and the
+two-factor challenge, with the shared `authChrome`, `LegalLayout` and `Spinner`, read every colour
+from `theme/publicPalette.ts` through `usePublicPalette()` (or `useAuthChrome()`, its auth-card
+styles). Only the Dark palette exists, today's navy, so that Appearance can add a Light one in that
+one module. `publicPalette.test.ts` fails on a colour literal written into any of those files
+(Google's button and mark are the one allowed exception) and holds every palette's text to 4.5:1.
+
 `theme/chrome.ts` contains shared or theme-branching chrome factories, not speculative interaction
 states. The DnD adapter publishes a hover state only for the phone Calendar's grid cells and
 Inbox tab (`phoneDayChrome`'s `dropOver`, `phonePanelChrome`'s `tabDropOver`, both E2E-tested), so

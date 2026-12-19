@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useTokenRedemption } from '../auth/redemption'
 import { Spinner } from '../components/Spinner'
-import { authCard, AUTH_LOGO_HEIGHT, authPage } from './authChrome'
+import { AUTH_LOGO_HEIGHT, useAuthChrome } from './authChrome'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 
 /**
@@ -19,6 +19,7 @@ export function AuthConfirm() {
   const { session, loading } = useAuth()
   const navigate = useNavigate()
   const redemption = useTokenRedemption('signup')
+  const chrome = useAuthChrome()
 
   // Only leave for the board off *our own* redemption — `attempted` is what distinguishes it from
   // an unrelated session that was already there (which gets the refusal card instead).
@@ -30,8 +31,8 @@ export function AuthConfirm() {
 
   if (redemption.status === 'refused') {
     return (
-      <div style={authPage}>
-        <main style={authCard}>
+      <div style={chrome.page}>
+        <main style={chrome.card}>
           <h1 style={{ margin: '0 0 6px' }}>
             <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
@@ -40,7 +41,7 @@ export function AuthConfirm() {
               ? 'You’re already signed in, so this confirmation link wasn’t used.'
               : 'You’re already signed in.'}
           </p>
-          <Link to="/" style={{ color: '#a78bfa', fontWeight: 700, fontSize: 14 }}>
+          <Link to="/" style={chrome.link}>
             Back to your board
           </Link>
         </main>
@@ -51,8 +52,8 @@ export function AuthConfirm() {
   // A link that could not be checked is not a link that expired — #131.
   if (redemption.failure?.reason === 'offline') {
     return (
-      <div style={authPage}>
-        <main style={authCard}>
+      <div style={chrome.page}>
+        <main style={chrome.card}>
           <h1 style={{ margin: '0 0 6px' }}>
             <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
@@ -60,7 +61,7 @@ export function AuthConfirm() {
             Couldn’t reach the server to confirm your account. Check your connection and open the
             link again — it hasn’t been used.
           </p>
-          <Link to="/login" style={{ color: '#a78bfa', fontWeight: 700, fontSize: 14 }}>
+          <Link to="/login" style={chrome.link}>
             Back to sign in
           </Link>
         </main>
@@ -70,8 +71,8 @@ export function AuthConfirm() {
 
   if (redemption.status === 'failed' || (!session && !redemption.hadToken)) {
     return (
-      <div style={authPage}>
-        <main style={authCard}>
+      <div style={chrome.page}>
+        <main style={chrome.card}>
           <h1 style={{ margin: '0 0 6px' }}>
             <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
           </h1>
@@ -79,7 +80,7 @@ export function AuthConfirm() {
             This confirmation link is invalid or has expired. Try signing in — if your account is
             already confirmed it will work; otherwise sign up again for a fresh link.
           </p>
-          <Link to="/login" style={{ color: '#a78bfa', fontWeight: 700, fontSize: 14 }}>
+          <Link to="/login" style={chrome.link}>
             Back to sign in
           </Link>
         </main>
