@@ -139,3 +139,21 @@ test('the Completion control uses Complete and Reopen product language', () => {
   )
   expect(screen.getByRole('button', { name: 'Reopen' })).toBeInTheDocument()
 })
+
+test('the icon-only pin and completion buttons carry their name as a tooltip', () => {
+  renderCard(
+    mkTask({ pinned: true, status: 'completed', reopenStatus: 'todo' }),
+    {},
+    {
+      popId: null,
+      onOpen: vi.fn(),
+      onTogglePin: vi.fn(),
+      onToggleCompletion: vi.fn(),
+      onAddDay: vi.fn(),
+      onAddInbox: vi.fn(),
+      onAddStatus: vi.fn(),
+    },
+  )
+  expect(screen.getByRole('button', { name: 'Unpin' })).toHaveAttribute('title', 'Unpin')
+  expect(screen.getByRole('button', { name: 'Reopen' })).toHaveAttribute('title', 'Reopen')
+})

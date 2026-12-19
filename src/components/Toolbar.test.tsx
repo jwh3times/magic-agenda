@@ -119,10 +119,18 @@ describe('phone controls (#564)', () => {
     expect(screen.queryByTestId('filter-marker')).not.toBeInTheDocument()
   })
 
-  test('New task keeps its full name where only the plus shows', () => {
+  test('New task keeps its full name where only the plus icon shows', () => {
     stubMobile()
     renderToolbar()
-    expect(screen.getByRole('button', { name: '+ New task' })).toHaveTextContent(/^\+$/)
+    const button = screen.getByRole('button', { name: '+ New task' })
+    // The icon draws the plus; no glyph is left in the text.
+    expect(button).toHaveTextContent(/^$/)
+    expect(button).toHaveAttribute('title', 'New task')
+  })
+
+  test('desktop New task shows its name beside the plus icon and keeps its full name', () => {
+    renderToolbar()
+    expect(screen.getByRole('button', { name: '+ New task' })).toHaveTextContent(/^New task$/)
   })
 
   test('the desktop toolbar keeps Sign out and has no controls button', () => {

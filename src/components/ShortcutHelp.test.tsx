@@ -58,3 +58,8 @@ test('the close button and the backdrop close it, but a click inside does not', 
   await user.click(view.container.firstChild as HTMLElement)
   expect(onClose).toHaveBeenCalledTimes(2)
 })
+
+test('the icon-only Close button carries its name as a tooltip', () => {
+  setup()
+  expect(screen.getByRole('button', { name: 'Close' })).toHaveAttribute('title', 'Close')
+})

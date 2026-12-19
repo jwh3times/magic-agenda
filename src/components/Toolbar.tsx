@@ -10,6 +10,7 @@ import { BoardSwitcher } from './BoardSwitcher'
 import type { ViewOption } from '../lib/displayNames'
 import { ViewSwitcher } from './ViewSwitcher'
 import { MagicAgendaLogo } from './MagicAgendaLogo'
+import { Icon } from './Icon'
 import type { ViewName } from '../types/task'
 
 export interface ToolbarProps {
@@ -107,19 +108,7 @@ export function Toolbar({
                 ...(controlsOpen && { background: TOOLBAR_CONTROL_FILL_ACTIVE }),
               }}
             >
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="M10.5 10.5 14 14" />
-              </svg>
+              <Icon name="search" size={17} />
               {/* A filtered month must not read as an empty one. The name says so to assistive
                   technology, which is why the dot itself is hidden from it. */}
               {filterActive && (
@@ -192,11 +181,10 @@ export function Toolbar({
               flex: 'none',
               width: TOOLBAR_CONTROL_HEIGHT,
               padding: 0,
-              fontSize: 20,
               marginLeft: 'auto',
             }}
           >
-            +
+            <Icon name="add" size={18} />
           </button>
         </div>
       </header>
@@ -244,9 +232,13 @@ export function Toolbar({
           onClick={onAddInbox}
           disabled={addDisabled}
           title={addDisabled ? 'Offline — changes are disabled' : undefined}
-          style={c.addBtn}
+          // The plus is an icon now, hidden from assistive technology; the name keeps it, so the
+          // shortcuts, tests and screen readers that know "+ New task" still find the button.
+          aria-label="+ New task"
+          style={{ ...c.addBtn, gap: 6 }}
         >
-          + New task
+          <Icon name="add" size={15} />
+          New task
         </button>
         {onSignOut && (
           <button type="button" onClick={onSignOut} style={c.todayBtn} title="Sign out">

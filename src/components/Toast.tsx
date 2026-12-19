@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Icon } from './Icon'
 
 const PALETTE = {
   error: { background: '#2a1414', color: '#ffd9d9', border: '1px solid #5a2a2a' },
@@ -86,18 +87,18 @@ export function Toast({
       <button
         type="button"
         aria-label="Dismiss"
+        title="Dismiss"
         onClick={onDismiss}
         style={{
           background: 'transparent',
           border: 'none',
           color: 'inherit',
           cursor: 'pointer',
-          fontSize: 15,
           opacity: 0.7,
           padding: 0,
         }}
       >
-        ✕
+        <Icon name="close" size={15} />
       </button>
     </div>
   )

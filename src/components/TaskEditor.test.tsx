@@ -775,3 +775,13 @@ test('the editor dialog is named by its heading (#486)', () => {
   renderEditor(standalone())
   expect(screen.getByRole('dialog', { name: 'Edit task' })).toBeInTheDocument()
 })
+
+test('the editor’s icon-only buttons carry their names as tooltips', () => {
+  renderEditor(mkInstance({ checklist: [{ id: 'c1', text: 'Step', done: false }] }))
+  expect(screen.getByRole('button', { name: 'Close' })).toHaveAttribute('title', 'Close')
+  expect(screen.getByRole('button', { name: 'Check item' })).toHaveAttribute('title', 'Check item')
+  expect(screen.getByRole('button', { name: 'Remove item' })).toHaveAttribute(
+    'title',
+    'Remove item',
+  )
+})

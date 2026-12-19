@@ -15,6 +15,7 @@ import { AttachmentsSection } from './AttachmentsSection'
 import { isShared, memberName, useBoardMembers } from '../board/boardMembersContext'
 import { chevronSelect } from '../theme/selectChevron'
 import { UNLABELED_DOT_COLOR } from '../labels/presentation'
+import { Icon } from './Icon'
 
 export interface TaskEditorProps {
   /**
@@ -277,6 +278,7 @@ export function TaskEditor({
             <button
               type="button"
               aria-label="Close"
+              title="Close"
               onClick={onClose}
               style={{
                 width: '30px',
@@ -286,11 +288,12 @@ export function TaskEditor({
                 cursor: 'pointer',
                 background: fieldBg,
                 color: fg,
-                fontSize: '13px',
+                display: 'grid',
+                placeItems: 'center',
                 padding: 0,
               }}
             >
-              ✕
+              <Icon name="close" size={14} />
             </button>
           </div>
 
@@ -447,6 +450,7 @@ export function TaskEditor({
                 <button
                   type="button"
                   aria-label={it.done ? 'Uncheck item' : 'Check item'}
+                  title={it.done ? 'Uncheck item' : 'Check item'}
                   onClick={() =>
                     patch({
                       checklist: draft.checklist.map((x, j) =>
@@ -465,12 +469,10 @@ export function TaskEditor({
                     border: `1.5px solid ${border}`,
                     background: it.done ? conf.accent : 'transparent',
                     color: '#fff',
-                    fontWeight: 800,
-                    fontSize: '12px',
                     padding: 0,
                   }}
                 >
-                  {it.done ? '✓' : ''}
+                  {it.done && <Icon name="done" size={13} />}
                 </button>
                 <input
                   aria-label={`Checklist step ${i + 1}`}
@@ -499,6 +501,7 @@ export function TaskEditor({
                 <button
                   type="button"
                   aria-label="Remove item"
+                  title="Remove item"
                   onClick={() => patch({ checklist: draft.checklist.filter((_, j) => j !== i) })}
                   style={{
                     width: '26px',
@@ -509,11 +512,12 @@ export function TaskEditor({
                     cursor: 'pointer',
                     background: 'transparent',
                     color: sub,
-                    fontSize: '12px',
+                    display: 'grid',
+                    placeItems: 'center',
                     padding: 0,
                   }}
                 >
-                  ✕
+                  <Icon name="close" size={13} />
                 </button>
               </div>
             ))}
@@ -528,10 +532,9 @@ export function TaskEditor({
                   borderRadius: '6px',
                   border: `1px dashed ${border}`,
                   color: sub,
-                  fontSize: '14px',
                 }}
               >
-                +
+                <Icon name="add" size={13} />
               </span>
               <input
                 aria-label="New checklist step"
@@ -643,7 +646,8 @@ export function TaskEditor({
               color: fg,
             }}
           >
-            📌 {draft.pinned ? 'Pinned' : 'Pin this note'}
+            <Icon name="pin" size={14} />
+            {draft.pinned ? 'Pinned' : 'Pin this note'}
           </button>
 
           <div id={scheduleLabelId} style={fieldLabel}>
@@ -713,9 +717,13 @@ export function TaskEditor({
                   border: `1px solid ${border}`,
                   background: 'transparent',
                   color: fg,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
                 }}
               >
-                ✕ time
+                <Icon name="close" size={12} />
+                time
               </button>
             )}
             <button
@@ -734,9 +742,19 @@ export function TaskEditor({
                 border: `1px solid ${draft.day === 'inbox' ? conf.accent : border}`,
                 background: draft.day === 'inbox' ? `${conf.accent}22` : 'transparent',
                 color: fg,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
               }}
             >
-              {draft.day === 'inbox' ? '✓ Inbox' : 'Send to inbox'}
+              {draft.day === 'inbox' ? (
+                <>
+                  <Icon name="done" size={12} />
+                  Inbox
+                </>
+              ) : (
+                'Send to inbox'
+              )}
             </button>
           </div>
 
