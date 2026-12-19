@@ -241,7 +241,7 @@ src/
 │                AdminPage, InvitePage, UnsubscribePage, Privacy, Terms
 ├─ sw/           service-worker policy and notification helpers (sw.ts is the worker entry)
 ├─ test/         shared test setup and helpers
-├─ theme/        constants, per‑theme tokens, card styles, ThemeProvider
+├─ theme/        constants, per‑theme tokens, card styles, ThemeProvider, the public-page palette
 └─ types/        domain + generated database types
 supabase/migrations/   SQL schema (CLI‑managed)
 supabase/functions/    Edge Functions (daily-agenda-unsubscribe, delete-account, delete-board, ical,
