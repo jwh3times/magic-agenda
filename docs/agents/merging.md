@@ -100,6 +100,15 @@ That phrase covers all of this, without asking between steps:
    options.
 7. Verify in a real browser anything nobody has seen there yet.
 
+**A `Version` run that fails at "Create release App token" with `401 A JSON web token could not be
+decoded` needs a new App key, not a re-run.** After #809 it left the merge deployed but unreleased:
+CI, Pages and CodeQL succeeded, nothing was tagged or stamped, and a re-run of the failed job failed
+the same way, though the same key had released v1.19.21 hours earlier. Why the key stopped working
+is unknown. Only the owner can fix it: generate a new private key in the release App's settings and
+set it as the `RELEASE_APP_PRIVATE_KEY` secret ([where it lives](releases.md)) with
+`gh secret set RELEASE_APP_PRIVATE_KEY --env release < <key>.pem`. Then
+`gh run rerun <id> --failed` tags the merge and pushes the stamp.
+
 "Proceed" after the report means start the next ready item.
 
 ## Several PRs at once
