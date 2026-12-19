@@ -29,10 +29,11 @@ const PUBLIC_SOURCES = import.meta.glob<string>(
 /**
  * Hex colours of every length, the CSS colour functions, and the named colours a hand-written style
  * reaches for, written as a whole value (`'white'`) or as the last word of one (`'1px solid white'`).
- * `transparent`, `inherit` and `currentColor` are not page colours and are allowed.
+ * Named colours match in any case. `transparent`, `inherit` and `currentColor` are not page
+ * colours and are allowed.
  */
 const COLOUR =
-  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|['"` ](?:white|black|gray|grey|silver|red|green|blue|navy|purple|violet|indigo|pink)['"`]/g
+  /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|['"` ](?:white|black|gray|grey|silver|red|orange|yellow|green|blue|navy|purple|violet|indigo|pink)['"`]/gi
 
 /**
  * Comments are dropped first, so an issue reference such as `#131` is not read as a colour. A `//`
@@ -64,9 +65,31 @@ describe('the public pages take their colours from the palette', () => {
       'oklch(',
       " white'",
     ])
+    expect(colourLiterals("a: '#11223344', b: 'Navy'")).toEqual(['#11223344', "'Navy'"])
     expect(
       colourLiterals("c: 'transparent', d: 'inherit', e: 'currentColor', f: 'whitespace'"),
     ).toEqual([])
+  })
+
+  // Spelled out here, not read from the pattern, so dropping a name from the pattern fails.
+  it.each([
+    'white',
+    'black',
+    'gray',
+    'grey',
+    'silver',
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'blue',
+    'navy',
+    'purple',
+    'violet',
+    'indigo',
+    'pink',
+  ])('reads the named colour %s as a colour', (name) => {
+    expect(colourLiterals(`color: '${name}'`)).toEqual([`'${name}'`])
   })
 })
 
