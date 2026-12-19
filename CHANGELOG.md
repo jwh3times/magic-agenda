@@ -13,6 +13,17 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.19.25] - 2026-12-19
+
+### Internal
+
+- The pages outside a Board (the landing page, sign-in and the other auth pages, the invitation,
+  unsubscribe and two-factor screens, and the legal pages) take every colour from one public-page
+  palette, `src/theme/publicPalette.ts`, instead of writing their own. Only a Dark palette exists,
+  holding today's colours exactly, so nothing looks different; it is the groundwork for a Light
+  Appearance. `publicPalette.test.ts` fails on a colour written straight into any of those pages and
+  holds the palette's text to WCAG AA contrast.
+
 ## [1.19.24] - 2026-12-19
 
 ### Changed
@@ -7315,7 +7326,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.24...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.19.25...HEAD
+[1.19.25]: https://github.com/jwh3times/magic-agenda/compare/v1.19.24...v1.19.25
 [1.19.24]: https://github.com/jwh3times/magic-agenda/compare/v1.19.23...v1.19.24
 [1.19.23]: https://github.com/jwh3times/magic-agenda/compare/v1.19.22...v1.19.23
 [1.19.22]: https://github.com/jwh3times/magic-agenda/compare/v1.19.21...v1.19.22
