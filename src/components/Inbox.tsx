@@ -43,7 +43,7 @@ export function Inbox({ tasks }: InboxProps) {
           <Icon name="inbox" size={15} />
           Inbox
           {isMobile && (
-            <span style={{ fontSize: 12, marginLeft: 8, opacity: 0.6 }}>
+            <span style={{ fontSize: 12, marginLeft: 2, opacity: 0.6 }}>
               {collapsed ? '▸' : '▾'}
             </span>
           )}

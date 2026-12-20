@@ -1209,8 +1209,8 @@ describe('Archived Tasks are absent from every ordinary Board view', () => {
   })
 })
 
-// #804: the repeat badge is decorative, so it reaches assistive technology as the card's
-// description, like its Label and time; a standalone Task's card says nothing of the kind.
+// #804: an Occurrence's card carries a repeat badge whose icon is decorative and whose hidden
+// text says "Repeats"; a standalone Task's card says nothing of the kind.
 describe('the repeat badge marks Occurrences of a Recurring Series', () => {
   const today = ymd(new Date())
   const base = makeMockTasks()[0]

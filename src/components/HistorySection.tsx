@@ -255,7 +255,6 @@ function HistoryRow({
             disabled={busy}
             onClick={() => onAction(archived ? 'unarchive' : 'archive')}
             aria-label={`${archived ? 'Unarchive' : 'Archive'} ${task.title}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
           >
             <Icon name="archive" size={13} />
             {archived ? 'Unarchive' : 'Archive'}

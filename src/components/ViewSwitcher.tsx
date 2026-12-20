@@ -32,7 +32,7 @@ export function ViewSwitcher({
           title={compact ? v.label : undefined}
           style={{
             ...viewBtnStyle(theme, conf, view === v.key),
-            ...(compact && { padding: '6px', fontSize: '12px' }),
+            ...(compact && { padding: '6px' }),
           }}
         >
           <Icon name={v.key} size={compact ? 16 : 14} />

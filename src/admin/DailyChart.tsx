@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { useThemeOrDefault } from '../theme/ThemeProvider'
+import { VISUALLY_HIDDEN } from '../theme/visuallyHidden'
 import { barPercent, niceCeiling, shortUtcDay } from './chartScale'
 
 export interface DailyPoint {
@@ -64,18 +65,7 @@ export function DailyChart({ title, points }: { title: string; points: readonly 
           {point ? `${shortUtcDay(point.day)}: ${point.count}` : `${total} in 30 days`}
         </span>
       </figcaption>
-      <p
-        style={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-          margin: -1,
-        }}
-      >
-        {summary}
-      </p>
+      <p style={VISUALLY_HIDDEN}>{summary}</p>
       <div aria-hidden="true" style={{ display: 'flex', gap: 6, marginTop: 14 }}>
         {/* Each tick is centred on its own hairline: the axis maximum on the top one, 0 on the baseline. */}
         <div
