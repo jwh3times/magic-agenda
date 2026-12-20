@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -559,7 +559,10 @@ describe('mobile layout', () => {
     )
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
-    toggle.focus()
+    // A keyboard user reaches it in the Tab order, not only by a script focusing it.
+    for (let i = 0; i < 100 && document.activeElement !== toggle; i++) await user.tab()
+    expect(toggle).toHaveFocus()
+
     await user.keyboard('{Enter}')
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText('Renew passport')).not.toBeInTheDocument()
@@ -567,6 +570,12 @@ describe('mobile layout', () => {
     await user.keyboard(' ')
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Renew passport')).toBeInTheDocument()
+
+    // The keys are the toggle's alone: Space must not also scroll the page under it. fireEvent
+    // returns false when the handler cancelled the key's default action.
+    expect(fireEvent.keyDown(toggle, { key: 'Enter' })).toBe(false)
+    expect(fireEvent.keyDown(toggle, { key: ' ' })).toBe(false)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
   test('the desktop Inbox header is not a toggle', () => {
