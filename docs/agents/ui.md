@@ -36,7 +36,9 @@ board down, so it is not a modal. Five things are easy to break:
 - **Selection belongs to the action bar, not to the controls.** Select toggles it while the bar is
   open, but shutting the bar leaves selection running, and `BulkActionBar`'s Done ends it.
 - **The two rows are measured, not assumed.** Row one holds the compact mark, `ViewSwitcher` with its
-  `compact` buttons, the controls button, and Settings. Row two holds `BoardSwitcher`, the date
+  `compact` buttons, the controls button, and Settings. A `compact` View button shows the View's icon
+  alone and carries the View's name as its `aria-label` and `title`; desktop shows the icon beside
+  the name. Row two holds `BoardSwitcher`, the date
   controls (Calendar and Week only), and New task, which shows only the add icon but keeps "+ New
   task" as its accessible name. Row two wraps instead of overflowing: the Board creator takes a line of its own while it is open, and a
   window under about 340px gets a third row. `smoke.spec.ts` (`phone-width board`) checks all four
@@ -411,13 +413,19 @@ built and not formatted. The app takes three things from it:
   phones. The auth, invitation, unsubscribe, two-factor and legal pages use the multicolour lockup;
   the landing header's mark is `decorative`, because the text beside it names the product. Every
   logo in the app is one of these; the app bundles no logo image.
-- **The UI icons** are `src/components/Icon.tsx`, with path data copied from
-  `design/brand-kit/ui/*.svg` into `src/components/iconPaths.ts` (#802): change the kit, then copy.
-  Only the icons a control uses are copied (search, add, close, done and pin). `Icon` draws
-  inline on the kit's 24 px grid with a 2 px round stroke in `currentColor`, so an icon takes the
-  text colour around it in every Theme; never a `<use>` sprite, an icon library or an emoji glyph.
-  It is always `aria-hidden`, so the control carries the name: an icon-only button needs an
-  `aria-label` and a `title` that repeats it. The card's pin button sets `color: 'inherit'` in
+- **The UI icons** are `src/components/Icon.tsx`, with path data in `src/components/iconPaths.ts`.
+  Most are copied from `design/brand-kit/ui/*.svg` (#802, #804): change the kit, then copy. Only the
+  icons the app uses are copied: search, add, close, done, pin, repeat, calendar, week, agenda,
+  kanban, inbox, undo, archive and move. Three are drawn in the repository to the kit's grid and
+  stroke, because the kit has none, and their source comments say so: monitor, sun and moon, for
+  the Appearance control's System, Light and Dark (#803). `Icon` draws inline on the kit's 24 px
+  grid with a 2 px round stroke in `currentColor`, so an icon takes the text colour around it in
+  every Theme; never a `<use>` sprite, an icon library or an emoji glyph. It is always
+  `aria-hidden`, so the control carries the name: an icon-only button needs an `aria-label` and a
+  `title` that repeats it, and an icon beside text leaves the text as the name. An icon that marks
+  a state rather than a control, such as the repeat badge on an Occurrence's card (#804), pairs
+  visually hidden text (`VISUALLY_HIDDEN` in `src/theme/visuallyHidden.ts`) with a `title`. The
+  card's pin button sets `color: 'inherit'` in
   `cardStyles` for that reason, or the pin would draw in the browser's button text colour.
   `Icon.test.tsx` fails if the old glyphs (📌, ✕, ✓ and their variants) come back in the six
   components that used them.
