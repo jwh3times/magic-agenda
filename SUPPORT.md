@@ -24,7 +24,7 @@ rather than email, so the answers are searchable and help the next person.
 
 Found something broken? Open an issue using the **Bug report** template and
 include reproduction steps, expected vs. actual behavior, the browser you used,
-and the view (day / week / kanban) where it happened.
+and the view (Calendar, Week, Agenda or Kanban) where it happened.
 
 ## Requesting features
 
