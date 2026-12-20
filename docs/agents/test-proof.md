@@ -10,7 +10,8 @@ setting. The test layers themselves are in [Testing layers and lint policy](test
   in `scripts/` (`scripts/*.test.ts`, and each `scripts/*.test.mjs` that imports `vitest`). One
   file: `npx vitest run <file>`; one test: `npx vitest run <file> -t "<name>"`. Worktree: link
   `node_modules`.
-- repo root, the canonical scripts' `node:test` suites, listed once in
+- repo root, the `node:test` suites (the canonical scripts' own, and
+  `scripts/appearance.test.mjs` for `public/appearance.js`), listed once in
   `scripts/node-test-suites.ts`, which `vite.config.ts` excludes and `npm run test:scripts` runs
   (as CI's `Agents` job does): node's runner. All of them: `npm run test:scripts`; one file:
   `node --test <file>`; one test: `node --test --test-name-pattern="<name>" <file>`. Worktree: link

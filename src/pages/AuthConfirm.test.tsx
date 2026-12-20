@@ -69,6 +69,7 @@ test('refuses to redeem over an existing session', async () => {
     await screen.findByText('You’re already signed in, so this confirmation link wasn’t used.'),
   ).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Back to your board' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
   expect(fake.calls.redeemToken).toEqual([])
 })
 
@@ -94,6 +95,14 @@ test('a failed redemption shows the error card with a link to sign in', async ()
   expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login')
 })
 
+test('the page keeps the Appearance control while the link is checked', async () => {
+  fake.next.redeemToken = new Promise(() => {}) // never resolves
+  loadCapturedAuthTokenUrl('/auth/confirm?token_hash=tok9&type=signup')
+  render(tree())
+  expect(await screen.findByText('Confirming your account…')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('a redemption that could not reach the server does not claim the link expired', async () => {
   // #131 — the confirm side of the same defect.
   fake.next.redeemToken = {
@@ -105,6 +114,7 @@ test('a redemption that could not reach the server does not claim the link expir
   expect(
     await screen.findByText(/Couldn’t reach the server to confirm your account/),
   ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
   expect(screen.queryByText(/invalid or has expired/)).not.toBeInTheDocument()
 })
 
@@ -136,6 +146,12 @@ test('the error card is a main landmark with the page heading', async () => {
   render(tree())
   expect(await screen.findByRole('main')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 1, name: 'Magic Agenda' })).toBeInTheDocument()
+})
+
+test('the error card offers the Appearance control', async () => {
+  render(tree())
+  await screen.findByRole('main')
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
 })
 
 test('the logo is fluid so it cannot overflow the card', async () => {

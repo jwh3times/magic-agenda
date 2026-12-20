@@ -1,3 +1,4 @@
+import { AppearanceCorner } from '../components/AppearanceMenu'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
@@ -32,12 +33,14 @@ import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
 
 function Card({ children }: { children: ReactNode }) {
-  const chrome = authChrome(usePublicPalette())
+  const palette = usePublicPalette()
+  const chrome = authChrome(palette)
   return (
     <div style={chrome.page}>
+      <AppearanceCorner />
       <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
+          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
         </h1>
         {children}
       </main>
@@ -198,7 +201,8 @@ function SignedInInvitation({ token }: { token: string }) {
     void navigate('/', { replace: true })
   }
 
-  if (preview === null || storedName === undefined) return <Spinner label="Opening invitation…" />
+  if (preview === null || storedName === undefined)
+    return <Spinner label="Opening invitation…" offerAppearance />
 
   if (!preview.ok) {
     return (
@@ -221,14 +225,14 @@ function SignedInInvitation({ token }: { token: string }) {
         <strong>{boardName}</strong> as {role === 'editor' ? 'an' : 'a'}{' '}
         <strong>{ROLE_LABELS[role]}</strong>.
       </p>
-      <p data-testid="invitation-consent" style={{ ...body, opacity: 0.8 }}>
+      <p data-testid="invitation-consent" style={{ ...body, color: palette.mutedText }}>
         Accepting gives you access to everything on this board, including attached files, and shows
         your name to its other members.
       </p>
       {askForName ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '0 0 14px' }}>
           <label htmlFor="invite-display-name" style={{ fontSize: 14, fontWeight: 700 }}>
-            Your name <span style={{ fontWeight: 400, opacity: 0.75 }}>(optional)</span>
+            Your name <span style={{ fontWeight: 400, color: palette.mutedText }}>(optional)</span>
           </label>
           <input
             id="invite-display-name"
@@ -240,7 +244,7 @@ function SignedInInvitation({ token }: { token: string }) {
             onChange={(e) => setNameDraft(e.target.value)}
             style={field}
           />
-          <span id="invite-display-name-hint" style={{ fontSize: 13, opacity: 0.75 }}>
+          <span id="invite-display-name-hint" style={{ fontSize: 13, color: palette.mutedText }}>
             What the board&rsquo;s members see instead of &ldquo;Unnamed member&rdquo;. Up to{' '}
             {DISPLAY_NAME_MAX} characters; you can change it later in Settings → Profile.
           </span>
@@ -252,7 +256,7 @@ function SignedInInvitation({ token }: { token: string }) {
         </div>
       ) : (
         currentName && (
-          <p style={{ ...body, opacity: 0.8 }}>
+          <p style={{ ...body, color: palette.mutedText }}>
             Members will see you as <strong>{currentName}</strong>. You can change it in Settings →
             Profile.
           </p>

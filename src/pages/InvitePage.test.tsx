@@ -121,6 +121,12 @@ test('without a held token there is nothing to show', () => {
   expect(screen.getByText(/no invitation waiting/)).toBeInTheDocument()
 })
 
+test('the invitation page offers the Appearance control', () => {
+  h.auth.session = {}
+  renderPage()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('the card is headed by the logo, named "Magic Agenda"', () => {
   h.auth.session = {}
   renderPage()
@@ -135,6 +141,15 @@ test('a signed-in session owing two-factor sees the challenge first', () => {
   renderPage()
   expect(screen.getByText('MFA')).toBeInTheDocument()
   expect(h.preview).not.toHaveBeenCalled()
+})
+
+test('the page keeps the Appearance control while the invitation opens', async () => {
+  savePendingInvitation('tok')
+  h.auth.session = {}
+  h.preview.mockReturnValue(new Promise(() => {})) // never resolves
+  renderPage()
+  expect(await screen.findByText('Opening invitation…')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
 })
 
 test('signed in: shows the offer and the consent, and accepts only on a click', async () => {

@@ -23,12 +23,13 @@ this file holds the traps, most of them on the maintainer's Windows machine.
   in jsdom (the `environment` default in `vite.config.ts`'s `test` block) unless a file opts into
   node with `// @vitest-environment node` on line 1. `src/test/setup.ts` loads in both
   environments, so guard any DOM global there with `typeof X !== 'undefined'`.
-- **`npm test` never runs the canonical scripts' `node:test` suites; `npm run test:scripts` does.**
-  They are listed once, in `scripts/node-test-suites.ts`, and `vite.config.ts` excludes the same
-  list from `npm test`. A new one needs no environment header, but it must go on that list: left
-  off, `npm test` picks it up and fails it with "No test suite found in file". Never run them as a
-  glob (`node --test scripts/*.test.mjs`): that sweeps in the Vitest-based files too, and node's
-  runner reports failures for them that aren't real.
+- **`npm test` never runs the `node:test` suites; `npm run test:scripts` does.** They are the
+  canonical scripts' own and `scripts/appearance.test.mjs`, which runs `public/appearance.js` the
+  way a browser does (#803). They are listed once, in `scripts/node-test-suites.ts`, and
+  `vite.config.ts` excludes the same list from `npm test`. A new one needs no environment header,
+  but it must go on that list: left off, `npm test` picks it up and fails it with "No test suite
+  found in file". Never run them as a glob (`node --test scripts/*.test.mjs`): that sweeps in the
+  Vitest-based files too, and node's runner reports failures for them that aren't real.
 - **A new Vitest test under `scripts/` that builds a path from `import.meta.url` needs
   `// @vitest-environment node` on line 1.** Under the configured jsdom environment
   `new URL('../x', import.meta.url)` throws before any test runs, and the file reports "no tests".

@@ -83,6 +83,13 @@ test('a session that owes a code gets the prompt instead of the board', async ()
   expect(screen.queryByText('the board')).not.toBeInTheDocument()
 })
 
+test('the two-factor prompt offers the Appearance control', async () => {
+  gated()
+  renderApp()
+  await screen.findByLabelText('Six-digit code')
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('the two-factor prompt is headed by the logo, named "Magic Agenda"', async () => {
   gated()
   renderApp()

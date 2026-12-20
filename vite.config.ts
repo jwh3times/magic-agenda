@@ -63,7 +63,9 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
-    css: false,
+    // CSS stays out of the tests, except the global stylesheet: publicPalette.test.ts reads it raw
+    // to hold its pre-React and `<noscript>` colours to the public palette (#803).
+    css: { include: [/src[\\/]index\.css(?:$|\?)/] },
     // Deno tests, not Vitest tests — run with `cd supabase/functions && deno test`.
     // Vitest's default `include` matches the whole repo, so without this the RLS integration
     // tests -- and the Playwright specs under tests/e2e/ -- would be swept into `npm test`,

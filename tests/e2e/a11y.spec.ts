@@ -197,7 +197,9 @@ async function unscrollAncestors(card: Locator): Promise<void> {
 }
 
 test.describe('signed out', () => {
-  test.use({ storageState: { cookies: [], origins: [] } })
+  // The pages outside a Board follow the device until an Appearance is chosen (#803), and Playwright
+  // emulates a light device by default: these are the Dark scans, and the Light ones follow.
+  test.use({ storageState: { cookies: [], origins: [] }, colorScheme: 'dark' })
 
   test('landing matches the a11y baseline', async ({ page }) => {
     await page.goto('/')
@@ -214,6 +216,23 @@ test.describe('signed out', () => {
     await page.goto('/login')
     await settle(page)
     await scanAndAssert(page, 'login')
+  })
+
+  test.describe('light', () => {
+    test.use({ colorScheme: 'light' })
+
+    test('landing (light) matches the a11y baseline', async ({ page }) => {
+      await page.goto('/')
+      await landingReady(page)
+      await settle(page)
+      await scanAndAssert(page, 'landing-light')
+    })
+
+    test('login (light) matches the a11y baseline', async ({ page }) => {
+      await page.goto('/login')
+      await settle(page)
+      await scanAndAssert(page, 'login-light')
+    })
   })
 })
 

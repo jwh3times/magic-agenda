@@ -1,23 +1,29 @@
+import { useAppearance, type ResolvedAppearance } from './appearance'
+
 /**
  * The public-page palette: every colour the pages outside a Board draw with (#801). Those pages
  * are Landing, Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage,
  * Privacy, Terms and the two-factor challenge, plus the shared pieces they use (`authChrome`,
  * `LegalLayout`, `Spinner`). BoardPage, Settings and Admin follow the Account's Theme instead
  * (`themeConf`). One piece crosses over: `Spinner` is also the loading screen of BoardPage,
- * Settings and Admin, so it draws from this palette there too. That is invisible while Dark is
- * the only palette; whoever adds Light decides what those loading screens follow.
+ * Settings and Admin, shown before the Account's Theme has loaded, so it follows Appearance there
+ * too, as the page background under it does (#803).
  *
- * It exists so that Appearance (CONTEXT.md) can swap the Dark palette for a Light one in one
- * place. Only Dark exists so far, and it is today's navy exactly. Read it through
- * `usePublicPalette()`, never by importing `PUBLIC_PALETTES.dark` into a page: the hook is the one
- * place that will decide which palette is in effect.
+ * There is one palette per resolved Appearance (CONTEXT.md, #803): Dark, the navy the pages always
+ * had, and Light, warm white with ink text. Read it through `usePublicPalette()`, never by
+ * importing `PUBLIC_PALETTES.dark` into a page: the hook is the one place that decides which
+ * palette is in effect. `src/index.css` repeats the two page fills for the moment before React
+ * paints, and for the `<noscript>` page.
  *
  * `src/theme/publicPalette.test.ts` fails on any colour written straight into one of those files,
- * and holds each palette's full-strength text to WCAG AA on the surface it sits on. It does not
- * reach the pages' secondary text, which is still this text faded with `opacity`; a Light palette
- * needs that measured, or replaced with a muted colour of its own.
+ * and on secondary text faded with a fixed `opacity`. It holds each palette's text, muted text,
+ * links and messages to WCAG AA on the surfaces they sit on.
  */
 export interface PublicPalette {
+  /** The CSS `color-scheme` the page declares, so native controls and scrollbars match it. */
+  scheme: ResolvedAppearance
+  /** The lockup the page shows: multicolour on Dark, ink on Light, so the logo always has contrast. */
+  logo: 'color' | 'ink'
   /** The page fill, under the glow. */
   pageBg: string
   /** The accent glow at the top of the auth pages and the landing page. */
@@ -26,6 +32,12 @@ export interface PublicPalette {
   text: string
   /** The legal pages' body text. */
   legalText: string
+  /**
+   * Secondary text: subtitles, hints, captions, the spinner's label. These pages faded `text` with
+   * `opacity` until Appearance, which no contrast check can hold, since it multiplies whatever sits
+   * under it; this colour is measured instead, as the Board's themes do with `mutedFg` (#624).
+   */
+  mutedText: string
   /** The auth card's translucent fill, its edge and its drop shadow. */
   cardBg: string
   cardBorder: string
@@ -63,10 +75,13 @@ export interface PublicPalette {
 }
 
 const DARK: PublicPalette = {
+  scheme: 'dark',
+  logo: 'color',
   pageBg: '#0b0f1f',
   pageGlow: 'rgba(124,92,255,.25)',
   text: '#eaf0ff',
   legalText: '#e7ecf6',
+  mutedText: '#9196a5',
   cardBg: 'rgba(255,255,255,.04)',
   cardBorder: 'rgba(255,255,255,.1)',
   cardShadow: 'rgba(0,0,0,.45)',
@@ -88,14 +103,48 @@ const DARK: PublicPalette = {
   twoFactorErrorFg: '#ff9d9d',
 }
 
-export const PUBLIC_PALETTES = { dark: DARK } as const satisfies Record<string, PublicPalette>
-
 /**
- * The palette the public pages draw with. Always Dark until Appearance arrives; it is a hook now so
- * that choosing a palette later changes this function and none of its callers.
+ * Warm white with ink text (spec #798). The accent is Dark's: it reads 4.54:1 on this page and
+ * white on it 4.78:1, so the primary button is unchanged. Links take a deeper violet, since the
+ * accent clears AA here by a hair. One red serves all three error messages.
  */
+const LIGHT: PublicPalette = {
+  scheme: 'light',
+  logo: 'ink',
+  pageBg: '#faf9f6',
+  pageGlow: 'rgba(116,82,255,.12)',
+  text: '#191922',
+  legalText: '#191922',
+  mutedText: '#5c5c68',
+  cardBg: 'rgba(255,255,255,.7)',
+  cardBorder: 'rgba(25,25,34,.1)',
+  cardShadow: 'rgba(25,25,34,.12)',
+  fieldBg: 'rgba(25,25,34,.03)',
+  fieldBorder: 'rgba(25,25,34,.2)',
+  divider: 'rgba(25,25,34,.12)',
+  footerRule: 'rgba(25,25,34,.08)',
+  controlBorder: 'rgba(25,25,34,.2)',
+  placeholderBg: 'rgba(25,25,34,.03)',
+  placeholderBorder: 'rgba(25,25,34,.08)',
+  spinnerTrack: 'rgba(25,25,34,.12)',
+  accent: '#7452ff',
+  accentFg: '#fff',
+  accentSoft: 'rgba(116,82,255,.12)',
+  link: '#5b3fd6',
+  successFg: '#15803d',
+  errorFg: '#b91c1c',
+  inviteErrorFg: '#b91c1c',
+  twoFactorErrorFg: '#b91c1c',
+}
+
+export const PUBLIC_PALETTES = { dark: DARK, light: LIGHT } as const satisfies Record<
+  string,
+  PublicPalette
+>
+
+/** The palette the public pages draw with: the one for the visitor's resolved Appearance. */
 export function usePublicPalette(): PublicPalette {
-  return PUBLIC_PALETTES.dark
+  return PUBLIC_PALETTES[useAppearance().resolved]
 }
 
 /** The glow over the page fill, as the auth pages and the landing page paint it. */

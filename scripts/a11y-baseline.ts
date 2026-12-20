@@ -20,6 +20,8 @@ export interface BaselineEntry {
 export const EXPECTED_LABELS = [
   'landing',
   'login',
+  'landing-light',
+  'login-light',
   'settings-cork',
   'settings-brutal',
   'settings-glass',

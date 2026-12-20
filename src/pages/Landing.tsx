@@ -5,6 +5,7 @@ import { THEME_OPTIONS } from '../lib/displayNames'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { previewHeight } from '../components/landing/previewHeight'
+import { AppearanceMenu } from '../components/AppearanceMenu'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 import { publicPageBackground, usePublicPalette } from '../theme/publicPalette'
 
@@ -59,6 +60,7 @@ export function Landing() {
         background: publicPageBackground(palette),
         color: palette.text,
         fontFamily: 'system-ui, sans-serif',
+        colorScheme: palette.scheme,
       }}
     >
       <div
@@ -79,23 +81,25 @@ export function Landing() {
               consent-screen logo, so the logo can change without a new review. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {/* Decorative: the text beside it already names the product. */}
-            <MagicAgendaLogo compact variant="color" height={32} decorative />
+            <MagicAgendaLogo compact variant={palette.logo} height={32} decorative />
             <span style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-0.3px' }}>
               Magic Agenda
             </span>
           </div>
-          <Link
-            to="/login"
-            style={{
-              color: palette.text,
-              textDecoration: 'none',
-              fontSize: 14,
-              fontWeight: 700,
-              opacity: 0.85,
-            }}
-          >
-            Sign in
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Link
+              to="/login"
+              style={{
+                color: palette.text,
+                textDecoration: 'none',
+                fontSize: 14,
+                fontWeight: 700,
+              }}
+            >
+              Sign in
+            </Link>
+            <AppearanceMenu />
+          </div>
         </header>
 
         <main style={{ textAlign: 'center', padding: isMobile ? '38px 0 8px' : '64px 0 12px' }}>
@@ -116,7 +120,7 @@ export function Landing() {
               maxWidth: 620,
               fontSize: isMobile ? 16 : 18,
               lineHeight: 1.55,
-              opacity: 0.72,
+              color: palette.mutedText,
             }}
           >
             Magic Agenda is a drag-and-drop task board that feels like a corkboard, not a
@@ -168,7 +172,7 @@ export function Landing() {
               textAlign: 'center',
               fontSize: isMobile ? 15 : 16,
               lineHeight: 1.55,
-              opacity: 0.72,
+              color: palette.mutedText,
             }}
           >
             Put book club on Friday. Move it to Sunday. Keep the checklist with the note. Choose the
@@ -223,7 +227,9 @@ export function Landing() {
               )
             })}
           </div>
-          <p style={{ textAlign: 'center', fontSize: 12.5, opacity: 0.45, marginTop: 10 }}>
+          <p
+            style={{ textAlign: 'center', fontSize: 12.5, color: palette.mutedText, marginTop: 10 }}
+          >
             A live preview — that is the real board rendering, not a screenshot.
           </p>
         </section>
@@ -240,7 +246,9 @@ export function Landing() {
           {FEATURES.map(([title, body]) => (
             <div key={title}>
               <h2 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800 }}>{title}</h2>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, opacity: 0.65 }}>{body}</p>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
+                {body}
+              </p>
             </div>
           ))}
         </section>
@@ -255,7 +263,7 @@ export function Landing() {
             gap: 12,
             flexWrap: 'wrap',
             fontSize: 12.5,
-            opacity: 0.5,
+            color: palette.mutedText,
           }}
         >
           <span>© {year} Magic Agenda</span>

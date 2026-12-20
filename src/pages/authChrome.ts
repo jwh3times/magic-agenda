@@ -5,7 +5,8 @@ import { publicPageBackground, type PublicPalette } from '../theme/publicPalette
  * Shared styling for the auth pages (Login, ResetPassword, AuthConfirm, InvitePage,
  * UnsubscribePage and the two-factor challenge): the glass card over the glowing page. Every colour
  * comes from the public-page palette (#801): call it as `authChrome(usePublicPalette())`, so the
- * card follows whichever palette is in effect.
+ * card follows whichever palette is in effect, and the page declares that palette's `colorScheme`
+ * (#803).
  */
 export interface AuthChrome {
   page: CSSProperties
@@ -34,6 +35,7 @@ export function authChrome(p: PublicPalette): AuthChrome {
       background: publicPageBackground(p),
       fontFamily: 'system-ui, sans-serif',
       color: p.text,
+      colorScheme: p.scheme,
     },
     card: {
       width: 'min(400px, 100%)',

@@ -148,12 +148,35 @@ branching that CSS vars cannot express cleanly.
 Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage, Privacy, Terms and the
 two-factor challenge, with the shared `authChrome`, `LegalLayout` and `Spinner`, read every colour
 from `theme/publicPalette.ts` through `usePublicPalette()`; the auth card's styles are
-`authChrome(usePublicPalette())`. Only the Dark palette exists, today's navy, so that Appearance can
-add a Light one in that one module. `publicPalette.test.ts` fails on a colour literal written into
-any of those files (Google's button and mark live apart, in `components/GoogleBrand.tsx`, because
-their colours are Google's) and holds each palette's full-strength text to 4.5:1. Two things a Light
-palette must settle: the secondary text on these pages is still faded with `opacity`, which that
-check does not measure, and `Spinner` is also the loading screen of BoardPage, Settings and Admin.
+`authChrome(usePublicPalette())`. There is one palette per resolved Appearance (CONTEXT.md, #803):
+Dark, the navy these pages always had, and Light, warm white with ink text, which also swaps the
+logo to the ink lockup (`palette.logo`) and declares `color-scheme` (`palette.scheme`). Secondary
+text is `mutedText`, never `text` faded with `opacity`, for the reason given below for the Board's
+`mutedFg`. `publicPalette.test.ts` fails on a colour literal written into any of those files
+(Google's button and mark live apart, in `components/GoogleBrand.tsx`, because their colours are
+Google's) or on text faded with a fixed `opacity`, and holds each palette's text, muted text, links
+and messages to 4.5:1 on the surfaces they sit on. It also holds `src/index.css` to both palettes,
+since that stylesheet repeats the page fills for the moment before React paints and for the
+`<noscript>` page; `vite.config.ts` lets that one stylesheet through Vitest's `css` option for it.
+`Spinner` is also the loading screen of BoardPage, Settings and Admin, shown before the Account's
+Theme has loaded, so it follows Appearance there too. The three pages themselves ignore Appearance;
+only the `src/index.css` body fill, which shows past them at overscroll, follows it with them.
+
+**Appearance is stored and resolved by `public/appearance.js`, not by React (#803).** It is a
+blocking same-origin classic script in `index.html`'s `<head>`, right after
+`auth-token-bootstrap.js`, so the CSP needs nothing new. Before first paint it marks the root
+`data-appearance="light"` or `"dark"`, which `src/index.css` paints the body fill from, so a
+remembered choice never flashes the other way; on System it re-marks the root live when the device's
+`prefers-color-scheme` changes. The choice lives in `localStorage` (`ma-appearance`) on this device
+only; storage that is blocked or holds anything else means System, and a choice the browser cannot
+store still holds for the visit. The app reads it only through `window.__magicAgendaAppearance`, via
+`useAppearance()` in `theme/appearance.ts`. Without the script (an offline launch, since the service
+worker never serves it — see [PWA](pwa-offline.md)) the pages follow the device and the control is
+disabled. The control is `components/AppearanceMenu.tsx`, a WAI-ARIA menu button ("Appearance:
+System") placed top-right by `AppearanceCorner` and in Landing's header; `Spinner` offers it
+(`offerAppearance`) only on a public page waiting on the network. Turnstile takes the resolved
+Appearance as its theme and draws a fresh challenge when it changes. The script's own suite is
+`scripts/appearance.test.mjs` (`npm run test:scripts`).
 
 `theme/chrome.ts` contains shared or theme-branching chrome factories, not speculative interaction
 states. The DnD adapter publishes a hover state only for the phone Calendar's grid cells and

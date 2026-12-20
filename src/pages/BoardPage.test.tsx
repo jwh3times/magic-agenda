@@ -9,6 +9,7 @@ import { useTasks } from '../data/useTasks'
 import type { UseBoardDirectory } from '../board/useBoardDirectory'
 import { LabelDirectoryContext } from '../labels/labelDirectoryContext'
 import { fakeLabelDirectory } from '../labels/fakeLabelDirectory'
+import { installAppearance, uninstallAppearance } from '../test/appearance'
 
 // Mocks the three data sources BoardPage composes, so this test can drive the offline-boot
 // scenario (no session, board hydrated from a snapshot) without dragging in Supabase or dnd-kit
@@ -108,6 +109,29 @@ test('still shows a spinner for a genuinely signed-in user still loading setting
   h.settings.loading = true
   renderPage()
   expect(screen.getByText('Loading…')).toBeInTheDocument()
+})
+
+// Appearance (#803) belongs to the pages outside a Board; the Board follows the Account's Theme.
+// So a loaded Board is the same markup whether the visitor's Appearance is Light or Dark, and it
+// offers no Appearance control.
+test('a loaded Board ignores Appearance', () => {
+  h.auth.user = { id: 'u1' }
+  tasks.tasks = makeMockTasks()
+  const renderUnder = (stored: 'light' | 'dark') => {
+    installAppearance({ stored })
+    const { container, unmount } = renderPage()
+    expect(screen.getByText('Finish Q3 deck')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Appearance/ })).not.toBeInTheDocument()
+    // React's and dnd-kit's generated ids (`_r_0_`, `DndDescribedBy-0`) count up across renders,
+    // so they are not compared.
+    const html = container.innerHTML
+      .replace(/_r_[0-9a-z]+_/g, '_r_')
+      .replace(/(Dnd[A-Za-z]+)-\d+/g, '$1')
+    unmount()
+    uninstallAppearance()
+    return html
+  }
+  expect(renderUnder('light')).toBe(renderUnder('dark'))
 })
 
 test('waits for the selected Board’s Label Directory before rendering tasks', () => {

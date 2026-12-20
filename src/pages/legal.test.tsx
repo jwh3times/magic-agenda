@@ -15,6 +15,14 @@ test('terms of service renders its heading', () => {
 test.each([
   ['privacy policy', Privacy],
   ['terms of service', Terms],
+])('the %s offers the Appearance control', (_, Page) => {
+  render(<Page />)
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
+test.each([
+  ['privacy policy', Privacy],
+  ['terms of service', Terms],
 ])('the %s links home through the logo, named "Magic Agenda"', (_, Page) => {
   render(<Page />)
   const home = within(screen.getByRole('banner')).getByRole('link', { name: 'Magic Agenda home' })

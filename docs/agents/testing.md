@@ -391,7 +391,7 @@ is a deliberate tradeoff worth understanding before it costs one:
 
 ### Visual regression canaries
 
-`tests/e2e/visual.spec.ts` (#280) screenshots fifteen surfaces: landing on desktop and mobile, the calendar in each of the three themes, week and kanban in `cork`, the task editor, settings, the phone Calendar in each of the three themes (#565), and (#359) a keyboard-focused card in each theme. The visual layer is an inline-style-object model with per-theme branching, so there
+`tests/e2e/visual.spec.ts` (#280) screenshots seventeen surfaces: landing on desktop and mobile, landing on desktop and Login in the Light Appearance (#803; Turnstile masked), the calendar in each of the three themes, week and kanban in `cork`, the task editor, settings, the phone Calendar in each of the three themes (#565), and (#359) a keyboard-focused card in each theme. The visual layer is an inline-style-object model with per-theme branching, so there
 is no stylesheet to review and no CSS tooling that applies — these screenshots are the only
 mechanical check that a token change did not wreck a theme. They are no check on a subtle colour
 change, which passes them (see the tolerance below); the numeric contrast tests above hold specific
@@ -439,6 +439,12 @@ These things about them are load-bearing:
   failed on every PR by a few hundred pixels on the date labels (#365). No `seedBoard` runs there,
   so no anchor has to agree with the pin. A diff confined to dates means an unpinned clock, not a
   regression: fix the pin rather than refreshing the baseline, which would only hide it for a week.
+  **The signed-out canaries and scans pin the colour scheme too (#803).** The pages outside a Board
+  follow the device until a visitor picks an Appearance, and Playwright emulates a light device by
+  default, so the signed-out blocks of `visual.spec.ts` and `a11y.spec.ts` set `colorScheme: 'dark'`
+  and a nested `light` block sets `colorScheme: 'light'` (`landing-desktop-light`, `login-light`;
+  the a11y labels `landing-light`, `login-light`). A landing canary that turns warm white means that
+  pin was lost, not a regression.
   **The landing surfaces wait for `landingReady()`, not just the heading (#498).** The live board
   preview is a separate lazy chunk behind a blank placeholder, so a page with its heading can still
   be showing the placeholder. A canary that raced it captured the empty box, and at the time a

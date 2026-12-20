@@ -33,6 +33,12 @@ afterEach(() => {
   Reflect.deleteProperty(window, '__magicAgendaUnsubscribeCapture')
 })
 
+test('the unsubscribe page offers the Appearance control', async () => {
+  renderPage()
+  await screen.findByRole('main')
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('the card is headed by the logo, named "Magic Agenda"', async () => {
   renderPage()
   const heading = await screen.findByRole('heading', { level: 1, name: 'Magic Agenda' })

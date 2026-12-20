@@ -17,5 +17,5 @@ export function AuthCallback() {
     if (!loading) void navigate(session ? '/' : '/login', { replace: true })
   }, [loading, session, navigate])
 
-  return <Spinner label="Signing you in…" />
+  return <Spinner label="Signing you in…" offerAppearance />
 }
