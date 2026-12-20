@@ -13,6 +13,13 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.5] - 2026-12-20
+
+### Docs
+
+- `SUPPORT.md` asks bug reporters for the view they were in by the four names the app shows
+  (Calendar, Week, Agenda or Kanban), instead of a "day" view that doesn't exist (#808).
+
 ## [1.20.4] - 2026-12-20
 
 ### Fixed
@@ -7469,7 +7476,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.4...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.5...HEAD
+[1.20.5]: https://github.com/jwh3times/magic-agenda/compare/v1.20.4...v1.20.5
 [1.20.4]: https://github.com/jwh3times/magic-agenda/compare/v1.20.3...v1.20.4
 [1.20.3]: https://github.com/jwh3times/magic-agenda/compare/v1.20.2...v1.20.3
 [1.20.2]: https://github.com/jwh3times/magic-agenda/compare/v1.20.1...v1.20.2
