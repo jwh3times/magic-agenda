@@ -3,6 +3,7 @@ import { cardStyles } from '../theme/cardStyles'
 import type { Task } from '../types/task'
 import { useLabel } from '../labels/LabelDirectoryProvider'
 import { labelPresentation } from '../labels/presentation'
+import { Icon } from '../components/Icon'
 
 const COMPACT_WIDTH = 210
 
@@ -51,7 +52,15 @@ export function CardOverlay({
       </div>
       <div style={s.meta}>
         {!target && <span style={s.dot} />}
-        <span style={s.labelStyle}>{target ? `→ ${target}` : label.name}</span>
+        {/* The arrow sits inside the label's span, so it takes the same faded ink as the text. The
+            test id finds the destination now that no arrow glyph tells it from other text. */}
+        <span
+          data-testid={target ? 'drag-destination' : undefined}
+          style={{ ...s.labelStyle, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+        >
+          {target && <Icon name="arrowRight" size={12} />}
+          {target || label.name}
+        </span>
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from '../theme/ThemeProvider'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { VIEW_OPTIONS } from '../lib/displayNames'
 import { LinkButton, Select } from '../components/controls'
+import { Icon } from '../components/Icon'
 import { navItemStyle } from '../theme/controls'
 import { DangerZone } from '../components/DangerZone'
 import { DataSection } from '../components/DataSection'
@@ -193,7 +194,8 @@ function SettingsShell({ defaultView, onChangeView }: SectionContext) {
       >
         <header style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
           <LinkButton to="/" size="sm">
-            ← Board
+            <Icon name="arrowLeft" size={14} />
+            Board
           </LinkButton>
           <h1 style={{ fontFamily: conf.title, fontSize: isMobile ? 26 : 34, margin: 0 }}>
             Settings

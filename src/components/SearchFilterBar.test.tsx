@@ -71,3 +71,17 @@ test('both filter selects draw a themed chevron instead of the browser arrow (#4
     expect({ name, chevron: style.includes('data:image/svg+xml') }).toEqual({ name, chevron: true })
   }
 })
+
+// #805: the bulk toggle was named "☑ Select"; the box is an icon now and the name is the word.
+test('the bulk toggle is named Select and draws its box as an icon', () => {
+  render(
+    <ThemeProvider>
+      <LabelDirectoryContext.Provider value={directory}>
+        <SearchFilterBar query={EMPTY_FILTER} onChange={vi.fn()} onToggleSelect={vi.fn()} />
+      </LabelDirectoryContext.Provider>
+    </ThemeProvider>,
+  )
+  const button = screen.getByRole('button', { name: 'Select' })
+  expect(button).toHaveTextContent(/^Select$/)
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+})

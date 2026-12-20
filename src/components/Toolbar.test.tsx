@@ -163,3 +163,39 @@ describe('phone controls (#564)', () => {
     expect(screen.queryByRole('button', { name: /Search and filters/ })).not.toBeInTheDocument()
   })
 })
+
+// #805: the month and week arrows were named only by their glyphs, and Settings drew a gear glyph.
+describe('icon-only toolbar buttons are named, not drawn with glyphs', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const checkIconOnly = (name: string) => {
+    const button = screen.getByRole('button', { name })
+    expect(button).toHaveTextContent(/^$/)
+    expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    expect(button).toHaveAttribute('aria-label', name)
+    expect(button).toHaveAttribute('title', name)
+  }
+
+  test.each([
+    ['desktop', () => {}],
+    ['phone', stubMobile],
+  ])('%s Previous, Next and Settings', (_, setUp) => {
+    setUp()
+    renderToolbar({ showNav: true, navLabel: 'July 2026' })
+    for (const name of ['Previous', 'Next', 'Settings']) checkIconOnly(name)
+  })
+
+  test.each([
+    ['desktop', () => {}],
+    ['phone', stubMobile],
+  ])('%s Previous and Next move the period', async (_, setUp) => {
+    setUp()
+    const onPrev = vi.fn()
+    const onNext = vi.fn()
+    renderToolbar({ showNav: true, navLabel: 'July 2026', onPrev, onNext })
+    await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(onPrev).toHaveBeenCalledTimes(1)
+    expect(onNext).toHaveBeenCalledTimes(1)
+  })
+})

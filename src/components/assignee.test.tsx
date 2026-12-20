@@ -213,3 +213,11 @@ test('"Assigned to me" is absent on a Private Board', () => {
   renderBar(PRIVATE)
   expect(screen.queryByRole('button', { name: /Assigned to me/ })).toBeNull()
 })
+
+// #805: the person beside "Assigned to me" is an icon, not an emoji, and is no part of the name.
+test('"Assigned to me" keeps its name and draws the person as an icon', () => {
+  renderBar(SHARED)
+  const button = screen.getByRole('button', { name: 'Assigned to me' })
+  expect(button).toHaveTextContent(/^Assigned to me$/)
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+})

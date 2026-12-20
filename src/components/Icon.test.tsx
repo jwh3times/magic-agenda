@@ -57,3 +57,34 @@ describe('controls draw their pin, close and done with Icon', () => {
     },
   )
 })
+
+/**
+ * The files whose controls drew a glyph the kit had no icon for (#805): the gear, the month and
+ * week arrows, the back links, the Inbox collapse, Label reorder, Assigned to me, the bulk Select
+ * and the drag overlay's destination. Each now draws an icon drawn to the kit's grid.
+ */
+const COMPANION_ICON_SOURCES = import.meta.glob<string>(
+  [
+    './Toolbar.tsx',
+    './Inbox.tsx',
+    './LabelsSection.tsx',
+    './SearchFilterBar.tsx',
+    '../pages/AdminPage.tsx',
+    '../pages/SettingsPage.tsx',
+    '../dnd/CardOverlay.tsx',
+  ],
+  { query: '?raw', import: 'default', eager: true },
+)
+
+describe('controls draw their companion icons with Icon', () => {
+  test('every file is read', () => {
+    expect(Object.keys(COMPANION_ICON_SOURCES)).toHaveLength(7)
+  })
+
+  test.each(Object.entries(COMPANION_ICON_SOURCES))(
+    '%s has no gear, arrow, chevron, person or box glyph',
+    (_, source) => {
+      expect(source).not.toMatch(/⚙|‹|›|←|▸|▾|↑|↓|→|👤|☑/u)
+    },
+  )
+})

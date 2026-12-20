@@ -239,7 +239,11 @@ test('every control is themed rather than a browser default (#467)', async () =>
     ...screen.getAllByRole('checkbox'),
     ...screen.getAllByRole('textbox'),
   ]
-  expect(screen.getByRole('link', { name: '← Settings' })).toHaveAttribute('href', '/settings')
+  // #805: the back link's arrow is an icon, so the link is named Settings, not "← Settings".
+  const back = screen.getByRole('link', { name: 'Settings' })
+  expect(back).toHaveAttribute('href', '/settings')
+  expect(back).toHaveTextContent(/^Settings$/)
+  expect(back.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
   // A raw control carries no inline style at all; the themed wrappers always set one.
   for (const control of controls) expect(control).toHaveAttribute('style')
   // The flag list's column must be able to shrink below a text field's min-content (#464).

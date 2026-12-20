@@ -443,3 +443,14 @@ test('the empty state is distinguishable from the loading state', () => {
   expect(within(empty).queryByText(/Loading/i)).not.toBeInTheDocument()
   expect(screen.getByLabelText('New label')).toBeEnabled()
 })
+
+// #805: the reorder buttons drew ↑ and ↓ glyphs; they are icons now, under the same names.
+test('the reorder buttons keep their names and draw their arrows as icons', () => {
+  render(<Harness />)
+  for (const name of ['Move Work up', 'Move Work down']) {
+    const button = screen.getByRole('button', { name })
+    expect(button).toHaveTextContent(/^$/)
+    expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    expect(button).toHaveAttribute('title', name)
+  }
+})
