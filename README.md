@@ -46,7 +46,8 @@ of three hand‑built themes.
   single-letter shortcuts can be turned off in Settings → Keyboard shortcuts.
 - **Recurring tasks** — daily / weekly / monthly with an interval, specific weekdays for a weekly
   repeat, and an end that is either a date or a number of repeats. Materialized over a rolling
-  90‑day horizon, with **this‑occurrence vs. all‑future** edit and delete semantics.
+  90‑day horizon, with **this‑occurrence vs. all‑future** edit and delete semantics. Each
+  occurrence's card carries a repeat badge.
 - **Due times & priority pins** — give a task an optional time of day (shown as a card chip and
   sorted first in the Agenda) and pin the notes that matter most, with a themed visual on every
   card.

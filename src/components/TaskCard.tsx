@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
-import type { Task } from '../types/task'
+import { isOccurrence, type Task } from '../types/task'
 import { cardStyles, type CardVariant } from '../theme/cardStyles'
+import { VISUALLY_HIDDEN } from '../theme/visuallyHidden'
 import { useTheme } from '../theme/ThemeProvider'
 import { isOverdue } from '../data/selectors'
 import { chipLabel, formatTime } from '../lib/dates'
@@ -29,6 +30,13 @@ const SELECTED_BADGE: CSSProperties = {
   display: 'grid',
   placeItems: 'center',
   zIndex: 2,
+}
+
+// An Occurrence's badge (#804) sets no colour: it inherits the card's ink, as the title does.
+const OCCURRENCE_BADGE: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  flex: 'none',
 }
 
 export interface TaskCardProps {
@@ -126,6 +134,15 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
         {isKanban && !task.atTime && (
           <span id={id('day')} style={s.chipStyle}>
             {chipLabel(task.day)}
+          </span>
+        )}
+        {isOccurrence(task) && (
+          // The icon is decorative and the hidden text speaks for it: as the card's description
+          // where a View wraps the card in a draggable button (`cardA11y.ts`), and as content
+          // where it does not (Agenda). The tooltip names it for pointer users.
+          <span id={id('occurrence')} title="Repeats" style={OCCURRENCE_BADGE}>
+            <Icon name="repeat" size={13} />
+            <span style={VISUALLY_HIDDEN}>Repeats</span>
           </span>
         )}
         {assignee && (

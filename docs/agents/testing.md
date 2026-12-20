@@ -395,7 +395,12 @@ is a deliberate tradeoff worth understanding before it costs one:
 is no stylesheet to review and no CSS tooling that applies — these screenshots are the only
 mechanical check that a token change did not wreck a theme. They are no check on a subtle colour
 change, which passes them (see the tolerance below); the numeric contrast tests above hold specific
-colours to 4.5:1.
+colours to 4.5:1. Every canary that opens the board seeds `seedBoard({ occurrence: true })` (#804):
+a hidden Series definition whose Rule ends on the pinned day, and one Occurrence on that day, so
+every Theme's phone Calendar, and the Cork Week and Kanban, show an Occurrence's repeat badge (the
+desktop Calendar's short cell scrolls it out of sight). Ending the Rule there leaves materialization
+nothing to add. The settings canary, the a11y scans and the smoke suite leave it off, because
+their counts are measured against the three shared rows.
 These things about them are load-bearing:
 
 - **They are part of the required `E2E` merge gate, and they do not get a job of their own.**
@@ -459,7 +464,8 @@ These things about them are load-bearing:
 - **Anything the board derives from a task's id must be fixed in the seed, and the tolerance
   must be absolute.** Card tilt is `rotOf(task.id)` in cork and brutal, and ties in a lane are read
   in id order, so a seed that let the database mint fresh UUIDs gave every run a different board.
-  `seedBoard` therefore inserts `SEEDED_IDS`. That was found the hard way: the kanban canary matched
+  `seedBoard` therefore inserts `SEEDED_IDS`, and fixed ids for the opt-in Occurrence and its
+  Series. That was found the hard way: the kanban canary matched
   on one run and differed by 14,936 pixels on the next. The other cork/brutal canaries drifted too
   and passed only because the first cut's `maxDiffPixelRatio: 0.01` (≈9,200 px on a 1280×720 page)
   forgave a small card rotating — which means it would have forgiven a real regression of the same

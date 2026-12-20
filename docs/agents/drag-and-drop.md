@@ -161,8 +161,8 @@ What the measurement did find was the card's **name**. Computed from the content
 `role="button"`, it took in those buttons' labels: "Water the plants UNLABELED Unpin Complete",
 where "Complete" sounds like the Task's status. `SortableCard` now names the card with
 `aria-labelledby` pointing at the title, and describes it with `aria-describedby` pointing at the
-details TaskCard shows: COMPLETED stamp, description, Label, time or day, assignee, checklist
-progress. The ids come from `src/components/cardA11y.ts`. The describedby keeps dnd-kit's drag
+details TaskCard shows: COMPLETED stamp, description, Label, time or day, an Occurrence's
+"Repeats" (#804), assignee, checklist progress. The ids come from `src/components/cardA11y.ts`. The describedby keeps dnd-kit's drag
 instructions by appending its own id, and it is set after the attribute spread so dnd-kit's value
 cannot replace it.
 

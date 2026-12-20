@@ -7,6 +7,6 @@
  */
 export const cardNameIds = (a11yId: string) => `${a11yId}-title`
 export const cardDetailIds = (a11yId: string) =>
-  ['stamp', 'desc', 'label', 'time', 'day', 'assignee', 'progress']
+  ['stamp', 'desc', 'label', 'time', 'day', 'occurrence', 'assignee', 'progress']
     .map((part) => `${a11yId}-${part}`)
     .join(' ')

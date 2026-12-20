@@ -76,10 +76,23 @@ export interface SeedOptions {
    * against the three shared rows.
    */
   crowd?: number
+  /**
+   * Seeds a Recurring Series whose one Occurrence falls on the anchor day (#804), so the visual
+   * canaries show the repeat badge an Occurrence's card carries. Off by default, for the same reason
+   * as `completed`.
+   */
+  occurrence?: boolean
 }
 
 /** Titles of the Tasks `crowd` adds to the anchor day, in order. */
 export const crowdTitle = (n: number): string => `Crowded day ${n}`
+
+/** The title of the Occurrence `occurrence` seeds. */
+export const OCCURRENCE_TITLE = 'Water the plants'
+
+/** Fixed ids for the same reason as SEEDED_IDS: a card's tilt is a function of its id. */
+const SERIES_ID = '00000000-0000-4000-8000-0000000052e1'
+const OCCURRENCE_ID = '00000000-0000-4000-8000-0000000052e2'
 
 const utcToday = (): string => new Date().toISOString().slice(0, 10)
 
@@ -113,6 +126,7 @@ export async function seedBoard(options: SeedOptions = {}): Promise<void> {
     anchor = utcToday(),
     completed = false,
     crowd = 0,
+    occurrence = false,
   } = options
   const { client, userId, boardId } = await seedSession()
 
@@ -162,6 +176,46 @@ export async function seedBoard(options: SeedOptions = {}): Promise<void> {
     })),
   ])
   if (insertError) throw new Error(`seed: inserting tasks failed: ${insertError.message}`)
+
+  if (occurrence) {
+    // A batch of its own, because these rows name the Rule columns and the rows above do not. The
+    // hidden Series definition comes first, and its Rule ends on the anchor day, so the app's
+    // materialization (from yesterday to 90 days out, docs/agents/recurrence.md) finds nothing
+    // missing and adds no card a canary didn't ask for.
+    const rule = { recur_interval: 1, recur_weekdays: [], recur_count: null, recur_skip: [] }
+    const { error: seriesError } = await client.from('tasks').insert([
+      {
+        id: SERIES_ID,
+        board_id: boardId,
+        title: OCCURRENCE_TITLE,
+        day: anchor,
+        order_index: 0,
+        status: 'todo',
+        color: 'lilac',
+        recur_freq: 'weekly',
+        recur_until: anchor,
+        recur_parent_id: null,
+        recur_origin_day: null,
+        ...rule,
+      },
+      {
+        id: OCCURRENCE_ID,
+        board_id: boardId,
+        title: OCCURRENCE_TITLE,
+        day: anchor,
+        // After the first seeded row, which stays the first card on the anchor day.
+        order_index: 1,
+        status: 'todo',
+        color: 'lilac',
+        recur_freq: 'none',
+        recur_until: null,
+        recur_parent_id: SERIES_ID,
+        recur_origin_day: anchor,
+        ...rule,
+      },
+    ])
+    if (seriesError) throw new Error(`seed: inserting the Series failed: ${seriesError.message}`)
+  }
 
   // The signup trigger already created this row, so update rather than insert.
   const { error: settingsError } = await client

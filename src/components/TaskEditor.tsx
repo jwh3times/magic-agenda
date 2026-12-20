@@ -753,7 +753,10 @@ export function TaskEditor({
                   Inbox
                 </>
               ) : (
-                'Send to inbox'
+                <>
+                  <Icon name="inbox" size={12} />
+                  Send to inbox
+                </>
               )}
             </button>
           </div>

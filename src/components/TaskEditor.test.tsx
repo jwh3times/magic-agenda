@@ -287,6 +287,14 @@ test('saving a day-only change to a recurring instance skips the scope prompt', 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ day: '2026-07-17' }), 'this')
 })
 
+// #804: the inbox icon joins the text; the name stays "Send to inbox".
+test('Send to inbox carries the inbox icon and keeps its name', () => {
+  renderEditor(editing({ day: '2026-07-10' }))
+  const button = screen.getByRole('button', { name: 'Send to inbox' })
+  expect(button).toHaveTextContent(/^Send to inbox$/)
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+})
+
 test('sending a timed Occurrence to Inbox clears Due Time and saves This Occurrence directly', async () => {
   const user = userEvent.setup()
   const { onSave } = renderEditor(editing({ day: '2026-07-10', atTime: '09:00' }))
