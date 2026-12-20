@@ -6,6 +6,7 @@ import { useIsMobile } from '../lib/useMediaQuery'
 import { useTheme } from '../theme/ThemeProvider'
 import type { Label } from '../types/label'
 import { Button, ColorInput, TextInput } from './controls'
+import { Icon } from './Icon'
 import { rowListStyle } from '../theme/controls'
 
 const DEFAULT_NEW_COLOR = '#2563eb'
@@ -336,18 +337,20 @@ function LabelRow({
             <Button
               size="sm"
               aria-label={`Move ${label.name} up`}
+              title={`Move ${label.name} up`}
               disabled={isFirst || busy}
               onClick={() => onMove(-1)}
             >
-              ↑
+              <Icon name="arrowUp" size={14} />
             </Button>
             <Button
               size="sm"
               aria-label={`Move ${label.name} down`}
+              title={`Move ${label.name} down`}
               disabled={isLast || busy}
               onClick={() => onMove(1)}
             >
-              ↓
+              <Icon name="arrowDown" size={14} />
             </Button>
             <Button
               size="sm"

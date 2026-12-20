@@ -526,6 +526,29 @@ describe('mobile layout', () => {
     expect(screen.getByText('In Progress', { selector: 'span' })).toBeInTheDocument()
   })
 
+  // #805: the collapse chevron was a ▾ or ▸ glyph in the header's text; it is an icon now, beside
+  // the Inbox icon, whether the Inbox is open or collapsed.
+  test('the phone Inbox header draws its collapse chevron as an icon', async () => {
+    stubMobile()
+    const user = userEvent.setup()
+    renderBoard()
+    await user.click(screen.getByRole('button', { name: 'Week' }))
+
+    const header = () => screen.getByText('Inbox')
+    const drawsOnlyIcons = () => {
+      expect(header()).toHaveTextContent(/^Inbox$/)
+      expect(header().querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
+    }
+    // The chevron is the header's second icon; it points another way once the Inbox collapses.
+    const chevron = () => header().querySelectorAll('svg')[1].innerHTML
+    drawsOnlyIcons() // open
+    const open = chevron()
+    await user.click(header())
+    expect(screen.queryByText('Renew passport')).not.toBeInTheDocument()
+    drawsOnlyIcons() // collapsed
+    expect(chevron()).not.toBe(open)
+  })
+
   // ——— the install suggestion (#568) ———
 
   describe('the install suggestion', () => {
@@ -768,11 +791,11 @@ describe('mobile layout', () => {
       const user = renderPhone()
       await user.click(day('Friday 20 March, 1 task'))
 
-      await user.click(screen.getByRole('button', { name: '›' }))
+      await user.click(screen.getByRole('button', { name: 'Next' }))
       expect(screen.getByText('April 2026')).toBeInTheDocument()
       expect(day('Wednesday 1 April, no tasks')).toHaveAttribute('aria-pressed', 'true')
 
-      await user.click(screen.getByRole('button', { name: '‹' }))
+      await user.click(screen.getByRole('button', { name: 'Previous' }))
       expect(day(SELECTED_TODAY)).toHaveAttribute('aria-pressed', 'true')
       expect(day('Friday 20 March, 1 task')).toHaveAttribute('aria-pressed', 'false')
     })
@@ -794,8 +817,8 @@ describe('mobile layout', () => {
 
     test('Today comes back from another month and selects today', async () => {
       const user = renderPhone()
-      await user.click(screen.getByRole('button', { name: '›' }))
-      await user.click(screen.getByRole('button', { name: '›' }))
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+      await user.click(screen.getByRole('button', { name: 'Next' }))
       expect(screen.getByText('May 2026')).toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: /^Today/ }))
@@ -939,7 +962,7 @@ describe('mobile layout', () => {
     test('a selection survives switching days', async () => {
       const user = renderPhone()
       await user.click(screen.getByRole('button', { name: /^Search and filters/ }))
-      await user.click(screen.getByRole('button', { name: '☑ Select' }))
+      await user.click(screen.getByRole('button', { name: 'Select' }))
       await user.click(screen.getByText('Standup'))
       await user.click(day('Friday 20 March, 1 task'))
       await user.click(screen.getByText('Buy flowers'))
@@ -970,7 +993,7 @@ describe('mobile layout', () => {
     expect(screen.queryByRole('combobox', { name: 'Filter by label' })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Filter by status' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Show pinned only' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '☑ Select' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Select' })).not.toBeInTheDocument()
     expect(controlsButton()).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(controlsButton())
@@ -982,7 +1005,7 @@ describe('mobile layout', () => {
     expect(screen.getByRole('combobox', { name: 'Filter by label' })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Filter by status' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Show pinned only' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '☑ Select' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument()
 
     await user.click(controlsButton())
     expect(searchBox()).not.toBeInTheDocument()
@@ -1042,7 +1065,7 @@ describe('mobile layout', () => {
     renderBoard()
 
     await user.click(controlsButton())
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Finish Q3 deck'))
 
     const bar = screen.getByRole('toolbar', { name: 'Bulk actions' })
@@ -1076,7 +1099,7 @@ test('the desktop layout shows the controls with no button in front of them', ()
   renderBoard()
   expect(screen.queryByRole('button', { name: /^Search and filters/ })).not.toBeInTheDocument()
   expect(screen.getByRole('textbox', { name: 'Search tasks' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: '☑ Select' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument()
 })
 
 test('mounts on the view stored in sessionStorage', () => {
@@ -1396,7 +1419,7 @@ describe('selection mode', () => {
     const user = userEvent.setup()
     renderBoard()
 
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
 
     expect(screen.getByRole('region', { name: 'Selected tasks' })).toContainElement(toolbar())
   })
@@ -1418,7 +1441,7 @@ describe('selection mode', () => {
     const user = userEvent.setup()
     renderBoard()
 
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     expect(within(toolbar()).getByText('0 selected')).toBeInTheDocument()
     expect(within(toolbar()).getByRole('button', { name: 'Delete' })).toBeDisabled()
     // Drag is off while selecting, but the card is an available toggle, so it must not be
@@ -1443,7 +1466,7 @@ describe('selection mode', () => {
     const inbox = screen.getByRole('complementary')
     expect(within(inbox).queryByText('Call plumber')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.click(screen.getByText('Pay rent'))
     await user.click(within(toolbar()).getByRole('button', { name: 'To Inbox' }))
@@ -1458,7 +1481,7 @@ describe('selection mode', () => {
   test('status applies to every selected card and counts only the cards it changed', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.click(screen.getByText('Pay rent'))
 
@@ -1473,7 +1496,7 @@ describe('selection mode', () => {
   test('delete asks for confirmation, removes the selection, and leaves selection mode', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.click(screen.getByText('Pay rent'))
 
@@ -1493,7 +1516,7 @@ describe('selection mode', () => {
   test('Escape while confirming a delete cancels the confirmation, not the selection', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.click(within(toolbar()).getByRole('button', { name: 'Delete' }))
     await user.keyboard('{Escape}')
@@ -1504,7 +1527,7 @@ describe('selection mode', () => {
   test('a refused bulk write announces nothing and keeps the selection', async () => {
     const user = userEvent.setup()
     render(<Harness bulkFails />)
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
 
     await user.click(within(toolbar()).getByRole('button', { name: 'To Inbox' }))
@@ -1518,7 +1541,7 @@ describe('selection mode', () => {
   test('Escape in the search field is left to the field', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByLabelText('Search tasks'))
     await user.keyboard('{Escape}')
     expect(screen.getByRole('toolbar', { name: 'Bulk actions' })).toBeInTheDocument()
@@ -1527,13 +1550,13 @@ describe('selection mode', () => {
   test('Escape and Done leave selection mode and clear the selection', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('toolbar', { name: 'Bulk actions' })).not.toBeInTheDocument()
     expect(cardFor('Call plumber')).not.toHaveAttribute('aria-pressed')
 
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     expect(within(toolbar()).getByText('0 selected')).toBeInTheDocument()
     await user.click(within(toolbar()).getByRole('button', { name: 'Done' }))
     // A plain click opens the editor again.
@@ -1544,7 +1567,7 @@ describe('selection mode', () => {
   test('a card hidden by search is dropped from the selection', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.click(screen.getByText('Pay rent'))
     await user.type(screen.getByLabelText('Search tasks'), 'plumber')
@@ -1554,7 +1577,7 @@ describe('selection mode', () => {
   test('a read-only board offers no selection at all', async () => {
     const user = userEvent.setup()
     renderOffline()
-    expect(screen.queryByRole('button', { name: '☑ Select' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Select' })).not.toBeInTheDocument()
     await user.keyboard('{Control>}')
     await user.click(screen.getByText('Renew passport'))
     await user.keyboard('{/Control}')
@@ -1587,7 +1610,7 @@ describe('icons beside unchanged names', () => {
   test('the bulk Move carries the move icon and keeps its name', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     const bar = screen.getByRole('toolbar', { name: 'Bulk actions' })
     const move = within(bar).getByRole('button', { name: 'Move' })
@@ -1616,7 +1639,7 @@ describe('undo', () => {
   test('a bulk delete can be undone from its toast', async () => {
     const user = userEvent.setup()
     renderBoard()
-    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByRole('button', { name: 'Select' }))
     await user.click(screen.getByText('Call plumber'))
     await user.click(screen.getByText('Pay rent'))
     await user.click(screen.getByRole('button', { name: 'Delete' }))

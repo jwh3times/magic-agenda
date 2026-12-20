@@ -136,12 +136,11 @@ export function toolbarChrome(theme: ThemeName, conf: ThemeConf) {
       flexWrap: 'wrap',
     },
     navGroup: { display: 'flex', alignItems: 'center', gap: '8px' },
-    /** ‹ and ›: a square of the shared height. */
+    /** Previous and Next: a square of the shared height around a chevron icon. */
     navBtn: {
       ...secondary,
       width: `${TOOLBAR_CONTROL_HEIGHT}px`,
       padding: 0,
-      fontSize: '18px',
     },
     monthLabel: {
       fontFamily: conf.ui,
@@ -153,12 +152,11 @@ export function toolbarChrome(theme: ThemeName, conf: ThemeConf) {
     },
     /** Today, Sign out: text buttons on the toolbar's wash. */
     todayBtn: secondary,
-    /** Settings (⚙): a square of the shared height, so the glyph cannot set its own size. */
+    /** Settings: a square of the shared height around the gear icon. */
     iconBtn: {
       ...secondary,
       width: `${TOOLBAR_CONTROL_HEIGHT}px`,
       padding: 0,
-      fontSize: '16px',
     },
     /**
      * New task: primary by colour alone. Brutal used to add a 2.5px #111 border and offset shadow,

@@ -682,7 +682,7 @@ test.describe('phone-width board', () => {
         await page.mouse.move(to.x, to.y, { steps: 10 })
 
         // Hovering highlights and names the day, and moves nothing.
-        await expect(page.getByText(/^→ /)).toBeVisible()
+        await expect(page.getByTestId('drag-destination')).toBeVisible()
         await expect(target).toHaveCSS('outline-style', 'solid')
         expect(await savedDay(title)).toBe(todaysDay())
 
@@ -730,7 +730,7 @@ test.describe('phone-width board', () => {
         await pickUp(page, title)
         const tab = await centre(inboxTab)
         await page.mouse.move(tab.x, tab.y, { steps: 10 })
-        await expect(page.getByText('→ Inbox')).toBeVisible()
+        await expect(page.getByTestId('drag-destination')).toHaveText('Inbox')
         await expect(inboxTab).toHaveCSS('outline-style', 'solid')
         await page.mouse.up()
         await expect(inboxTab).toHaveAccessibleName('Inbox, 2 tasks')
@@ -799,7 +799,7 @@ test.describe('phone-width board', () => {
           await touch.end()
 
           await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(50)
-          await expect(page.getByText(/^→ /)).toHaveCount(0)
+          await expect(page.getByTestId('drag-destination')).toHaveCount(0)
           await expect(page.getByRole('status')).toHaveText('')
         })
 
@@ -815,7 +815,7 @@ test.describe('phone-width board', () => {
             await centre(page.getByRole('tabpanel').getByText(title)),
             await centre(target),
           )
-          await expect(page.getByText(/^→ /)).toBeVisible()
+          await expect(page.getByTestId('drag-destination')).toBeVisible()
           await expect(target).toHaveCSS('outline-style', 'solid')
           await touch.end()
 
@@ -838,7 +838,7 @@ test.describe('phone-width board', () => {
           await expect(target).toHaveCSS('outline-style', 'solid')
           await touch.cancel()
 
-          await expect(page.getByText(/^→ /)).toHaveCount(0)
+          await expect(page.getByTestId('drag-destination')).toHaveCount(0)
           await expect(page.getByRole('tabpanel').getByText(title)).toBeVisible()
           expect(await savedDay(title)).toBe(todaysDay())
         })
@@ -926,7 +926,7 @@ test.describe('phone-width board', () => {
         // The longest month name, wherever the real clock happens to be.
         const label = banner.getByText(/^[A-Z][a-z]+ \d{4}$/)
         for (let i = 0; i < 12 && !(await label.innerText()).startsWith('September'); i++) {
-          await banner.getByRole('button', { name: '‹' }).click()
+          await banner.getByRole('button', { name: 'Previous' }).click()
         }
         await expect(label).toContainText('September')
         expect(

@@ -138,7 +138,7 @@ export function Toolbar({
               title="Settings"
               style={{ ...c.iconBtn, flex: 'none' }}
             >
-              ⚙
+              <Icon name="settings" size={18} />
             </button>
           )}
         </div>
@@ -150,15 +150,27 @@ export function Toolbar({
           <BoardSwitcher />
           {showNav && (
             <div style={{ ...c.navGroup, gap: 4 }}>
-              <button type="button" onClick={onPrev} style={{ ...c.navBtn, width: 30 }}>
-                ‹
+              <button
+                type="button"
+                onClick={onPrev}
+                aria-label="Previous"
+                title="Previous"
+                style={{ ...c.navBtn, width: 30 }}
+              >
+                <Icon name="chevronLeft" size={18} />
               </button>
               {/* Two lines at most: "September" over "2026", within the height of the row. */}
               <div style={{ ...c.monthLabel, flex: 'none', width: 68, fontSize: 12, minWidth: 0 }}>
                 {navLabel}
               </div>
-              <button type="button" onClick={onNext} style={{ ...c.navBtn, width: 30 }}>
-                ›
+              <button
+                type="button"
+                onClick={onNext}
+                aria-label="Next"
+                title="Next"
+                style={{ ...c.navBtn, width: 30 }}
+              >
+                <Icon name="chevronRight" size={18} />
               </button>
               {/* Tight enough that a two-digit overdue count stays on this row at 360px. */}
               <button
@@ -202,12 +214,18 @@ export function Toolbar({
         <ViewSwitcher views={views} view={view} onChange={onChangeView} />
         {showNav && (
           <div style={c.navGroup}>
-            <button type="button" onClick={onPrev} style={c.navBtn}>
-              ‹
+            <button
+              type="button"
+              onClick={onPrev}
+              aria-label="Previous"
+              title="Previous"
+              style={c.navBtn}
+            >
+              <Icon name="chevronLeft" size={18} />
             </button>
             <div style={c.monthLabel}>{navLabel}</div>
-            <button type="button" onClick={onNext} style={c.navBtn}>
-              ›
+            <button type="button" onClick={onNext} aria-label="Next" title="Next" style={c.navBtn}>
+              <Icon name="chevronRight" size={18} />
             </button>
             <button type="button" onClick={onToday} style={c.todayBtn}>
               Today{overdueCount ? ` (${overdueCount})` : ''}
@@ -224,7 +242,7 @@ export function Toolbar({
             title="Settings"
             style={c.iconBtn}
           >
-            ⚙
+            <Icon name="settings" size={18} />
           </button>
         )}
         <button

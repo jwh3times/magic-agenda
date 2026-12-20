@@ -10,6 +10,7 @@ import { Navigate } from 'react-router'
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider'
 import { Spinner } from '../components/Spinner'
 import { Button, Checkbox, LinkButton, Select, TextInput } from '../components/controls'
+import { Icon } from '../components/Icon'
 import { insetPanelStyle, rowListStyle } from '../theme/controls'
 import { useSettingsContext } from '../data/SettingsProvider'
 import { useIsMobile } from '../lib/useMediaQuery'
@@ -107,7 +108,8 @@ function AdminShell() {
       >
         <header style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
           <LinkButton to="/settings" size="sm">
-            ← Settings
+            <Icon name="arrowLeft" size={14} />
+            Settings
           </LinkButton>
           <h1 style={{ fontFamily: conf.title, fontSize: isMobile ? 26 : 34, margin: 0 }}>Admin</h1>
         </header>

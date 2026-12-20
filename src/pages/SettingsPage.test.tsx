@@ -104,7 +104,11 @@ test('renders the Appearance section with theme and default-view controls', asyn
   expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Appearance' })).toBeInTheDocument()
   expect(screen.getByLabelText('Default view')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '← Board' })).toHaveAttribute('href', '/')
+  // #805: the back link's arrow is an icon, so the link is named Board, not "← Board".
+  const back = screen.getByRole('link', { name: 'Board' })
+  expect(back).toHaveAttribute('href', '/')
+  expect(back).toHaveTextContent(/^Board$/)
+  expect(back.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
 })
 
 test('the Theme switcher calls each Theme by its full name (#800)', async () => {

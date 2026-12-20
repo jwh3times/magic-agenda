@@ -131,10 +131,14 @@ export function SearchFilterBar({
             ...control,
             cursor: 'pointer',
             fontWeight: 700,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
             ...(query.assignedTo !== null ? chrome.toggledOn : {}),
           }}
         >
-          👤 Assigned to me
+          <Icon name="person" size={14} />
+          Assigned to me
         </button>
       )}
       {onToggleSelect && (
@@ -146,10 +150,14 @@ export function SearchFilterBar({
             ...control,
             cursor: 'pointer',
             fontWeight: 700,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
             ...(selecting ? chrome.toggledOn : {}),
           }}
         >
-          ☑ Select
+          <Icon name="select" size={14} />
+          Select
         </button>
       )}
       {active && (

@@ -55,14 +55,21 @@ const renderToward = (target?: string) =>
   )
 
 test('the compact overlay says where the Task will land while it is over a target', () => {
-  renderToward('Tue 10 Nov')
-  expect(screen.getByText('→ Tue 10 Nov')).toBeInTheDocument()
+  const { container } = renderToward('Tue 10 Nov')
+  // #805: the arrow is an icon beside the destination, not a glyph in its text.
+  const destination = screen.getByText('Tue 10 Nov')
+  // The smoke E2E finds the destination by this id, now that no arrow glyph marks it.
+  expect(screen.getByTestId('drag-destination')).toBe(destination)
+  expect(destination.parentElement?.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  expect(container).not.toHaveTextContent(/→/)
   expect(screen.getByText('Dragged task')).toBeInTheDocument()
   expect(screen.queryByText('Work')).not.toBeInTheDocument()
 })
 
 test('the compact overlay keeps its Label over anything else', () => {
-  renderToward(undefined)
+  const { container } = renderToward(undefined)
   expect(screen.getByText('Work')).toBeInTheDocument()
-  expect(screen.queryByText(/→/)).not.toBeInTheDocument()
+  // No destination, so no arrow either.
+  expect(container.querySelector('svg')).toBeNull()
+  expect(screen.queryByTestId('drag-destination')).toBeNull()
 })
