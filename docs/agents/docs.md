@@ -21,13 +21,14 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   functions: `boards.md`; `src/data/recurrence.ts` or `src/data/series.ts`: `recurrence.md`;
   `src/dnd/`: `drag-and-drop.md`; `src/theme/`, `src/data/TodayProvider.tsx`,
   `src/data/DueClockProvider.tsx`, `src/lib/useMediaQuery.ts`, the icons
-  (`src/components/Icon.tsx`, `src/components/iconPaths.ts`) or the phone-adapting components its
-  "Responsive layout" section names (`Board`, `Toolbar`, `BoardSwitcher`, `WeekView`, `KanbanView`,
-  `Inbox`, `SearchFilterBar`, `TaskEditor` in `src/components/`): `ui.md`; the two blocking
-  `<head>` scripts in `index.html`, `public/appearance.js` and `public/auth-token-bootstrap.js`:
-  `pwa-offline.md` (what the service worker never caches), with `ui.md` for the first and `auth.md`
-  for the second; `src/auth/`: `auth.md`; `tests/e2e/` (the specs, the a11y baseline and the visual
-  snapshots) or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
+  (`src/components/Icon.tsx`, `src/components/iconPaths.ts`), or a phone-adapting component that
+  `ui.md`'s "Responsive layout" section names (in `src/components/`: `Board.tsx`, `Toolbar.tsx`,
+  `BoardSwitcher.tsx`, `WeekView.tsx`, `KanbanView.tsx`, `Inbox.tsx`, `SearchFilterBar.tsx`,
+  `TaskEditor.tsx`, `PhoneCalendar.tsx`): `ui.md`; the blocking `<head>` scripts in `index.html`
+  or the files they load, `public/auth-token-bootstrap.js` and `public/appearance.js`:
+  `pwa-offline.md` (what the service worker never caches), plus `auth.md` for
+  `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `src/auth/`: `auth.md`; `tests/e2e/`
+  or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
   `src/data/` (`src/data/useTasks.ts`, `src/data/useSettings.ts`, `src/data/useSyncedTable.ts`,
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
   `src/data/realtime.ts`, `src/data/undo.ts`): `state-and-sync.md`, and for `src/data/snapshot.ts`'s
