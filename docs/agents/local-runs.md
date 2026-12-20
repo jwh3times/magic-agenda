@@ -13,6 +13,10 @@ this file holds the traps, most of them on the maintainer's Windows machine.
   1.80.0 against a `^1.82.0` pin and reported 388 errors. Compare
   `node -e "console.log(require('./node_modules/oxlint/package.json').version)"` with
   `package.json`, then `npm install`.
+- **A unit test red in CI but green locally** can be a stale install too, and one hides failures as
+  well as causing them: `node_modules` held jsdom 31.0.1 against the lockfile's 31.3.0, which adds
+  `window.matchMedia`, so a fallback to the device's colour scheme read Dark locally and Light in
+  CI. Compare the installed versions with `package-lock.json` and run `npm ci` before investigating.
 - **Gate a `src/**` change with `npm run format:check` and `npm run build`** as well as tests and
   lint: `build` type-checks the tests, and once caught a typing break the others missed.
 - **The full unit suite can fail locally under parallel load and pass in CI.** Before investigating,
