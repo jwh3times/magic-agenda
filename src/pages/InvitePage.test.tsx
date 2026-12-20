@@ -143,6 +143,15 @@ test('a signed-in session owing two-factor sees the challenge first', () => {
   expect(h.preview).not.toHaveBeenCalled()
 })
 
+test('the page keeps the Appearance control while the invitation opens', async () => {
+  savePendingInvitation('tok')
+  h.auth.session = {}
+  h.preview.mockReturnValue(new Promise(() => {})) // never resolves
+  renderPage()
+  expect(await screen.findByText('Opening invitation…')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('signed in: shows the offer and the consent, and accepts only on a click', async () => {
   savePendingInvitation('tok')
   h.auth.session = {}

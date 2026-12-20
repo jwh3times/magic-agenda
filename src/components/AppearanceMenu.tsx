@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { APPEARANCE_NAMES, APPEARANCES, useAppearance, type Appearance } from '../theme/appearance'
 import { usePublicPalette } from '../theme/publicPalette'
 import { Icon } from './Icon'
@@ -30,7 +30,8 @@ export function AppearanceCorner() {
  * Board. Its icon and its name show the value in effect, "Appearance: System", and its menu offers
  * System, Light and Dark as radio items. It follows the WAI-ARIA menu button pattern: Enter, Space
  * or an arrow key opens it on the value in effect, the arrow keys, Home and End move, Enter or Space
- * chooses, and Escape or Tab closes it; choosing or Escape returns focus to the button.
+ * chooses, and Escape closes it, as focus leaving it by any route does; choosing or Escape returns
+ * focus to the button.
  */
 export function AppearanceMenu() {
   const { appearance, setAppearance } = useAppearance()
@@ -93,13 +94,17 @@ export function AppearanceMenu() {
     } else if (event.key === 'Escape') {
       event.preventDefault()
       close()
-    } else if (event.key === 'Tab') {
-      setOpen(false)
     }
   }
 
+  // Focus leaving the control closes the menu: Tab, a screen reader's cursor or a script. A press
+  // outside is handled above, because a tap on a page's plain text does not move focus on iOS.
+  const onBlur = (event: FocusEvent) => {
+    if (!wrapperRef.current?.contains(event.relatedTarget)) setOpen(false)
+  }
+
   return (
-    <div ref={wrapperRef} style={{ position: 'relative' }}>
+    <div ref={wrapperRef} onBlur={onBlur} style={{ position: 'relative' }}>
       <button
         ref={buttonRef}
         type="button"
@@ -120,7 +125,7 @@ export function AppearanceMenu() {
           border: `1px solid ${palette.controlBorder}`,
           background: palette.pageBg,
           color: palette.text,
-          cursor: 'pointer',
+          cursor: setAppearance ? 'pointer' : 'default',
         }}
       >
         <Icon name={ICONS[appearance]} size={18} />

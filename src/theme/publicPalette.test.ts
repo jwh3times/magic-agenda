@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contrast, over, parseColor, type RGB } from '../test/contrast'
 import { PUBLIC_PALETTES, type PublicPalette } from './publicPalette'
+import STYLESHEET from '../index.css?raw'
 
 /**
  * Every page that will follow Appearance, and the shared pieces they draw with (#801), as source
@@ -130,6 +131,22 @@ function textPairs(p: PublicPalette): [string, string, RGB][] {
 
 it('has a palette for each resolved Appearance', () => {
   expect(Object.keys(PUBLIC_PALETTES).sort()).toEqual(['dark', 'light'])
+})
+
+// `src/index.css` paints the page before React and the `<noscript>` page, so it repeats the
+// palettes' colours in CSS. A palette change that missed it would flash the old fill on every load.
+it.each(Object.entries(PUBLIC_PALETTES))(
+  'the stylesheet paints with the %s palette',
+  (_name, palette) => {
+    const css = STYLESHEET.toLowerCase()
+    for (const colour of [palette.pageBg, palette.text, palette.mutedText]) {
+      expect(css).toContain(colour.toLowerCase())
+    }
+  },
+)
+
+it('reads the stylesheet it checks', () => {
+  expect(STYLESHEET).toContain('.noscript-page')
 })
 
 describe.each(Object.entries(PUBLIC_PALETTES))('the %s palette', (_name, palette) => {

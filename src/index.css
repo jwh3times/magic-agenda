@@ -15,8 +15,10 @@ body {
 /* The page before React paints, and around it (#803). `public/appearance.js` marks the root with
    the resolved Appearance before first paint, so a remembered Light or Dark never flashes the
    other way; the media query covers the moment before it runs and a page where it never does.
-   The colours are the public palette's `pageBg` (src/theme/publicPalette.ts). The Board,
-   Settings and Admin paint their own Theme over all of it. */
+   The colours are the public palette's `pageBg` (src/theme/publicPalette.ts), which
+   publicPalette.test.ts holds this file to. The Board, Settings and Admin cover the viewport with
+   their own Theme; only where the page shows past them, such as overscroll, does this fill show,
+   as the single fill before it did. */
 @media (prefers-color-scheme: light) {
   body {
     background: #faf9f6;

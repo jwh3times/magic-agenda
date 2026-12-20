@@ -154,7 +154,7 @@ export function ResetPassword() {
   // a link that just worked. (The event ordering that makes this transient is pinned by
   // verifyOtpContract.test.ts.)
   if (redemption.status === 'redeeming' || redemption.status === 'done')
-    return <Spinner label="Checking your reset link…" />
+    return <Spinner label="Checking your reset link…" offerAppearance />
 
   // A link that could not be checked is not a link that expired — #131. Saying "expired" here
   // would send a user with a perfectly good link off to request another one.

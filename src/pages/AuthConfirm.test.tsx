@@ -95,6 +95,14 @@ test('a failed redemption shows the error card with a link to sign in', async ()
   expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login')
 })
 
+test('the page keeps the Appearance control while the link is checked', async () => {
+  fake.next.redeemToken = new Promise(() => {}) // never resolves
+  loadCapturedAuthTokenUrl('/auth/confirm?token_hash=tok9&type=signup')
+  render(tree())
+  expect(await screen.findByText('Confirming your account…')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('a redemption that could not reach the server does not claim the link expired', async () => {
   // #131 — the confirm side of the same defect.
   fake.next.redeemToken = {

@@ -100,5 +100,5 @@ export function AuthConfirm() {
     )
   }
 
-  return <Spinner label="Confirming your account…" />
+  return <Spinner label="Confirming your account…" offerAppearance />
 }

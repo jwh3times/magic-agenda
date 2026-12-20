@@ -14,10 +14,13 @@ export function installAppearance({
   stored = null,
   storage = 'ok',
   prefersDark = false,
+  script = true,
 }: {
   stored?: string | null
   storage?: 'ok' | 'blocked'
   prefersDark?: boolean
+  /** False leaves the script unrun, as an offline launch does: the worker never serves it. */
+  script?: boolean
 } = {}): { setDevice(dark: boolean): void } {
   if (storage === 'blocked') {
     const refuse = () => {
@@ -60,7 +63,7 @@ export function installAppearance({
   // and `document`. jsdom here does not execute `<script>` elements, and the app's tsconfig has no
   // types for `node:vm`, so the Function constructor is how the real file gets run.
   // oxlint-disable-next-line typescript/no-implied-eval, typescript/no-unsafe-call
-  new Function(source)()
+  if (script) new Function(source)()
 
   return {
     setDevice(dark) {

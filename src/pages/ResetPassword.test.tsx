@@ -117,6 +117,7 @@ test('shows a spinner, not the error card, while the token is being redeemed', a
   loadCapturedAuthTokenUrl('/auth/reset?token_hash=tok123&type=recovery')
   render(tree())
   expect(await screen.findByText('Checking your reset link…')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
   expect(screen.queryByText(/invalid or has expired/)).not.toBeInTheDocument()
 })
 

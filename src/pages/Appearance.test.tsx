@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { describe, afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { AuthProvider } from '../auth/AuthProvider'
 import { fakeAuthGateway, type FakeAuth } from '../auth/fakeAuthGateway'
 import { installAppearance, uninstallAppearance } from '../test/appearance'
@@ -34,6 +34,19 @@ function renderLogin() {
   )
 }
 
+function renderLanding() {
+  return render(
+    <MemoryRouter>
+      <Landing />
+    </MemoryRouter>,
+  )
+}
+
+const PAGES = [
+  ['Login', renderLogin],
+  ['Landing', renderLanding],
+] as const
+
 /** The colour scheme the page declares for its content, which native controls follow too. */
 function pageScheme(): string {
   const main = screen.getByRole('main')
@@ -49,20 +62,31 @@ function turnstileTheme(): unknown {
   return (calls[calls.length - 1]?.[1] as { theme?: string } | undefined)?.theme
 }
 
-test.each([
+const RESOLUTIONS = [
   [null, false, 'light'],
   [null, true, 'dark'],
   ['system', false, 'light'],
   ['system', true, 'dark'],
   ['light', true, 'light'],
   ['dark', false, 'dark'],
-])(
+] as const
+
+test.each(RESOLUTIONS)(
   'with %s stored on a device that prefers dark: %s, Login is %s',
   async (stored, prefersDark, resolved) => {
     installAppearance({ stored, prefersDark })
     renderLogin()
     expect(pageScheme()).toBe(resolved)
     await waitFor(() => expect(turnstileTheme()).toBe(resolved))
+  },
+)
+
+test.each(RESOLUTIONS)(
+  'with %s stored on a device that prefers dark: %s, Landing is %s',
+  (stored, prefersDark, resolved) => {
+    installAppearance({ stored, prefersDark })
+    renderLanding()
+    expect(pageScheme()).toBe(resolved)
   },
 )
 
@@ -112,6 +136,20 @@ test('Escape closes the menu without changing the Appearance', async () => {
   expect(pageScheme()).toBe('dark')
 })
 
+// However focus leaves (Tab, a screen reader's cursor, a script), an open menu must not stay
+// behind it.
+test('the menu closes when focus leaves it', async () => {
+  const user = userEvent.setup()
+  installAppearance({ stored: 'dark' })
+  renderLogin()
+  screen.getByRole('button', { name: 'Appearance: Dark' }).focus()
+  await user.keyboard('{ArrowDown}')
+  expect(screen.getByRole('menu')).toBeInTheDocument()
+  act(() => screen.getByPlaceholderText('you@example.com').focus())
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(localStorage.getItem('ma-appearance')).toBe('dark')
+})
+
 test('choosing System hands the page back to the device, which it then follows live', async () => {
   const user = userEvent.setup()
   const device = installAppearance({ stored: 'light', prefersDark: true })
@@ -137,6 +175,21 @@ test('a new Appearance redraws the security check in it', async () => {
   await waitFor(() => expect(turnstileTheme()).toBe('dark'))
 })
 
+// Offline the service worker does not serve the script, so the page falls back to the device, as
+// the stylesheet's page fill does, and the control has nothing to change.
+test.each([
+  [false, 'light'],
+  [true, 'dark'],
+])(
+  'without the script, a device preferring dark=%s gets %s and a disabled control',
+  (prefersDark, scheme) => {
+    installAppearance({ prefersDark, script: false })
+    renderLogin()
+    expect(pageScheme()).toBe(scheme)
+    expect(screen.getByRole('button', { name: 'Appearance: System' })).toBeDisabled()
+  },
+)
+
 test('with storage blocked, the page follows the device and a choice still holds for the visit', async () => {
   const user = userEvent.setup()
   installAppearance({ storage: 'blocked', prefersDark: false })
@@ -147,14 +200,6 @@ test('with storage blocked, the page follows the device and a choice still holds
   expect(screen.getByRole('button', { name: 'Appearance: Dark' })).toBeInTheDocument()
   expect(pageScheme()).toBe('dark')
 })
-
-function renderLanding() {
-  return render(
-    <MemoryRouter>
-      <Landing />
-    </MemoryRouter>,
-  )
-}
 
 test('Landing puts the control in its header, beside Sign in, and follows the Appearance', async () => {
   const user = userEvent.setup()
@@ -171,12 +216,14 @@ test('Landing puts the control in its header, beside Sign in, and follows the Ap
   expect(localStorage.getItem('ma-appearance')).toBe('dark')
 })
 
-test.each([
-  ['system', 'Appearance: System'],
-  ['light', 'Appearance: Light'],
-  ['dark', 'Appearance: Dark'],
-])('with %s stored, Login names its Appearance control for it', (stored, name) => {
-  installAppearance({ stored })
-  renderLogin()
-  expect(screen.getByRole('button', { name })).toBeInTheDocument()
+describe.each(PAGES)('%s', (_page, renderPage) => {
+  test.each([
+    ['system', 'Appearance: System'],
+    ['light', 'Appearance: Light'],
+    ['dark', 'Appearance: Dark'],
+  ])('with %s stored, names its Appearance control for it', (stored, name) => {
+    installAppearance({ stored })
+    renderPage()
+    expect(screen.getByRole('button', { name })).toBeInTheDocument()
+  })
 })

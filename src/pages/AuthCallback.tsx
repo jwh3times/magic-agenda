@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
-import { AppearanceCorner } from '../components/AppearanceMenu'
 import { Spinner } from '../components/Spinner'
 
 /**
@@ -18,10 +17,5 @@ export function AuthCallback() {
     if (!loading) void navigate(session ? '/' : '/login', { replace: true })
   }, [loading, session, navigate])
 
-  return (
-    <>
-      <Spinner label="Signing you in…" />
-      <AppearanceCorner />
-    </>
-  )
+  return <Spinner label="Signing you in…" offerAppearance />
 }

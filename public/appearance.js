@@ -1,5 +1,5 @@
 // The Appearance module (#803): System, Light or Dark for the pages outside a Board (CONTEXT.md).
-// It is the one place that knows the storage key and the rules, and it does three things:
+// It is the one place that stores and resolves it, and it does three things:
 //
 // - Before first paint, it marks the document root `data-appearance="light"` or `"dark"`, so
 //   `src/index.css` can paint the page background and nothing flashes the other way. That is why

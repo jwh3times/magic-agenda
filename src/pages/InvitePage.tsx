@@ -201,7 +201,8 @@ function SignedInInvitation({ token }: { token: string }) {
     void navigate('/', { replace: true })
   }
 
-  if (preview === null || storedName === undefined) return <Spinner label="Opening invitation…" />
+  if (preview === null || storedName === undefined)
+    return <Spinner label="Opening invitation…" offerAppearance />
 
   if (!preview.ok) {
     return (
