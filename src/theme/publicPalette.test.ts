@@ -145,6 +145,28 @@ it.each(Object.entries(PUBLIC_PALETTES))(
   },
 )
 
+it.each([
+  ['the page before any mark', String.raw`^body \{[^}]*background: (#[0-9a-f]+);`, 'dark'],
+  [
+    'a light device before any mark',
+    String.raw`@media \(prefers-color-scheme: light\) \{\s*body \{\s*background: (#[0-9a-f]+);`,
+    'light',
+  ],
+  [
+    'a Dark mark',
+    String.raw`:root\[data-appearance='dark'\] body \{\s*background: (#[0-9a-f]+);`,
+    'dark',
+  ],
+  [
+    'a Light mark',
+    String.raw`:root\[data-appearance='light'\] body \{\s*background: (#[0-9a-f]+);`,
+    'light',
+  ],
+] as const)('the stylesheet fills %s with the %s palette', (_rule, pattern, scheme) => {
+  const fill = new RegExp(pattern, 'mi').exec(STYLESHEET)?.[1]
+  expect(fill?.toLowerCase()).toBe(PUBLIC_PALETTES[scheme].pageBg.toLowerCase())
+})
+
 it('reads the stylesheet it checks', () => {
   expect(STYLESHEET).toContain('.noscript-page')
 })

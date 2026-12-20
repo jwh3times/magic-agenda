@@ -62,6 +62,15 @@ function turnstileTheme(): unknown {
   return (calls[calls.length - 1]?.[1] as { theme?: string } | undefined)?.theme
 }
 
+/** Answers the latest challenge, as Turnstile does when the visitor passes it. */
+function solveTurnstile(token: string): void {
+  const render = (window as unknown as { turnstile: { render: ReturnType<typeof vi.fn> } })
+    .turnstile.render
+  const calls = render.mock.calls
+  const options = calls[calls.length - 1]?.[1] as { callback(token: string): void }
+  options.callback(token)
+}
+
 const RESOLUTIONS = [
   [null, false, 'light'],
   [null, true, 'dark'],
@@ -175,6 +184,25 @@ test('a new Appearance redraws the security check in it', async () => {
   await waitFor(() => expect(turnstileTheme()).toBe('dark'))
 })
 
+// The old challenge's token belongs to a widget that no longer exists, so it cannot sign in.
+test('a redrawn security check drops the old token until the new one answers', async () => {
+  const user = userEvent.setup()
+  installAppearance({ stored: 'light', prefersDark: false })
+  renderLogin()
+  await waitFor(() => expect(turnstileTheme()).toBe('light'))
+  act(() => solveTurnstile('tok-1'))
+  const signIn = screen.getByRole('button', { name: 'Sign in' })
+  expect(signIn).toBeEnabled()
+
+  await user.click(screen.getByRole('button', { name: 'Appearance: Light' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
+  await waitFor(() => expect(turnstileTheme()).toBe('dark'))
+  expect(signIn).toBeDisabled()
+
+  act(() => solveTurnstile('tok-2'))
+  expect(signIn).toBeEnabled()
+})
+
 // Offline the service worker does not serve the script, so the page falls back to the device, as
 // the stylesheet's page fill does, and the control has nothing to change.
 test.each([
@@ -186,7 +214,9 @@ test.each([
     installAppearance({ prefersDark, script: false })
     renderLogin()
     expect(pageScheme()).toBe(scheme)
-    expect(screen.getByRole('button', { name: 'Appearance: System' })).toBeDisabled()
+    const control = screen.getByRole('button', { name: 'Appearance: System' })
+    expect(control).toBeDisabled()
+    expect(control).toHaveStyle({ cursor: 'default' })
   },
 )
 
