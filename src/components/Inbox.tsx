@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from './Icon'
 import { useTheme } from '../theme/ThemeProvider'
 import { inboxChrome } from '../theme/chrome'
 import { useIsMobile } from '../lib/useMediaQuery'
@@ -38,7 +39,8 @@ export function Inbox({ tasks }: InboxProps) {
         style={{ ...c.inboxHead, ...(isMobile && { cursor: 'pointer', paddingBottom: 10 }) }}
         onClick={isMobile ? () => setCollapsed((v) => !v) : undefined}
       >
-        <span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Icon name="inbox" size={15} />
           Inbox
           {isMobile && (
             <span style={{ fontSize: 12, marginLeft: 8, opacity: 0.6 }}>

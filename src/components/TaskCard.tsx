@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { Task } from '../types/task'
+import { isOccurrence, type Task } from '../types/task'
 import { cardStyles, type CardVariant } from '../theme/cardStyles'
 import { useTheme } from '../theme/ThemeProvider'
 import { isOverdue } from '../data/selectors'
@@ -29,6 +29,18 @@ const SELECTED_BADGE: CSSProperties = {
   display: 'grid',
   placeItems: 'center',
   zIndex: 2,
+}
+
+// The repeat badge takes the meta row's own text colour, so it reads in every Theme (#804).
+const REPEAT_BADGE: CSSProperties = { display: 'inline-flex', alignItems: 'center', flex: 'none' }
+const VISUALLY_HIDDEN: CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  margin: -1,
 }
 
 export interface TaskCardProps {
@@ -126,6 +138,14 @@ export function TaskCard({ task, variant, dragging, wrapStyle, a11yId }: TaskCar
         {isKanban && !task.atTime && (
           <span id={id('day')} style={s.chipStyle}>
             {chipLabel(task.day)}
+          </span>
+        )}
+        {isOccurrence(task) && (
+          // The badge is decorative; its hidden text reaches assistive technology as part of
+          // the card's description (`cardA11y.ts`), and the tooltip names it for pointer users.
+          <span id={id('repeat')} title="Repeats" style={REPEAT_BADGE}>
+            <Icon name="repeat" size={13} />
+            <span style={VISUALLY_HIDDEN}>Repeats</span>
           </span>
         )}
         {assignee && (

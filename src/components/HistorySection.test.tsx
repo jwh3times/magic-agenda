@@ -155,6 +155,19 @@ test.each<BoardRole>(['owner', 'editor'])(
   },
 )
 
+// #804: the archive icon joins both buttons' text; their names are unchanged.
+test('Archive and Unarchive carry the archive icon and keep their names', async () => {
+  renderSection()
+  for (const [title, name] of [
+    ['Ship report', 'Archive'],
+    ['File taxes', 'Unarchive'],
+  ]) {
+    const button = within(await row(title)).getByRole('button', { name: `${name} ${title}` })
+    expect(button).toHaveTextContent(new RegExp(`^${name}$`))
+    expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  }
+})
+
 test('Unarchive keeps the Task Completed with Completed At unchanged', async () => {
   const user = userEvent.setup()
   renderSection()

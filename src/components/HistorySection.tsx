@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { Icon } from './Icon'
 import { supabase } from '../lib/supabase'
 import { useBoardDirectoryContext, useBoardSession } from '../board/BoardDirectoryProvider'
 import { useSettingsContext } from '../data/SettingsProvider'
@@ -254,7 +255,9 @@ function HistoryRow({
             disabled={busy}
             onClick={() => onAction(archived ? 'unarchive' : 'archive')}
             aria-label={`${archived ? 'Unarchive' : 'Archive'} ${task.title}`}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
           >
+            <Icon name="archive" size={13} />
             {archived ? 'Unarchive' : 'Archive'}
           </Button>
           <Button

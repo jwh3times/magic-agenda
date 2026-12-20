@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { Toolbar, type ToolbarProps } from './Toolbar'
+import { VIEW_OPTIONS } from '../lib/displayNames'
 
 function renderToolbar(overrides: Partial<ToolbarProps> = {}) {
   const onOpenSettings = overrides.onOpenSettings ?? vi.fn()
@@ -131,6 +132,29 @@ describe('phone controls (#564)', () => {
   test('desktop New task shows its name beside the plus icon and keeps its full name', () => {
     renderToolbar()
     expect(screen.getByRole('button', { name: '+ New task' })).toHaveTextContent(/^New task$/)
+  })
+
+  // #804: phones show each View's icon alone; its name stays the button's name and tooltip.
+  test('phone View buttons show only their icons and are named after their Views', () => {
+    stubMobile()
+    renderToolbar({ views: VIEW_OPTIONS })
+    for (const name of ['Calendar', 'Week', 'Agenda', 'Kanban']) {
+      const button = screen.getByRole('button', { name })
+      expect(button).toHaveTextContent(/^$/)
+      expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+      // The label names it, as Icon.tsx requires of an icon-only control; the title is the tooltip.
+      expect(button).toHaveAttribute('aria-label', name)
+      expect(button).toHaveAttribute('title', name)
+    }
+  })
+
+  test('desktop View buttons show their names beside their icons', () => {
+    renderToolbar({ views: VIEW_OPTIONS })
+    for (const name of ['Calendar', 'Week', 'Agenda', 'Kanban']) {
+      const button = screen.getByRole('button', { name })
+      expect(button).toHaveTextContent(new RegExp(`^${name}$`))
+      expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    }
   })
 
   test('the desktop toolbar keeps Sign out and has no controls button', () => {

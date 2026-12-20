@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Icon } from './Icon'
+import type { IconName } from './iconPaths'
 
 const PALETTE = {
   error: { background: '#2a1414', color: '#ffd9d9', border: '1px solid #5a2a2a' },
@@ -26,7 +27,8 @@ export function Toast({
   onDismiss: () => void
   duration?: number
   tone?: 'error' | 'info'
-  action?: { label: string; onClick: () => void }
+  /** An optional icon draws beside the action's label, which stays its name. */
+  action?: { label: string; onClick: () => void; icon?: IconName }
 }) {
   useEffect(() => {
     const id = window.setTimeout(onDismiss, duration)
@@ -79,8 +81,12 @@ export function Toast({
             fontSize: 12.5,
             fontWeight: 600,
             padding: '4px 10px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
           }}
         >
+          {action.icon && <Icon name={action.icon} size={13} />}
           {action.label}
         </button>
       )}

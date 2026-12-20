@@ -729,7 +729,7 @@ export function Board({
             message={taskBoard.lastUndo.label}
             duration={6000}
             onDismiss={taskBoard.dismissUndo}
-            action={readOnly ? undefined : { label: 'Undo', onClick: undoLast }}
+            action={readOnly ? undefined : { label: 'Undo', icon: 'undo', onClick: undoLast }}
             bottom={toastBottom}
           />
         ) : (

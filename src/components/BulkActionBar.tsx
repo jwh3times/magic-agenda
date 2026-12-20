@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { Icon } from './Icon'
 import { useIsMobile } from '../lib/useMediaQuery'
 import { COLORS, STATUS } from '../theme/constants'
 import type { BulkChange } from '../data/bulk'
@@ -163,10 +164,11 @@ export function BulkActionBar({
             />
             <button
               type="button"
-              style={button}
+              style={{ ...button, display: 'inline-flex', alignItems: 'center', gap: 5 }}
               disabled={none || !day}
               onClick={() => onApply({ kind: 'day', day })}
             >
+              <Icon name="move" size={13} />
               Move
             </button>
             <button

@@ -14,7 +14,14 @@ import { OfflineContext } from '../data/offlineContext'
 import { TodayContext } from '../data/todayContext'
 import { DueClockContext } from '../data/dueClockContext'
 import { TaskBoardContext, type SaveConflict, type TaskBoard } from '../data/taskBoardContext'
-import { asTask, NO_RECUR, type Task, type TaskDraft, type ViewName } from '../types/task'
+import {
+  asOccurrence,
+  asTask,
+  NO_RECUR,
+  type Task,
+  type TaskDraft,
+  type ViewName,
+} from '../types/task'
 import { LabelDirectoryContext } from '../labels/labelDirectoryContext'
 import { MOCK_LABEL_DIRECTORY } from '../data/mockLabels'
 
@@ -1202,6 +1209,58 @@ describe('Archived Tasks are absent from every ordinary Board view', () => {
   })
 })
 
+// #804: the repeat badge is decorative, so it reaches assistive technology as the card's
+// description, like its Label and time; a standalone Task's card says nothing of the kind.
+describe('the repeat badge marks Occurrences of a Recurring Series', () => {
+  const today = ymd(new Date())
+  const base = makeMockTasks()[0]
+  const seed: Task[] = [
+    asTask({
+      ...base,
+      id: 'occurrence-probe',
+      title: 'Water the plants',
+      day: today,
+      status: 'todo',
+      completedAt: null,
+      archivedAt: null,
+      ...asOccurrence('series-probe', today),
+    }),
+    asTask({
+      ...base,
+      id: 'standalone-probe',
+      title: 'Return the library book',
+      day: today,
+      status: 'todo',
+      completedAt: null,
+      archivedAt: null,
+      ...NO_RECUR,
+    }),
+  ]
+  // The card itself, in every View: the title's parent is the card, whether or not a View wraps
+  // it in a draggable button.
+  const card = (title: string) => screen.getByText(title).parentElement as HTMLElement
+
+  test.each(['calendar', 'week', 'agenda', 'kanban'] satisfies ViewName[])(
+    "%s view badges an Occurrence's card as repeating, and no other card",
+    (view) => {
+      render(<Harness initialView={view} seed={seed} />)
+      expect(within(card('Water the plants')).getByText('Repeats')).toBeInTheDocument()
+      expect(within(card('Return the library book')).queryByText('Repeats')).toBeNull()
+    },
+  )
+
+  // Agenda's cards are not buttons, so their text is read as content; the others' is the
+  // button's description.
+  test.each(['calendar', 'week', 'kanban'] satisfies ViewName[])(
+    '%s view describes the draggable Occurrence as repeating',
+    (view) => {
+      render(<Harness initialView={view} seed={seed} />)
+      expect(cardFor('Water the plants')).toHaveAccessibleDescription(/Repeats/)
+      expect(cardFor('Return the library book')).not.toHaveAccessibleDescription(/Repeats/)
+    },
+  )
+})
+
 describe('keyboard shortcuts and the command palette (#269)', () => {
   const palette = () => screen.queryByRole('dialog', { name: 'Command palette' })
   const editorTitle = () => screen.queryByPlaceholderText('Task title…')
@@ -1498,6 +1557,38 @@ describe('selection mode', () => {
 })
 
 // ——— undo (#271) ———
+
+// #804: an icon joins each of these beside its text; the names people and assistive technology
+// use stay exactly as they were.
+describe('icons beside unchanged names', () => {
+  const icon = (el: HTMLElement) => el.querySelector('svg[aria-hidden="true"]')
+
+  test('the Inbox header carries the inbox icon', () => {
+    renderBoard()
+    const header = within(screen.getByRole('complementary', { name: 'Inbox' })).getByText('Inbox')
+    expect(icon(header)).not.toBeNull()
+  })
+
+  test('the toast’s Undo carries the undo icon and keeps its name', async () => {
+    const user = userEvent.setup()
+    renderBoard()
+    await user.click(within(cardFor('Renew passport')).getByRole('button', { name: 'Complete' }))
+    const undo = screen.getByRole('button', { name: 'Undo' })
+    expect(undo).toHaveTextContent(/^Undo$/)
+    expect(icon(undo)).not.toBeNull()
+  })
+
+  test('the bulk Move carries the move icon and keeps its name', async () => {
+    const user = userEvent.setup()
+    renderBoard()
+    await user.click(screen.getByRole('button', { name: '☑ Select' }))
+    await user.click(screen.getByText('Call plumber'))
+    const bar = screen.getByRole('toolbar', { name: 'Bulk actions' })
+    const move = within(bar).getByRole('button', { name: 'Move' })
+    expect(move).toHaveTextContent(/^Move$/)
+    expect(icon(move)).not.toBeNull()
+  })
+})
 
 describe('undo', () => {
   const undoButton = () => screen.getByRole('button', { name: 'Undo' })
