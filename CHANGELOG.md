@@ -13,6 +13,14 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.1] - 2026-12-20
+
+### Docs
+
+- `docs/agents/local-runs.md` notes that a stale install can hide a unit-test failure as well as
+  cause one: compare the installed versions with `package-lock.json` and run `npm ci` before
+  investigating a test that is red only in CI.
+
 ## [1.20.0] - 2026-12-20
 
 ### Added
@@ -7389,7 +7397,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.0...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.1...HEAD
+[1.20.1]: https://github.com/jwh3times/magic-agenda/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/jwh3times/magic-agenda/compare/v1.19.26...v1.20.0
 [1.19.26]: https://github.com/jwh3times/magic-agenda/compare/v1.19.25...v1.19.26
 [1.19.25]: https://github.com/jwh3times/magic-agenda/compare/v1.19.24...v1.19.25
