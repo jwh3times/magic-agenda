@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { seedBoard, SEEDED_TITLES, type Theme, type View } from './fixtures/seedBoard'
+import {
+  OCCURRENCE_TITLE,
+  seedBoard,
+  SEEDED_TITLES,
+  type Theme,
+  type View,
+} from './fixtures/seedBoard'
 import { landingReady, PINNED_DAY, PINNED_TIME, settle } from './fixtures/determinism'
 
 /**
@@ -55,9 +61,15 @@ async function boardReady(page: Page, titles: readonly string[]): Promise<void> 
   await settle(page)
 }
 
+/**
+ * Every card the board canaries seed: the shared three, and an Occurrence on the pinned day, so
+ * each Theme's canary shows the repeat badge its card carries (#804).
+ */
+const BOARD_TITLES = [...SEEDED_TITLES, OCCURRENCE_TITLE]
+
 async function openBoard(page: Page, theme: Theme, view: View): Promise<void> {
   await page.clock.setFixedTime(new Date(PINNED_TIME))
-  await seedBoard({ theme, view, anchor: PINNED_DAY })
+  await seedBoard({ theme, view, anchor: PINNED_DAY, occurrence: true })
   await page.goto('/')
 }
 
@@ -118,30 +130,30 @@ test.describe('signed out', () => {
 
 test.describe('signed in', () => {
   // One canary per theme on the view that exercises the most theme branching: the month grid's
-  // cells, the day numbers (including out-of-month ones), the Inbox, and all three cards.
+  // cells, the day numbers (including out-of-month ones), the Inbox, and all four cards.
   for (const theme of ['cork', 'brutal', 'glass'] as Theme[]) {
     test(`board calendar (${theme})`, async ({ page }) => {
       await openBoard(page, theme, 'calendar')
-      await boardReady(page, SEEDED_TITLES)
+      await boardReady(page, BOARD_TITLES)
       await expect(page).toHaveScreenshot(`board-calendar-${theme}.png`)
     })
   }
 
   test('board week (cork)', async ({ page }) => {
     await openBoard(page, 'cork', 'week')
-    await boardReady(page, SEEDED_TITLES)
+    await boardReady(page, BOARD_TITLES)
     await expect(page).toHaveScreenshot('board-week-cork.png')
   })
 
   test('board kanban (cork)', async ({ page }) => {
     await openBoard(page, 'cork', 'kanban')
-    await boardReady(page, SEEDED_TITLES)
+    await boardReady(page, BOARD_TITLES)
     await expect(page).toHaveScreenshot('board-kanban-cork.png')
   })
 
   test('task editor (cork)', async ({ page }) => {
     await openBoard(page, 'cork', 'calendar')
-    await boardReady(page, SEEDED_TITLES)
+    await boardReady(page, BOARD_TITLES)
     await page.getByText(SEEDED_TITLES[0]).first().click()
     // An existing task's editor, not the new-task one: Delete appears only there.
     await page.getByRole('button', { name: 'Delete' }).waitFor()
@@ -198,7 +210,7 @@ test.describe('signed in', () => {
   ][]) {
     test(`focus ring (${theme})`, async ({ page }) => {
       await openBoard(page, theme, 'calendar')
-      await boardReady(page, SEEDED_TITLES)
+      await boardReady(page, BOARD_TITLES)
       const wrapper = page
         .locator('[aria-roledescription="sortable"]')
         .filter({ hasText: SEEDED_TITLES[0] })
@@ -275,17 +287,15 @@ test.describe('signed in', () => {
     })
 
     // Per theme, because the phone Calendar's cells and markers branch on it (#565). Only today's
-    // card renders: the second seeded Task is a marker, whose day's spoken name proves it has loaded,
-    // and the third is in the Inbox tab, whose count does the same.
+    // cards render, the Occurrence among them: the second seeded Task is a marker, whose day's
+    // spoken name proves it has loaded, and the third is in the Inbox tab, whose count does the same.
     for (const theme of ['cork', 'brutal', 'glass'] as Theme[]) {
       test(`board calendar (${theme}, mobile)`, async ({ page }) => {
         await openBoard(page, theme, 'calendar')
-        await page
-          .getByRole('button', { name: /, 1 task$/ })
-          .nth(1)
-          .waitFor()
+        await page.getByRole('button', { name: /, 2 tasks$/ }).waitFor()
+        await page.getByRole('button', { name: /, 1 task$/ }).waitFor()
         await page.getByRole('tab', { name: 'Inbox, 1 task' }).waitFor()
-        await boardReady(page, SEEDED_TITLES.slice(0, 1))
+        await boardReady(page, [SEEDED_TITLES[0], OCCURRENCE_TITLE])
         await expect(page).toHaveScreenshot(`board-calendar-${theme}-mobile.png`)
       })
     }
