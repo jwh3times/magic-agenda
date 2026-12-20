@@ -1,11 +1,12 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { useAppearance, type ResolvedAppearance } from '../theme/appearance'
 
 const SCRIPT_ID = 'magic-agenda-turnstile'
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
 interface TurnstileRenderOptions {
   sitekey: string
-  theme: 'dark'
+  theme: ResolvedAppearance
   action: 'turnstile-spin-v1'
   callback: (token: string) => void
   'expired-callback': () => void
@@ -73,6 +74,8 @@ export const TurnstileWidget = forwardRef<
   const containerRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<TurnstileApi | null>(null)
   const widgetIdRef = useRef<string | null>(null)
+  // The challenge is drawn to match the page (#803). A change of Appearance draws a fresh one.
+  const { resolved: theme } = useAppearance()
 
   useImperativeHandle(
     ref,
@@ -96,9 +99,11 @@ export const TurnstileWidget = forwardRef<
       .then((api) => {
         if (!active) return
         apiRef.current = api
+        // A token from a challenge this effect replaced belongs to a widget that no longer exists.
+        onToken(null)
         widgetIdRef.current = api.render(container, {
           sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
-          theme: 'dark',
+          theme,
           action: 'turnstile-spin-v1',
           callback: (token) => onToken(token),
           'expired-callback': () => onToken(null),
@@ -118,7 +123,7 @@ export const TurnstileWidget = forwardRef<
       apiRef.current = null
       widgetIdRef.current = null
     }
-  }, [onError, onToken])
+  }, [onError, onToken, theme])
 
   return <div ref={containerRef} role="group" aria-label="Security verification" />
 })

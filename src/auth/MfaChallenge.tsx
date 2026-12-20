@@ -1,3 +1,4 @@
+import { AppearanceCorner } from '../components/AppearanceMenu'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from './AuthProvider'
 import type { TotpFactor } from './mfa'
@@ -68,11 +69,12 @@ export function MfaChallenge() {
 
   return (
     <div style={chrome.page}>
+      <AppearanceCorner />
       <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
+          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
         </h1>
-        <p style={{ margin: '0 0 22px', opacity: 0.55, fontSize: 14 }}>
+        <p style={{ margin: '0 0 22px', color: palette.mutedText, fontSize: 14 }}>
           Enter the six-digit code from your authenticator app.
         </p>
 
@@ -82,7 +84,7 @@ export function MfaChallenge() {
               no control at all. */}
           {factors !== null && factors.length > 1 && (
             <>
-              <label htmlFor="mfa-factor" style={{ fontSize: 13, opacity: 0.7 }}>
+              <label htmlFor="mfa-factor" style={{ fontSize: 13, color: palette.mutedText }}>
                 Authenticator
               </label>
               <select
@@ -140,7 +142,7 @@ export function MfaChallenge() {
           </button>
         </form>
 
-        <p style={{ margin: '18px 0 0', fontSize: 13, opacity: 0.55, lineHeight: 1.5 }}>
+        <p style={{ margin: '18px 0 0', fontSize: 13, color: palette.mutedText, lineHeight: 1.5 }}>
           Lost access to your authenticator? There are no backup codes — contact support to have
           two-factor removed from your account.
         </p>

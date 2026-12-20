@@ -1,5 +1,6 @@
-// The canonical scripts' own test suites, installed verbatim from jwh3times/skills. They use
-// node:test, not Vitest, so this is the one list of them:
+// The node:test suites: the canonical scripts' own, installed verbatim from jwh3times/skills, and
+// this repository's pre-paint Appearance script's (#803). They use node:test, not Vitest, so this
+// is the one list of them:
 // - `npm run test:scripts` runs this file, which runs exactly these suites with node's test
 //   runner (CI's `Agents` job and the open-pr fast checks both call it);
 // - `vite.config.ts` excludes the same list from `npm test`.
@@ -20,6 +21,7 @@ export const nodeTestSuites = [
   'scripts/check-docs.test.mjs',
   'scripts/check-skills.test.mjs',
   'scripts/guard.test.mjs',
+  'scripts/appearance.test.mjs',
 ]
 
 if (import.meta.main) {

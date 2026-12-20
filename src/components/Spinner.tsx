@@ -12,6 +12,7 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
         background: palette.pageBg,
         color: palette.text,
         fontFamily: 'system-ui, sans-serif',
+        colorScheme: palette.scheme,
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
@@ -25,7 +26,7 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
             animation: 'spin .8s linear infinite',
           }}
         />
-        <div style={{ opacity: 0.6, fontSize: 14 }}>{label}</div>
+        <div style={{ color: palette.mutedText, fontSize: 14 }}>{label}</div>
       </div>
     </div>
   )

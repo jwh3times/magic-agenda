@@ -10,7 +10,51 @@ body,
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #13151c;
+  background: #0b0f1f;
+}
+/* The page before React paints, and around it (#803). `public/appearance.js` marks the root with
+   the resolved Appearance before first paint, so a remembered Light or Dark never flashes the
+   other way; the media query covers the moment before it runs and a page where it never does.
+   The colours are the public palette's `pageBg` (src/theme/publicPalette.ts). The Board,
+   Settings and Admin paint their own Theme over all of it. */
+@media (prefers-color-scheme: light) {
+  body {
+    background: #faf9f6;
+  }
+}
+:root[data-appearance='dark'] body {
+  background: #0b0f1f;
+}
+:root[data-appearance='light'] body {
+  background: #faf9f6;
+}
+/* The <noscript> page in index.html. With JavaScript off nothing is stored or marked, so it
+   follows the device alone. */
+.noscript-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: system-ui, sans-serif;
+  color: #eaf0ff;
+  background: #0b0f1f;
+}
+.noscript-page .muted {
+  color: #9196a5;
+}
+.noscript-page a {
+  color: #a78bfa;
+}
+@media (prefers-color-scheme: light) {
+  .noscript-page {
+    color: #191922;
+    background: #faf9f6;
+  }
+  .noscript-page .muted {
+    color: #5c5c68;
+  }
+  .noscript-page a {
+    color: #5b3fd6;
+  }
 }
 /* Scrollbar FALLBACK only — do not treat these as the app's scrollbar styling.
    `::-webkit-scrollbar` is a webkit/blink pseudo-element that Firefox ignores outright, which is

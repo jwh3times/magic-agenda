@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { throwawayPassword } from '../auth/passwordPolicy'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '../auth/TurnstileWidget'
+import { AppearanceCorner } from '../components/AppearanceMenu'
 import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
 import { ContinueWithGoogle } from '../components/GoogleBrand'
 import { usePublicPalette } from '../theme/publicPalette'
@@ -104,11 +105,12 @@ export function Login() {
 
   return (
     <div style={chrome.page}>
+      <AppearanceCorner />
       <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
+          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
         </h1>
-        <p style={{ margin: '0 0 22px', opacity: 0.55, fontSize: 14 }}>
+        <p style={{ margin: '0 0 22px', color: palette.mutedText, fontSize: 14 }}>
           {mode === 'signin'
             ? 'Welcome back — sign in to your board.'
             : mode === 'signup'
@@ -122,7 +124,7 @@ export function Login() {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0' }}>
               <div style={{ flex: 1, height: 1, background: palette.divider }} />
-              <span style={{ fontSize: 12, opacity: 0.4 }}>or</span>
+              <span style={{ fontSize: 12, color: palette.mutedText }}>or</span>
               <div style={{ flex: 1, height: 1, background: palette.divider }} />
             </div>
           </>
@@ -151,7 +153,7 @@ export function Login() {
             />
           )}
           {mode === 'signup' && (
-            <div style={{ fontSize: 12, opacity: 0.5, lineHeight: 1.4 }}>
+            <div style={{ fontSize: 12, color: palette.mutedText, lineHeight: 1.4 }}>
               We’ll email you a confirmation link. You’ll choose your password after you open it.
             </div>
           )}
@@ -205,7 +207,7 @@ export function Login() {
           </button>
         </form>
 
-        <div style={{ marginTop: 18, fontSize: 13, opacity: 0.7, textAlign: 'center' }}>
+        <div style={{ marginTop: 18, fontSize: 13, color: palette.mutedText, textAlign: 'center' }}>
           {mode === 'forgot' ? (
             <button
               type="button"
@@ -232,7 +234,7 @@ export function Login() {
           )}
         </div>
 
-        <div style={{ marginTop: 14, fontSize: 12, opacity: 0.4, textAlign: 'center' }}>
+        <div style={{ marginTop: 14, fontSize: 12, color: palette.mutedText, textAlign: 'center' }}>
           <Link to="/privacy" style={{ color: 'inherit' }}>
             Privacy
           </Link>{' '}

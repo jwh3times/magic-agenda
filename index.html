@@ -9,6 +9,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script src="/auth-token-bootstrap.js"></script>
+    <!-- Marks the root with the resolved Appearance before first paint: public/appearance.js. -->
+    <script src="/appearance.js"></script>
     <title>Magic Agenda</title>
     <meta
       name="description"
@@ -47,31 +49,22 @@
       consent screen's app name ("Magic Agenda") and the landing page copy.
     -->
     <noscript>
-      <div
-        style="
-          max-width: 640px;
-          margin: 0 auto;
-          padding: 40px 20px;
-          font-family: system-ui, sans-serif;
-          color: #eaf0ff;
-          background: #0b0f1f;
-        "
-      >
+      <!-- Styled by .noscript-page in src/index.css, which follows prefers-color-scheme. -->
+      <div class="noscript-page">
         <h1 style="font-size: 28px; margin: 0 0 4px">Magic Agenda</h1>
-        <p style="font-size: 17px; margin: 0 0 18px; opacity: 0.75">Your week, on sticky notes.</p>
-        <p style="line-height: 1.6; opacity: 0.7">
+        <p class="muted" style="font-size: 17px; margin: 0 0 18px">Your week, on sticky notes.</p>
+        <p class="muted" style="line-height: 1.6">
           Magic Agenda is a drag-and-drop task board that feels like a corkboard, not a spreadsheet.
           Plan your week on sticky notes across calendar, week, agenda, and kanban views, with three
           visual themes, recurring tasks, due times, and priority pins — synced across every device.
           Every board is visible only to its members.
         </p>
-        <p style="line-height: 1.6; opacity: 0.7">
+        <p class="muted" style="line-height: 1.6">
           Magic Agenda needs JavaScript enabled to run the board itself.
         </p>
-        <p style="opacity: 0.6">
-          <a href="/login" style="color: #a78bfa">Sign in or create an account</a> ·
-          <a href="/privacy" style="color: #a78bfa">Privacy</a> ·
-          <a href="/terms" style="color: #a78bfa">Terms</a>
+        <p class="muted">
+          <a href="/login">Sign in or create an account</a> · <a href="/privacy">Privacy</a> ·
+          <a href="/terms">Terms</a>
         </p>
       </div>
     </noscript>

@@ -1,0 +1,182 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { AuthProvider } from '../auth/AuthProvider'
+import { fakeAuthGateway, type FakeAuth } from '../auth/fakeAuthGateway'
+import { installAppearance, uninstallAppearance } from '../test/appearance'
+import { Landing } from './Landing'
+import { Login } from './Login'
+
+// Appearance on the pages outside a Board (#803), observed the way a visitor and a screen reader
+// observe it: the control's name and what the document root resolves to. The real pre-paint
+// script runs first, as in `index.html`, with this device's storage and preference stubbed.
+
+let fake: FakeAuth
+
+beforeEach(() => {
+  fake = fakeAuthGateway()
+  Object.defineProperty(window, 'turnstile', {
+    configurable: true,
+    value: { render: vi.fn(() => 'challenge-1'), reset: vi.fn(), remove: vi.fn() },
+  })
+})
+
+afterEach(() => uninstallAppearance())
+
+function renderLogin() {
+  return render(
+    <MemoryRouter initialEntries={['/login']}>
+      <AuthProvider gateway={fake.gateway}>
+        <Login />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+}
+
+/** The colour scheme the page declares for its content, which native controls follow too. */
+function pageScheme(): string {
+  const main = screen.getByRole('main')
+  const page = main.closest<HTMLElement>('[style*="color-scheme"]')
+  return page?.style.colorScheme ?? '(none)'
+}
+
+/** The theme Login asked Cloudflare Turnstile to draw its challenge in. */
+function turnstileTheme(): unknown {
+  const render = (window as unknown as { turnstile: { render: ReturnType<typeof vi.fn> } })
+    .turnstile.render
+  const calls = render.mock.calls
+  return (calls[calls.length - 1]?.[1] as { theme?: string } | undefined)?.theme
+}
+
+test.each([
+  [null, false, 'light'],
+  [null, true, 'dark'],
+  ['system', false, 'light'],
+  ['system', true, 'dark'],
+  ['light', true, 'light'],
+  ['dark', false, 'dark'],
+])(
+  'with %s stored on a device that prefers dark: %s, Login is %s',
+  async (stored, prefersDark, resolved) => {
+    installAppearance({ stored, prefersDark })
+    renderLogin()
+    expect(pageScheme()).toBe(resolved)
+    await waitFor(() => expect(turnstileTheme()).toBe(resolved))
+  },
+)
+
+test('the control is a menu of the three values that works with the keyboard alone', async () => {
+  const user = userEvent.setup()
+  installAppearance({ prefersDark: true })
+  renderLogin()
+  const button = screen.getByRole('button', { name: 'Appearance: System' })
+  expect(button).toHaveAttribute('aria-haspopup', 'menu')
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+
+  button.focus()
+  await user.keyboard('{Enter}')
+  const menu = screen.getByRole('menu', { name: 'Appearance' })
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+  const items = within(menu).getAllByRole('menuitemradio')
+  expect(items.map((item) => item.textContent)).toEqual(['System', 'Light', 'Dark'])
+  expect(within(menu).getByRole('menuitemradio', { name: 'System' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  // Focus lands on the value in effect, and the arrow keys move through the rest.
+  expect(items[0]).toHaveFocus()
+  await user.keyboard('{ArrowDown}')
+  expect(items[1]).toHaveFocus()
+
+  await user.keyboard('{Enter}')
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Appearance: Light' })).toHaveFocus()
+  expect(localStorage.getItem('ma-appearance')).toBe('light')
+  expect(document.documentElement).toHaveAttribute('data-appearance', 'light')
+  expect(pageScheme()).toBe('light')
+})
+
+test('Escape closes the menu without changing the Appearance', async () => {
+  const user = userEvent.setup()
+  installAppearance({ stored: 'dark' })
+  renderLogin()
+  const button = screen.getByRole('button', { name: 'Appearance: Dark' })
+  button.focus()
+  await user.keyboard('{ArrowDown}')
+  expect(screen.getByRole('menuitemradio', { name: 'Dark' })).toHaveFocus()
+  await user.keyboard('{ArrowUp}{Escape}')
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(button).toHaveFocus()
+  expect(localStorage.getItem('ma-appearance')).toBe('dark')
+  expect(pageScheme()).toBe('dark')
+})
+
+test('choosing System hands the page back to the device, which it then follows live', async () => {
+  const user = userEvent.setup()
+  const device = installAppearance({ stored: 'light', prefersDark: true })
+  renderLogin()
+  await user.click(screen.getByRole('button', { name: 'Appearance: Light' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'System' }))
+  expect(localStorage.getItem('ma-appearance')).toBe('system')
+  expect(pageScheme()).toBe('dark')
+
+  act(() => device.setDevice(false))
+  expect(pageScheme()).toBe('light')
+  expect(document.documentElement).toHaveAttribute('data-appearance', 'light')
+  await waitFor(() => expect(turnstileTheme()).toBe('light'))
+})
+
+test('a new Appearance redraws the security check in it', async () => {
+  const user = userEvent.setup()
+  installAppearance({ stored: 'light', prefersDark: false })
+  renderLogin()
+  await waitFor(() => expect(turnstileTheme()).toBe('light'))
+  await user.click(screen.getByRole('button', { name: 'Appearance: Light' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
+  await waitFor(() => expect(turnstileTheme()).toBe('dark'))
+})
+
+test('with storage blocked, the page follows the device and a choice still holds for the visit', async () => {
+  const user = userEvent.setup()
+  installAppearance({ storage: 'blocked', prefersDark: false })
+  renderLogin()
+  expect(pageScheme()).toBe('light')
+  await user.click(screen.getByRole('button', { name: 'Appearance: System' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
+  expect(screen.getByRole('button', { name: 'Appearance: Dark' })).toBeInTheDocument()
+  expect(pageScheme()).toBe('dark')
+})
+
+function renderLanding() {
+  return render(
+    <MemoryRouter>
+      <Landing />
+    </MemoryRouter>,
+  )
+}
+
+test('Landing puts the control in its header, beside Sign in, and follows the Appearance', async () => {
+  const user = userEvent.setup()
+  installAppearance({ prefersDark: false })
+  renderLanding()
+  const header = screen.getByRole('banner')
+  const control = within(header).getByRole('button', { name: 'Appearance: System' })
+  expect(within(header).getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
+  expect(pageScheme()).toBe('light')
+
+  await user.click(control)
+  await user.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
+  expect(pageScheme()).toBe('dark')
+  expect(localStorage.getItem('ma-appearance')).toBe('dark')
+})
+
+test.each([
+  ['system', 'Appearance: System'],
+  ['light', 'Appearance: Light'],
+  ['dark', 'Appearance: Dark'],
+])('with %s stored, Login names its Appearance control for it', (stored, name) => {
+  installAppearance({ stored })
+  renderLogin()
+  expect(screen.getByRole('button', { name })).toBeInTheDocument()
+})

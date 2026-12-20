@@ -121,6 +121,12 @@ test('without a held token there is nothing to show', () => {
   expect(screen.getByText(/no invitation waiting/)).toBeInTheDocument()
 })
 
+test('the invitation page offers the Appearance control', () => {
+  h.auth.session = {}
+  renderPage()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
+})
+
 test('the card is headed by the logo, named "Magic Agenda"', () => {
   h.auth.session = {}
   renderPage()

@@ -146,6 +146,7 @@ test('a redemption that could not reach the server does not claim the link expir
   expect(
     await screen.findByText(/Couldn’t reach the server to check your reset link/),
   ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
   expect(screen.queryByText(/invalid or has expired/)).not.toBeInTheDocument()
 })
 
@@ -169,6 +170,7 @@ test('refuses to redeem over an existing non-recovery session', async () => {
       'You’re already signed in, so this reset link wasn’t used. To reset a password, sign out first and request a new link.',
     ),
   ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
   expect(fake.calls.redeemToken).toEqual([])
 })
 
@@ -190,6 +192,7 @@ test('shows the expired-link screen when there is no session and no token', asyn
       'This password reset link is invalid or has expired. Request a new one from the sign-in page.',
     ),
   ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login')
 })
 
@@ -200,6 +203,13 @@ test('the reset-password card is a main landmark with the page heading', async (
   render(tree())
   expect(await screen.findByRole('main')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 1, name: 'Magic Agenda' })).toBeInTheDocument()
+})
+
+test('the reset-password card offers the Appearance control', async () => {
+  liveRecoverySession()
+  render(tree())
+  await screen.findByRole('main')
+  expect(screen.getByRole('button', { name: /^Appearance: / })).toBeInTheDocument()
 })
 
 test('the logo is fluid so it cannot overflow the card', async () => {

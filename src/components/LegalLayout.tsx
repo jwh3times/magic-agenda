@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { AppearanceCorner } from './AppearanceMenu'
 import { MagicAgendaLogo } from './MagicAgendaLogo'
 import { usePublicPalette } from '../theme/publicPalette'
 
@@ -25,19 +26,21 @@ export function LegalLayout({
         color: palette.legalText,
         fontFamily: 'system-ui, sans-serif',
         padding: '40px 20px 64px',
+        colorScheme: palette.scheme,
       }}
     >
+      <AppearanceCorner />
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
         <header>
           <a href="/" aria-label="Magic Agenda home" style={{ display: 'inline-block' }}>
-            <MagicAgendaLogo variant="color" height={30} />
+            <MagicAgendaLogo variant={palette.logo} height={30} />
           </a>
         </header>
         <main>
           <h1 style={{ fontFamily: "'Caveat', cursive", fontSize: 44, margin: '18px 0 2px' }}>
             {title}
           </h1>
-          <p style={{ opacity: 0.5, fontSize: 13, margin: '0 0 28px' }}>
+          <p style={{ color: palette.mutedText, fontSize: 13, margin: '0 0 28px' }}>
             Last updated: {lastUpdated}
           </p>
           <div style={{ fontSize: 15, lineHeight: 1.65 }}>{children}</div>
@@ -47,7 +50,7 @@ export function LegalLayout({
               paddingTop: 18,
               borderTop: `1px solid ${palette.divider}`,
               fontSize: 13,
-              opacity: 0.6,
+              color: palette.mutedText,
             }}
           >
             Questions about this policy? Contact{' '}

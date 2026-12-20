@@ -1,3 +1,4 @@
+import { AppearanceCorner } from '../components/AppearanceMenu'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
@@ -21,12 +22,14 @@ function SettingsLink() {
 }
 
 function Card({ children }: { children: ReactNode }) {
-  const chrome = authChrome(usePublicPalette())
+  const palette = usePublicPalette()
+  const chrome = authChrome(palette)
   return (
     <div style={chrome.page}>
+      <AppearanceCorner />
       <main style={chrome.card}>
         <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant="color" height={AUTH_LOGO_HEIGHT} />
+          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
         </h1>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Daily Agenda email</h2>
         {children}

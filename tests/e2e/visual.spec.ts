@@ -62,7 +62,10 @@ async function openBoard(page: Page, theme: Theme, view: View): Promise<void> {
 }
 
 test.describe('signed out', () => {
-  test.use({ storageState: { cookies: [], origins: [] } })
+  // The pages outside a Board follow the device's colour scheme until the visitor picks an
+  // Appearance (#803), and Playwright emulates a light device by default. These canaries are the
+  // Dark pages, so they say so; the Light ones are in their own block below.
+  test.use({ storageState: { cookies: [], origins: [] }, colorScheme: 'dark' })
 
   // The clock is pinned here too, though nothing is seeded: the landing preview's cards are dated
   // from `new Date()` (src/data/mockTasks.ts), and so is the footer year. Unpinned, these canaries
@@ -85,6 +88,30 @@ test.describe('signed out', () => {
       await landingReady(page)
       await settle(page)
       await expect(page).toHaveScreenshot('landing-mobile.png', { fullPage: true })
+    })
+  })
+
+  // Light: warm white, ink text and the ink lockup, on a device that prefers light (#803).
+  test.describe('light', () => {
+    test.use({ colorScheme: 'light' })
+
+    test('landing (desktop, light)', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(PINNED_TIME))
+      await page.goto('/')
+      await landingReady(page)
+      await settle(page)
+      await expect(page).toHaveScreenshot('landing-desktop-light.png', { fullPage: true })
+    })
+
+    test('login (light)', async ({ page }) => {
+      await page.goto('/login')
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      await settle(page)
+      // Turnstile's test widget is a third-party frame that animates while it solves, so it is
+      // masked rather than captured mid-state.
+      await expect(page).toHaveScreenshot('login-light.png', {
+        mask: [page.getByRole('group', { name: 'Security verification' })],
+      })
     })
   })
 })
