@@ -115,8 +115,8 @@ test('signup asks the user to check their email when confirmation is pending', a
   expect(renderChallenge).toHaveBeenCalledWith(
     expect.any(HTMLElement),
     expect.objectContaining({
+      // The theme follows the Appearance, which src/pages/Appearance.test.tsx covers (#803).
       sitekey: 'test-turnstile-site-key',
-      theme: 'dark',
       action: 'turnstile-spin-v1',
     }),
   )
