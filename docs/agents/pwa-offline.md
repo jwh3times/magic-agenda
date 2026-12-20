@@ -220,6 +220,15 @@ that. `og.png` is also left out of the precache (`globIgnores` in `vite.config.t
 link-preview crawlers read it, and they never run the worker. An installed app keeps its old icon
 until the browser refreshes the manifest's icons; on iOS that takes a reinstall, which is accepted.
 
+**The two blocking `<head>` scripts are never served from the cache.** `/auth-token-bootstrap.js`
+and `/appearance.js` (#803; [UI](ui.md#theming-is-an-inline-style-object-model-not-css)) are
+same-origin classic scripts outside `/assets/`, so the CSP's `script-src 'self'` covers them and
+the worker leaves them to the network. The precache glob picks both up, but nothing answers a
+request from that copy, so an installed app opening offline runs without them unless the browser's
+own HTTP cache still has them. For Appearance that means the public pages follow the device's
+colour scheme and the Appearance control is disabled (`useAppearance()` in
+`src/theme/appearance.ts`).
+
 **The shell a navigation falls back to must not be a redirected response (#284).** Cloudflare Pages
 answers `/index.html` with `308 -> /`, so `cache.addAll` stored the precached shell as a response
 that followed a redirect. A navigation's redirect mode is `manual`, and answering it with a

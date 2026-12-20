@@ -132,10 +132,11 @@ Rules for this pipeline:
   authored _and_ vendored, and the vendoring wins. `private/` is ignored for a different reason —
   git-ignored and local-only, so CI never sees it and formatting only rewrites security-review
   evidence in the maintainer's checkout.
-- The required **`Agents` CI job** runs `npm run test:scripts`, the shared scripts' own `node:test`
-  suites (listed once in `scripts/node-test-suites.ts`, which `vite.config.ts` also excludes from
-  Vitest, so a new canonical suite left off the list fails `npm test` with "No test suite found in
-  file"); `npm run sync:agents:check`, which fails on any missing, hand-edited, or orphaned file
+- The required **`Agents` CI job** runs `npm run test:scripts`, the `node:test` suites: the shared
+  scripts' own, and `scripts/appearance.test.mjs` for the app's pre-paint `public/appearance.js`
+  (#803). They are listed once in `scripts/node-test-suites.ts`, which `vite.config.ts` also
+  excludes from Vitest, so a new suite left off the list fails `npm test` with "No test suite found
+  in file"; `npm run sync:agents:check`, which fails on any missing, hand-edited, or orphaned file
   that `sync-agents.mjs` writes (the two generated trees, the shared blocks in `AGENTS.md`, and
   the guard hooks in `.claude/settings.json`), and when the guard's parser rejects
   `docs/agents/guard.md`; `node scripts/check-skills.mjs`, which fails when an installed skill

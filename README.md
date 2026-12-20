@@ -72,6 +72,8 @@ of three hand‑built themes.
   pages; an incomplete read reports an error rather than exporting a partial backup.
 - **A public front door** — signed out, `magicagenda.app` is a landing page with a live, themed
   preview of the real board (rendered, not screenshotted); signed in, the same URL is your board.
+  The pages outside a Board (landing, sign-in, invitations, the legal pages) have an Appearance
+  control: System (follow the device), Light or Dark, remembered on that device.
 - **Accounts & sync** — email/password and Google sign‑in, with optional two‑factor authentication
   (TOTP authenticator apps) from Settings → Two‑factor authentication; every task is visible only to
   the members of its Board, enforced by Postgres Row‑Level Security; optimistic updates with rollback.
@@ -199,7 +201,7 @@ npm run dev      # start the dev server at http://localhost:5473 (it fails if th
 | `npm run preview`           | Preview the production build locally                              |
 | `npm test`                  | Run the test suite once                                           |
 | `npm run test:watch`        | Run tests in watch mode                                           |
-| `npm run test:scripts`      | Run the shared scripts' `node:test` suites (part of "Agents")     |
+| `npm run test:scripts`      | Run the `node:test` suites (part of "Agents")                     |
 | `npm run test:rls:up`       | Start a local Supabase stack for the RLS tests (Docker)           |
 | `npm run test:rls`          | Run the RLS integration tests against that stack                  |
 | `npm run test:rls:down`     | Stop the local stack                                              |
@@ -241,7 +243,8 @@ src/
 │                AdminPage, InvitePage, UnsubscribePage, Privacy, Terms
 ├─ sw/           service-worker policy and notification helpers (sw.ts is the worker entry)
 ├─ test/         shared test setup and helpers
-├─ theme/        constants, per‑theme tokens, card styles, ThemeProvider, the public-page palette
+├─ theme/        constants, per‑theme tokens, card styles, ThemeProvider, the public-page palettes
+│                and Appearance
 └─ types/        domain + generated database types
 supabase/migrations/   SQL schema (CLI‑managed)
 supabase/functions/    Edge Functions (daily-agenda-unsubscribe, delete-account, delete-board, ical,

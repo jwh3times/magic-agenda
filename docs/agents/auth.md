@@ -128,7 +128,10 @@ succeeds, and passes that single-use token to `signIn`, `signUp`, or `sendPasswo
 maps it to GoTrue's `options.captchaToken`; it never verifies the token in the browser. Every attempt
 and mode change resets the widget, whether GoTrue accepted or refused the request, because
 Cloudflare tokens cannot be reused. Expiry and widget errors clear the token, so a stale challenge
-cannot authorize a later submission. Google OAuth does not use this challenge.
+cannot authorize a later submission. The widget takes the page's resolved Appearance as its theme
+([UI](ui.md#theming-is-an-inline-style-object-model-not-css)), and a change of Appearance draws a
+fresh challenge and clears the token, since a token from the replaced widget no longer belongs to a
+live challenge. Google OAuth does not use this challenge.
 
 `TurnstileWidget` loads Cloudflare's script with explicit rendering because the containing form is
 conditional SPA state. Its site key comes from `VITE_TURNSTILE_SITE_KEY` (public by design); the

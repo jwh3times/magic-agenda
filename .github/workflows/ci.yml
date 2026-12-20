@@ -76,8 +76,9 @@ jobs:
       - run: deno check */index.ts
       - run: deno test
 
-  # The agent configuration, the installed skills, the shared scripts and the docs; each step is
-  # described above it. No `npm ci` — the scripts have no deps.
+  # The agent configuration, the installed skills, the shared scripts, the node:test suites (theirs
+  # and the pre-paint Appearance script's) and the docs; each step is described above it. No
+  # `npm ci` — none of them has deps.
   Agents:
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +86,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
-      # The canonical scripts' node:test suites, listed once in scripts/node-test-suites.ts.
+      # The node:test suites, listed once in scripts/node-test-suites.ts: the canonical scripts' own
+      # and the pre-paint public/appearance.js's.
       - run: npm run test:scripts
       # What scripts/sync-agents.mjs writes is current: .codex/agents (from .claude/agents/),
       # .claude/skills (from .agents/skills/), the shared blocks in AGENTS.md and the guard hooks
