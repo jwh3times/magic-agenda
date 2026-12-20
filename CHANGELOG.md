@@ -13,6 +13,32 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.2] - 2026-12-20
+
+### Added
+
+- **A recurring Task's card says it repeats (#804).** Every Occurrence of a Recurring Series now
+  carries the brand kit's repeat icon beside its day, in all four Views and every Theme, with
+  "Repeats" as a tooltip. Screen readers hear "Repeats" as part of the card. A standalone Task's
+  card shows nothing new.
+
+### Changed
+
+- **The View switcher and more of the board's controls use the brand kit's icons (#804).** On
+  desktop each View button shows its icon beside its name. On phones the four View buttons show
+  only their icons, which leaves the toolbar more room; each is still named Calendar, Week, Agenda
+  or Kanban, for screen readers and as a tooltip. The Inbox panel's header, the editor's Send to
+  inbox, the toast's Undo, Archive and Unarchive in Settings → History, and Move in the bulk bar
+  each gain an icon beside their unchanged name.
+
+### Internal
+
+- One shared screen-reader-only style (`src/theme/visuallyHidden.ts`) replaces the copies in the
+  card and the admin daily chart.
+- The E2E seed can add a Recurring Series with one Occurrence on the anchor day, and the board
+  visual canaries use it, so each Theme's phone Calendar, and the Week and Kanban, show the
+  repeat badge.
+
 ## [1.20.1] - 2026-12-20
 
 ### Docs
@@ -7397,7 +7423,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.1...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.2...HEAD
+[1.20.2]: https://github.com/jwh3times/magic-agenda/compare/v1.20.1...v1.20.2
 [1.20.1]: https://github.com/jwh3times/magic-agenda/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/jwh3times/magic-agenda/compare/v1.19.26...v1.20.0
 [1.19.26]: https://github.com/jwh3times/magic-agenda/compare/v1.19.25...v1.19.26
