@@ -13,7 +13,8 @@ The hook returns `false` where `matchMedia` is missing, so jsdom tests render th
 unless they stub `matchMedia` (see the mobile block in `Board.test.tsx`). Mobile layouts: a two-row
 toolbar with the controls behind one button (below), a whole-month Calendar with a day and Inbox
 panel (below), vertical Week list, snap-scroll kanban columns, and, under the Week view, a collapsible
-full-width Inbox. The shell height is the `.app-root` CSS class (`100dvh` with a `100vh` fallback): inline
+full-width Inbox whose header is the toggle: a `button` role with `aria-expanded`, worked by Enter
+and Space, and a chevron icon that is only decoration (#805). The shell height is the `.app-root` CSS class (`100dvh` with a `100vh` fallback): inline
 styles cannot express the fallback, so do not move it back into `rootStyle`. Form fields use >=16px
 text on mobile (smaller triggers iOS Safari's focus zoom).
 
@@ -416,9 +417,13 @@ built and not formatted. The app takes three things from it:
 - **The UI icons** are `src/components/Icon.tsx`, with path data in `src/components/iconPaths.ts`.
   Most are copied from `design/brand-kit/ui/*.svg` (#802, #804): change the kit, then copy. Only the
   icons the app uses are copied: search, add, close, done, pin, repeat, calendar, week, agenda,
-  kanban, inbox, undo, archive and move. Three are drawn in the repository to the kit's grid and
+  kanban, inbox, undo, archive and move. Thirteen are drawn in the repository to the kit's grid and
   stroke, because the kit has none, and their source comments say so: monitor, sun and moon, for
-  the Appearance control's System, Light and Dark (#803). `Icon` draws inline on the kit's 24 px
+  the Appearance control's System, Light and Dark (#803); and settings (the gear), chevronLeft and
+  chevronRight (Previous and Next, and the phone Inbox while collapsed), chevronDown (the phone
+  Inbox while open), arrowLeft (the back links from Settings and Admin), arrowRight (the drag
+  overlay's destination), arrowUp and arrowDown (moving a Label), person (Assigned to me) and
+  select (the bulk Select toggle) (#805). `Icon` draws inline on the kit's 24 px
   grid with a 2 px round stroke in `currentColor`, so an icon takes the text colour around it in
   every Theme; never a `<use>` sprite, an icon library or an emoji glyph. It is always
   `aria-hidden`, so the control carries the name: an icon-only button needs an `aria-label` and a
@@ -427,8 +432,11 @@ built and not formatted. The app takes three things from it:
   visually hidden text (`VISUALLY_HIDDEN` in `src/theme/visuallyHidden.ts`) with a `title`. The
   card's pin button sets `color: 'inherit'` in
   `cardStyles` for that reason, or the pin would draw in the browser's button text colour.
-  `Icon.test.tsx` fails if the old glyphs (📌, ✕, ✓ and their variants) come back in the six
-  components that used them.
+  `Icon.test.tsx` scans source text in two lists: it fails if the old glyphs (📌, ✕, ✓ and their
+  variants) come back in the six components that used them (#802), or if ⚙ ‹ › ← ▸ ▾ ↑ ↓ → 👤 or ☑
+  comes back in the seven files that drew those (#805). No control is named by a glyph: the
+  icon-only month and week buttons are named and titled "Previous" and "Next", the bulk toggle is
+  "Select", and the back links are "Settings" and "Board".
 - **The public icons** in `public/` are byte copies of `design/brand-kit/public/`: change the kit,
   then copy. `icon-maskable-192.png` stays in the kit, since the manifest lists only the 512 px
   maskable icon. Two consumers outside the page head read them by URL: the auth email templates

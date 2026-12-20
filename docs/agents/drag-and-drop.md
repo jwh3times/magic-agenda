@@ -105,8 +105,10 @@ all of them only on that layout. The pure modules decide; `src/dnd/phoneDrag.ts`
   the lane, which sends a card to the end. Anywhere else is nothing, so letting go leaves the Task.
 
 The overlay is `compact` there, held above the finger by the `aboveFinger` modifier, and names the
-target (`→ Tue 10 Nov`), since a finger covers the cell. That modifier is on `DragOverlay`, so it
-moves only the picture.
+target (the arrowRight icon beside `Tue 10 Nov`), since a finger covers the cell. That modifier is
+on `DragOverlay`, so it moves only the picture. The name's span carries
+`data-testid="drag-destination"` while there is a target, which is how the smoke E2E finds it: the
+text has no arrow glyph to tell it from a card's other text (#805).
 
 **`PhoneCalendar` holds its selected day for the length of a drag.** With no day tapped the panel
 follows today, so midnight would otherwise re-key its `DropLane` under a held card, and hovering that
