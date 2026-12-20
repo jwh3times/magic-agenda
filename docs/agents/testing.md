@@ -397,7 +397,8 @@ mechanical check that a token change did not wreck a theme. They are no check on
 change, which passes them (see the tolerance below); the numeric contrast tests above hold specific
 colours to 4.5:1. Every canary that opens the board seeds `seedBoard({ occurrence: true })` (#804):
 a hidden Series definition whose Rule ends on the pinned day, and one Occurrence on that day, so
-each Theme's board shows an Occurrence's repeat badge. Ending the Rule there leaves materialization
+every Theme's phone Calendar, and the Cork Week and Kanban, show an Occurrence's repeat badge (the
+desktop Calendar's short cell scrolls it out of sight). Ending the Rule there leaves materialization
 nothing to add. The settings canary, the a11y scans and the smoke suite leave it off, because
 their counts are measured against the three shared rows.
 These things about them are load-bearing:

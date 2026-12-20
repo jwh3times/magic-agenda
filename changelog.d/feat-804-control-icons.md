@@ -19,4 +19,5 @@
 - One shared screen-reader-only style (`src/theme/visuallyHidden.ts`) replaces the copies in the
   card and the admin daily chart.
 - The E2E seed can add a Recurring Series with one Occurrence on the anchor day, and the board
-  visual canaries use it, so each Theme's screenshots show the repeat badge.
+  visual canaries use it, so each Theme's phone Calendar, and the Week and Kanban, show the
+  repeat badge.

@@ -63,7 +63,9 @@ async function boardReady(page: Page, titles: readonly string[]): Promise<void> 
 
 /**
  * Every card the board canaries seed: the shared three, and an Occurrence on the pinned day, so
- * each Theme's canary shows the repeat badge its card carries (#804).
+ * the repeat badge its card carries (#804) is in every Theme's phone Calendar and in the Cork Week
+ * and Kanban. The desktop Calendar's pinned-day cell is too short to show it: the cell scrolls, and
+ * the Occurrence sits below the first card.
  */
 const BOARD_TITLES = [...SEEDED_TITLES, OCCURRENCE_TITLE]
 
@@ -130,7 +132,8 @@ test.describe('signed out', () => {
 
 test.describe('signed in', () => {
   // One canary per theme on the view that exercises the most theme branching: the month grid's
-  // cells, the day numbers (including out-of-month ones), the Inbox, and all four cards.
+  // cells, the day numbers (including out-of-month ones), the Inbox, and a card in each place
+  // (the Occurrence is scrolled out of sight in its short cell).
   for (const theme of ['cork', 'brutal', 'glass'] as Theme[]) {
     test(`board calendar (${theme})`, async ({ page }) => {
       await openBoard(page, theme, 'calendar')
