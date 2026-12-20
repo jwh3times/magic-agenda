@@ -539,14 +539,40 @@ describe('mobile layout', () => {
       expect(header()).toHaveTextContent(/^Inbox$/)
       expect(header().querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
     }
-    // The chevron is the header's second icon; it points another way once the Inbox collapses.
-    const chevron = () => header().querySelectorAll('svg')[1].innerHTML
     drawsOnlyIcons() // open
-    const open = chevron()
     await user.click(header())
     expect(screen.queryByText('Renew passport')).not.toBeInTheDocument()
     drawsOnlyIcons() // collapsed
-    expect(chevron()).not.toBe(open)
+  })
+
+  // The chevron's direction is hidden from assistive technology, so the header says it instead: on
+  // a phone it is a toggle that reports whether the Inbox is open, and the keyboard works it.
+  test('the phone Inbox header is a toggle that reports and changes whether the Inbox is open', async () => {
+    stubMobile()
+    const user = userEvent.setup()
+    renderBoard()
+    await user.click(screen.getByRole('button', { name: 'Week' }))
+
+    const toggle = within(screen.getByRole('complementary', { name: 'Inbox' })).getByRole(
+      'button',
+      { name: /^Inbox/ },
+    )
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('Renew passport')).not.toBeInTheDocument()
+
+    await user.keyboard(' ')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Renew passport')).toBeInTheDocument()
+  })
+
+  test('the desktop Inbox header is not a toggle', () => {
+    renderBoard()
+    const inbox = screen.getByRole('complementary', { name: 'Inbox' })
+    expect(within(inbox).queryByRole('button', { name: /^Inbox/ })).not.toBeInTheDocument()
   })
 
   // ——— the install suggestion (#568) ———

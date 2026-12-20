@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { Icon } from './Icon'
 import { useTheme } from '../theme/ThemeProvider'
 import { inboxChrome } from '../theme/chrome'
@@ -26,6 +26,22 @@ export function Inbox({ tasks }: InboxProps) {
   // a collapse toggle so the week can take the whole screen when wanted. The phone Calendar has no
   // docked Inbox: it is a tab of that view's panel.
   const showBody = !isMobile || !collapsed
+  const toggle = () => setCollapsed((v) => !v)
+  // The chevron is decorative, so on a phone the header is a toggle that reports whether the Inbox
+  // is open, and the keyboard works it as it would a button (#805).
+  const toggleProps = isMobile
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-expanded': !collapsed,
+        onClick: toggle,
+        onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return
+          e.preventDefault()
+          toggle()
+        },
+      }
+    : {}
 
   return (
     <aside
@@ -37,7 +53,7 @@ export function Inbox({ tasks }: InboxProps) {
     >
       <div
         style={{ ...c.inboxHead, ...(isMobile && { cursor: 'pointer', paddingBottom: 10 }) }}
-        onClick={isMobile ? () => setCollapsed((v) => !v) : undefined}
+        {...toggleProps}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="inbox" size={15} />

@@ -44,6 +44,15 @@ export function SearchFilterBar({
     fontFamily: conf.ui,
     fontSize: isMobile ? 16 : 13, // <16px makes iOS Safari zoom in on focus
   }
+  // Pinned, Assigned to me and Select: an icon beside the name (#802, #805).
+  const toggleButton: CSSProperties = {
+    ...control,
+    cursor: 'pointer',
+    fontWeight: 700,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 5,
+  }
   const active = isFilterActive(query)
 
   return (
@@ -107,12 +116,7 @@ export function SearchFilterBar({
         aria-label={query.pinned ? 'Show all tasks' : 'Show pinned only'}
         onClick={() => onChange({ ...query, pinned: !query.pinned })}
         style={{
-          ...control,
-          cursor: 'pointer',
-          fontWeight: 700,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 5,
+          ...toggleButton,
           ...(query.pinned ? chrome.toggledOn : {}),
         }}
       >
@@ -128,12 +132,7 @@ export function SearchFilterBar({
             onChange({ ...query, assignedTo: query.assignedTo === null ? mine : null })
           }
           style={{
-            ...control,
-            cursor: 'pointer',
-            fontWeight: 700,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
+            ...toggleButton,
             ...(query.assignedTo !== null ? chrome.toggledOn : {}),
           }}
         >
@@ -147,12 +146,7 @@ export function SearchFilterBar({
           aria-pressed={selecting}
           onClick={onToggleSelect}
           style={{
-            ...control,
-            cursor: 'pointer',
-            fontWeight: 700,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
+            ...toggleButton,
             ...(selecting ? chrome.toggledOn : {}),
           }}
         >
