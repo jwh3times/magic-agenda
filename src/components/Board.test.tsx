@@ -1244,8 +1244,14 @@ describe('the repeat badge marks Occurrences of a Recurring Series', () => {
     "%s view badges an Occurrence's card as repeating, and no other card",
     (view) => {
       render(<Harness initialView={view} seed={seed} />)
-      expect(within(card('Water the plants')).getByText('Repeats')).toBeInTheDocument()
+      const occurrence = within(card('Water the plants'))
+      // Visible, not merely present: a hidden style of `display: none` would take the text out of
+      // the accessibility tree too, which jsdom's queries do not notice.
+      expect(occurrence.getByText('Repeats')).toBeVisible()
+      // The tooltip names the icon for pointer users.
+      expect(occurrence.getByTitle('Repeats')).toBeInTheDocument()
       expect(within(card('Return the library book')).queryByText('Repeats')).toBeNull()
+      expect(within(card('Return the library book')).queryByTitle('Repeats')).toBeNull()
     },
   )
 
