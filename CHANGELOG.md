@@ -13,6 +13,23 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.4] - 2026-12-20
+
+### Fixed
+
+- **The desktop toolbar no longer cuts off the month and Today in a narrow window (#807).** From
+  just above phone width up to about 1,100px, the first row of the desktop toolbar ran past the
+  header, so the month or week label was clipped and Today, and sometimes the arrows, were out of
+  reach, in every Theme, in Calendar and Week. The row now wraps instead: the date controls move to
+  a second line, joined by the View buttons in the narrowest windows. Wider windows look as before.
+
+### Internal
+
+- `smoke.spec.ts` gains a `desktop-width board` block: each Theme at 761px, the narrowest desktop
+  width, and each View at 768px, checking that no layer of the Board overflows and that every
+  toolbar control is wholly in view. The phone-width checks' `openBoard` and `expectNoOverflow`
+  helpers move to module scope so both blocks share them.
+
 ## [1.20.3] - 2026-12-20
 
 ### Changed
@@ -7452,7 +7469,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.3...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.4...HEAD
+[1.20.4]: https://github.com/jwh3times/magic-agenda/compare/v1.20.3...v1.20.4
 [1.20.3]: https://github.com/jwh3times/magic-agenda/compare/v1.20.2...v1.20.3
 [1.20.2]: https://github.com/jwh3times/magic-agenda/compare/v1.20.1...v1.20.2
 [1.20.1]: https://github.com/jwh3times/magic-agenda/compare/v1.20.0...v1.20.1
