@@ -340,6 +340,16 @@ height. The Board switcher's `select` and `field` styles keep 16px text (iOS zoo
 `colorScheme: 'dark'`, so the native option list is light on dark in every theme. Its options also
 carry a solid background, because glass's toolbar is translucent.
 
+**The desktop toolbar's first row wraps; it must never clip (#807).** The logo, Board switcher,
+View switcher and date controls need about 1,100px on one line. Below that the row wraps: the date
+controls move to a second line, joined there by the View switcher below about 900px, while Settings,
+New task and Sign out keep the line the header's own wrap already gave them. The row used to be a
+`nowrap` line with `minWidth: 0`, which let it shrink below its content: from the phone breakpoint
+to about 1,100px the month and Today were cut off inside the header, and the page never grew wider,
+so no document-width check could see it. `smoke.spec.ts` (`desktop-width board`) measures the
+shell's layers and keeps every toolbar control in view, for each Theme at 761px, the narrowest
+desktop width, and each View at 768px.
+
 **Every `<select>` draws its own chevron through `chevronSelect` in `src/theme/selectChevron.ts`
 (#484).** It sets `appearance: none` and layers an inline-SVG chevron, in the control's own text
 colour, over the control's fill, so the arrow meets the same contrast as its text. The element stays

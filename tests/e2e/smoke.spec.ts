@@ -463,6 +463,41 @@ test.describe('landing preview height', () => {
   }
 })
 
+/** Seeds the Board, opens it, and waits for the toolbar and its fonts, so a measurement is final. */
+async function openBoard(page: Page, seed: Parameters<typeof seedBoard>[0]) {
+  await seedBoard(seed)
+  await page.goto('/')
+  await page.getByRole('button', { name: '+ New task' }).waitFor()
+  await page.getByRole('combobox', { name: 'Board' }).waitFor()
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+}
+
+/**
+ * Not the document's width, which the public-route checks use: `.app-root` is `overflow: hidden`,
+ * so the Board clips anything too wide and the document can never report it. Each of the shell's
+ * layers is measured instead, skipping the absolutely placed glass blobs, which overhang on purpose.
+ * A scroller inside a layer (the month grid, the kanban columns) keeps its overflow to itself.
+ */
+async function expectNoOverflow(page: Page, what: string) {
+  const { widest, available } = await page.evaluate(() => {
+    const root = document.querySelector('.app-root')
+    if (!root) throw new Error('the board shell did not render')
+    const layers = [...root.children].filter((el) =>
+      ['static', 'relative'].includes(getComputedStyle(el).position),
+    )
+    const edges = layers.map((el) => {
+      const { left, right } = el.getBoundingClientRect()
+      return Math.max(right, left + el.scrollWidth)
+    })
+    return { widest: Math.max(...edges), available: root.clientWidth }
+  })
+  expect(widest, `${what} is ${widest - available}px wider than the viewport.`).toBeLessThanOrEqual(
+    available,
+  )
+}
+
 /**
  * The signed-in Board at phone width (#564). The public routes above say nothing about it, and it
  * is where the phone controls live: jsdom has no layout engine, so only here can a header that takes
@@ -476,16 +511,6 @@ test.describe('phone-width board', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('ma-install-banner-dismissed', '1'))
   })
-
-  async function openBoard(page: Page, seed: Parameters<typeof seedBoard>[0]) {
-    await seedBoard(seed)
-    await page.goto('/')
-    await page.getByRole('button', { name: '+ New task' }).waitFor()
-    await page.getByRole('combobox', { name: 'Board' }).waitFor()
-    await page.evaluate(async () => {
-      await document.fonts.ready
-    })
-  }
 
   /** More Tasks on the seeded day, then a reload so the panel shows them. */
   async function addTasksToday(page: Page, count: number) {
@@ -505,31 +530,6 @@ test.describe('phone-width board', () => {
     if (error) throw new Error(`adding tasks failed: ${error.message}`)
     await page.reload()
     await page.getByRole('button', { name: '+ New task' }).waitFor()
-  }
-
-  /**
-   * Not the document's width, which the checks above use: `.app-root` is `overflow: hidden`, so the
-   * Board clips anything too wide and the document can never report it. Each of the shell's layers
-   * is measured instead, skipping the absolutely placed glass blobs, which overhang on purpose. A
-   * scroller inside a layer (the month grid, the kanban columns) keeps its overflow to itself.
-   */
-  async function expectNoOverflow(page: Page, what: string) {
-    const { widest, available } = await page.evaluate(() => {
-      const root = document.querySelector('.app-root')
-      if (!root) throw new Error('the board shell did not render')
-      const layers = [...root.children].filter((el) =>
-        ['static', 'relative'].includes(getComputedStyle(el).position),
-      )
-      const edges = layers.map((el) => {
-        const { left, right } = el.getBoundingClientRect()
-        return Math.max(right, left + el.scrollWidth)
-      })
-      return { widest: Math.max(...edges), available: root.clientWidth }
-    })
-    expect(
-      widest,
-      `${what} is ${widest - available}px wider than the viewport.`,
-    ).toBeLessThanOrEqual(available)
   }
 
   test.describe('at 390×844', () => {
@@ -944,6 +944,81 @@ test.describe('phone-width board', () => {
           (await banner.boundingBox())?.height,
           'a two-digit overdue count pushes the header onto a third row',
         ).toBeLessThanOrEqual(MAX_HEADER_HEIGHT)
+      })
+    }
+  })
+})
+
+/**
+ * The signed-in Board between the phone breakpoint and a wide desktop (#807). The desktop toolbar's
+ * first row is one nowrap line that may shrink, so it never pushed the page wider: it clipped inside
+ * the header instead, hiding the month and Today. The header's own scroll width shows that, so the
+ * shell's layers are measured as at phone width, and each control must also be wholly on screen.
+ */
+test.describe('desktop-width board', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ma-install-banner-dismissed', '1'))
+  })
+
+  /** The widest text a real toolbar plausibly shows, set in place because only its width matters. */
+  async function widenToolbarText(page: Page) {
+    await page.getByRole('combobox', { name: 'Board' }).evaluate((select: HTMLSelectElement) => {
+      const option = select.options[select.selectedIndex]
+      if (option) option.textContent = 'Household chores and errands for the whole family'
+    })
+    const today = page.getByRole('banner').getByRole('button', { name: /^Today/ })
+    if (await today.count()) {
+      await today.evaluate((button) => {
+        button.textContent = 'Today (12)'
+      })
+    }
+  }
+
+  async function expectToolbarInView(page: Page, what: string) {
+    await expectNoOverflow(page, what)
+    const banner = page.getByRole('banner')
+    const names = ['Calendar', 'Week', 'Agenda', 'Kanban', 'Settings', '+ New task', 'Sign out']
+    for (const name of names) {
+      await expect(
+        banner.getByRole('button', { name, exact: true }),
+        `${what}: ${name} is cut off`,
+      ).toBeInViewport({ ratio: 1 })
+    }
+    await expect(banner.getByRole('combobox', { name: 'Board' })).toBeInViewport({ ratio: 1 })
+    if (await banner.getByRole('button', { name: 'Previous' }).count()) {
+      for (const name of ['Previous', 'Next', /^Today/]) {
+        await expect(
+          banner.getByRole('button', { name }),
+          `${what}: ${String(name)} is cut off`,
+        ).toBeInViewport({ ratio: 1 })
+      }
+      // The month or week label, whatever its format: the one element between Previous and Next.
+      const label = banner.locator('button[aria-label="Previous"] + div')
+      await expect(label, `${what}: the date label is cut off`).toBeInViewport({ ratio: 1 })
+    }
+  }
+
+  // 761 px is the narrowest desktop width, where the first row has the least room.
+  test.describe('at 761×700', () => {
+    test.use({ viewport: { width: 761, height: 700 } })
+
+    for (const theme of ['cork', 'brutal', 'glass'] as const) {
+      test(`the ${theme} toolbar keeps every control in view`, async ({ page }) => {
+        await openBoard(page, { theme, view: 'calendar' })
+        await widenToolbarText(page)
+        await expectToolbarInView(page, `The ${theme} toolbar`)
+      })
+    }
+  })
+
+  test.describe('at 768×700', () => {
+    test.use({ viewport: { width: 768, height: 700 } })
+
+    for (const view of ['calendar', 'week', 'agenda', 'kanban'] as const) {
+      test(`the ${view} toolbar keeps every control in view`, async ({ page }) => {
+        await openBoard(page, { view })
+        await widenToolbarText(page)
+        await expectToolbarInView(page, `The ${view} toolbar`)
       })
     }
   })
