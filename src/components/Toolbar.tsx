@@ -205,7 +205,18 @@ export function Toolbar({
 
   return (
     <header style={c.toolbar}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+      {/* Wraps rather than clips (#807): the logo, Board, Views and dates need about 1,100px on
+          one line. Narrower, the dates move to a second line, joined by the Views below ~900px. */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          columnGap: 16,
+          rowGap: 10,
+          minWidth: 0,
+        }}
+      >
         <h1 style={{ margin: 0, flex: 'none' }}>
           {/* Single colour: the toolbar's foreground in each Theme, so no Theme needs a logo. */}
           <MagicAgendaLogo height={40} />

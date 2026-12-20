@@ -49,8 +49,9 @@ Dismissing it writes `ma-install-banner-dismissed` (`src/install/bannerDismissal
 sign-out sweep clears, so it can come back after the next sign-in; that cost was accepted. Installing
 from that tab writes the same key, because "installed from this tab" isn't stored and a reload would
 otherwise suggest it again. The Settings section still falls back to the written steps there (#591).
-The phone visual canaries and the `phone-width board` tests set the key, so they measure the Board
-alone; the phone accessibility scans leave the banner showing, so they cover it.
+The phone visual canaries and the `phone-width board` and `desktop-width board` tests set the key, so
+they measure the Board alone; the phone accessibility scans leave the banner showing, so they cover
+it.
 
 **The words:** the UI says "Install the app", uses "Add to Home Screen" and "Open as Web App" only as
 literal iPhone steps, and never says "PWA". The second is a switch on Safari's Add to Home Screen
