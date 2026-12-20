@@ -13,6 +13,35 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.3] - 2026-12-20
+
+### Changed
+
+- **The last of the board's text glyphs are icons, and the controls they named have real names
+  (#805).** The toolbar's buttons for the previous and next month or week were named only "‹" and
+  "›"; on desktop and phones they are now named and titled "Previous" and "Next", and draw
+  chevrons. The filter bar's bulk toggle is named "Select" (it was "☑ Select"), and the links back
+  from Settings and Admin are named "Board" and "Settings" (they were "← Board" and "← Settings").
+  Each now draws an icon beside its name, as do Settings, Assigned to me, Move up and Move down in
+  Settings → Labels (which gain tooltips), and the drag preview's destination, which no longer
+  starts with "→". The icons are drawn to the brand kit's grid and stroke, in the text colour
+  around them, so they match every Theme.
+
+### Fixed
+
+- **On phones, the Inbox header works from the keyboard and says whether the Inbox is open
+  (#805).** The header that collapses the docked Inbox under the Week was a click target only;
+  it is now a toggle that Enter and Space work, and screen readers hear whether it is expanded.
+  Its collapse arrow is an icon.
+
+### Internal
+
+- Ten icons the brand kit lacks (settings, four arrows, three chevrons, person and select) are
+  drawn in `src/components/iconPaths.ts` and marked as drawn here. `Icon.test.tsx` gains a second
+  glyph scan, failing if ⚙ ‹ › ← ▸ ▾ ↑ ↓ → 👤 or ☑ comes back in the seven components that drew
+  them. The drag preview's destination carries a `drag-destination` test id, which the smoke E2E
+  now finds it by.
+
 ## [1.20.2] - 2026-12-20
 
 ### Added
@@ -7423,7 +7452,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.2...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.3...HEAD
+[1.20.3]: https://github.com/jwh3times/magic-agenda/compare/v1.20.2...v1.20.3
 [1.20.2]: https://github.com/jwh3times/magic-agenda/compare/v1.20.1...v1.20.2
 [1.20.1]: https://github.com/jwh3times/magic-agenda/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/jwh3times/magic-agenda/compare/v1.19.26...v1.20.0
