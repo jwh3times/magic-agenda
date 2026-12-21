@@ -13,6 +13,13 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.11] - 2026-12-21
+
+### Docs
+
+- The verification guide explains how to show that RLS and E2E tests fail without the fix and
+  pass with it, and where to report both results. `/test-prover` skips those suites.
+
 ## [1.20.10] - 2026-12-20
 
 ### Internal
@@ -7524,7 +7531,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.10...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.11...HEAD
+[1.20.11]: https://github.com/jwh3times/magic-agenda/compare/v1.20.10...v1.20.11
 [1.20.10]: https://github.com/jwh3times/magic-agenda/compare/v1.20.9...v1.20.10
 [1.20.9]: https://github.com/jwh3times/magic-agenda/compare/v1.20.8...v1.20.9
 [1.20.8]: https://github.com/jwh3times/magic-agenda/compare/v1.20.7...v1.20.8
