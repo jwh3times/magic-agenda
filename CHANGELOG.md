@@ -13,6 +13,15 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.10] - 2026-12-20
+
+### Internal
+
+- The pull request template's comment explains the link line with `Closes #<issue>` and
+  `Part of #<issue>` instead of `Closes #123`. `/land` reads closing keywords anywhere in a PR's
+  body, comments included, so every PR that kept the comment listed #123, an old merged PR, as a
+  reference the merge would close, and stopped to ask before merging (#822).
+
 ## [1.20.9] - 2026-12-20
 
 ### Internal
@@ -7515,7 +7524,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.9...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.10...HEAD
+[1.20.10]: https://github.com/jwh3times/magic-agenda/compare/v1.20.9...v1.20.10
 [1.20.9]: https://github.com/jwh3times/magic-agenda/compare/v1.20.8...v1.20.9
 [1.20.8]: https://github.com/jwh3times/magic-agenda/compare/v1.20.7...v1.20.8
 [1.20.7]: https://github.com/jwh3times/magic-agenda/compare/v1.20.6...v1.20.7
