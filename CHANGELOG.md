@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.7] - 2026-12-20
+
+### Docs
+
+- The Doc map in `docs/agents/docs.md` now routes more files to the area guide that describes them,
+  so a docs refresh finds the guide without searching (#814): the blocking `<head>` scripts
+  (`public/auth-token-bootstrap.js`, `public/appearance.js`) to `pwa-offline.md`, `auth.md` and
+  `ui.md`; `src/auth/` to `auth.md`; `tests/e2e/` and `scripts/a11y-baseline.ts` to `testing.md`;
+  and `src/lib/useMediaQuery.ts`, the icons and the phone-adapting components to `ui.md`.
+
 ## [1.20.6] - 2026-12-20
 
 ### Changed
@@ -7482,7 +7492,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.6...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.7...HEAD
+[1.20.7]: https://github.com/jwh3times/magic-agenda/compare/v1.20.6...v1.20.7
 [1.20.6]: https://github.com/jwh3times/magic-agenda/compare/v1.20.5...v1.20.6
 [1.20.5]: https://github.com/jwh3times/magic-agenda/compare/v1.20.4...v1.20.5
 [1.20.4]: https://github.com/jwh3times/magic-agenda/compare/v1.20.3...v1.20.4
