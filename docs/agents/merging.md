@@ -64,10 +64,12 @@ ups". What gates a merge and how a version is minted are in
   ([When changing Supabase config](supabase-config.md)). The first one after a CLI bump or a plan
   change can carry lines the PR didn't cause; ask the maintainer before merging an `update` they
   didn't ask for.
-- **Read every issue the PR mentions.** GitHub's closing-keyword parser ignores negation:
-  "not fixed: #404" closed #404, and a PR body reading "this does **not** close #277" closed #277.
-  Write "#277 stays open" or "PR 1 of 2 for #277". Never put fix, close or resolve (any tense)
-  right before an issue number unless the PR closes it.
+- **Read every issue the PR mentions.** Closing keywords count anywhere in the PR body, even
+  inside HTML comments or inline code spans. `closingKeywordRefs` in `land.mjs` scans the whole
+  body. GitHub also reads closing keywords in any commit message that reaches `main`. Negating
+  a keyword won't keep an issue open. In either place, use a placeholder like `Closes #<issue>`
+  for examples or reword the sentence as “#277 stays open”. Put a closing keyword (fix, close
+  or resolve, including their variants) before a real issue number only when you intend to close it.
 
 ## Merging
 
