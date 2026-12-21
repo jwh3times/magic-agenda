@@ -74,6 +74,10 @@ Version computation, the stamp commit, what the `Changelog` check enforces, the 
 
 ## Development flow
 
+**Scope of “Tests are proven” below.** `/test-prover` skips RLS and E2E tests. Follow the
+[manual proof steps](docs/agents/verification.md#tests-that-pass-for-the-wrong-reason) for those
+tests and report the results in the PR body.
+
 <!-- shared:development-flow -->
 
 The flow skills are this repository's binding process for changing code. Read
