@@ -21,10 +21,12 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   functions: `boards.md`; `src/data/recurrence.ts` or `src/data/series.ts`: `recurrence.md`;
   `src/dnd/`: `drag-and-drop.md`; `src/theme/`, `src/data/TodayProvider.tsx`,
   `src/data/DueClockProvider.tsx`, `src/lib/useMediaQuery.ts`, the icons
-  (`src/components/Icon.tsx`, `src/components/iconPaths.ts`), or a phone-adapting component that
-  `ui.md`'s "Responsive layout" section names (in `src/components/`: `Board.tsx`, `Toolbar.tsx`,
-  `BoardSwitcher.tsx`, `WeekView.tsx`, `KanbanView.tsx`, `Inbox.tsx`, `SearchFilterBar.tsx`,
-  `TaskEditor.tsx`, `PhoneCalendar.tsx`): `ui.md`; the blocking `<head>` scripts in `index.html`
+  (`src/components/Icon.tsx`, `src/components/iconPaths.ts`), or a phone-adapting component or
+  page that `ui.md`'s "Responsive layout" section names (in `src/components/`: `Board.tsx`,
+  `Toolbar.tsx`, `BoardSwitcher.tsx`, `WeekView.tsx`, `KanbanView.tsx`, `Inbox.tsx`,
+  `SearchFilterBar.tsx`, `TaskEditor.tsx`, `BulkActionBar.tsx`, `CommandPalette.tsx`,
+  `LabelsSection.tsx`, `ShortcutHelp.tsx`, `landing/BoardPreview.tsx`, `PhoneCalendar.tsx`; in
+  `src/pages/`: `AdminPage.tsx`, `Landing.tsx`, `SettingsPage.tsx`): `ui.md`; the blocking `<head>` scripts in `index.html`
   or the files they load, `public/auth-token-bootstrap.js` and `public/appearance.js`:
   `pwa-offline.md` (what the service worker never caches), plus `auth.md` for
   `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `src/auth/`: `auth.md`; `tests/e2e/`

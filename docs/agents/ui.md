@@ -5,11 +5,14 @@ view module, a theme token, or anything that asks what day it is.
 
 ## Responsive layout branches on `useIsMobile()`, not CSS media queries
 
-Because styles are inline objects (below), media queries cannot reach them. Components that adapt to
-phones (`Board`, `Toolbar`, `BoardSwitcher`, `WeekView`, `KanbanView`, `Inbox`, `SearchFilterBar`,
-`TaskEditor`) call `useIsMobile()` from `src/lib/useMediaQuery.ts` (a reactive `matchMedia` hook;
-breakpoint `MOBILE_QUERY` = 760px) and branch in JSX, spreading overrides onto the chrome styles.
-The hook returns `false` where `matchMedia` is missing, so jsdom tests render the desktop layout
+Because styles are inline objects (below), media queries cannot reach them. Components and pages
+that adapt to phones call `useIsMobile()` from `src/lib/useMediaQuery.ts` (a reactive `matchMedia`
+hook; breakpoint `MOBILE_QUERY` = 760px) and branch in JSX, spreading overrides onto the chrome
+styles: in `src/components/`, `Board`, `Toolbar`, `BoardSwitcher`, `WeekView`, `KanbanView`,
+`Inbox`, `SearchFilterBar`, `TaskEditor`, `BulkActionBar`, `CommandPalette`, `LabelsSection`,
+`ShortcutHelp` and `landing/BoardPreview`; in `src/pages/`, `AdminPage`, `Landing` and
+`SettingsPage`. The hook returns `false` where `matchMedia` is missing. jsdom has one, answering
+against a 1024 px viewport, so `MOBILE_QUERY` is false there and tests render the desktop layout
 unless they stub `matchMedia` (see the mobile block in `Board.test.tsx`). Mobile layouts: a two-row
 toolbar with the controls behind one button (below), a whole-month Calendar with a day and Inbox
 panel (below), vertical Week list, snap-scroll kanban columns, and, under the Week view, a collapsible
