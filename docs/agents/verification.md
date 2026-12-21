@@ -5,6 +5,13 @@ was wrong, or a test that passed while proving nothing.
 
 ## Tests that pass for the wrong reason
 
+- **Prove RLS and E2E tests by hand.** [`/test-prover`](test-proof.md#test-commands) skips
+  `tests/rls/` and `tests/e2e/`, even when those are the only tests added or changed. In a scratch
+  worktree, keep the new tests and revert just the fix to the branch base. Rebuild the app or
+  recreate the local schema as needed, then run the affected tests on the isolated local stack
+  and confirm they fail for the expected reason. Restore the fix, rebuild or recreate as before,
+  and confirm the same tests pass. For preview-only tests, use the base and fixed previews.
+  Report both results in the PR body.
 - **Mutate every clause you claim is load-bearing**, including in tests written minutes earlier.
   Delete it, confirm a test goes red, restore it (with an inverse edit:
   [local runs](local-runs.md#worktrees)). A green suite says nothing about a clause no test can
