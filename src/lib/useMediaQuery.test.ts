@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useMediaQuery, useIsMobile } from './useMediaQuery'
+import { MOBILE_QUERY, useMediaQuery, useIsMobile } from './useMediaQuery'
 
 type Listener = () => void
 
@@ -26,7 +26,15 @@ function stubMatchMedia(initialMatches: boolean) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('useMediaQuery', () => {
-  it('returns false when matchMedia is unavailable (jsdom default)', () => {
+  it('returns false when matchMedia is unavailable', () => {
+    vi.stubGlobal('matchMedia', undefined)
+    const { result } = renderHook(() => useIsMobile())
+    expect(result.current).toBe(false)
+  })
+
+  // jsdom 31.3 has a real matchMedia, answering against a 1024px viewport: the desktop layout.
+  it("gives jsdom's desktop answer by default", () => {
+    expect(window.matchMedia(MOBILE_QUERY).matches).toBe(false)
     const { result } = renderHook(() => useIsMobile())
     expect(result.current).toBe(false)
   })

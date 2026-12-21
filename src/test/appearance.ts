@@ -5,10 +5,12 @@ import source from '../../public/appearance.js?raw'
  * `index.html` runs it before the app: after this, `window.__magicAgendaAppearance` is the module
  * the app reads, and the document root carries its mark.
  *
- * jsdom has no `matchMedia`, so one is installed: `(prefers-color-scheme: dark)` answers
- * `prefersDark`, and `setDevice` changes the answer the way a device switching modes does. Every
- * other query matches nothing. `storage: 'blocked'` replaces `localStorage` with one that throws on
- * every call, as a browser that blocks storage does. Call `uninstallAppearance` in `afterEach`.
+ * jsdom's own `matchMedia` answers every query against a fixed 1024px light viewport, so it is
+ * replaced: `(prefers-color-scheme: dark)` answers `prefersDark`, and `setDevice` changes the
+ * answer the way a device switching modes does. Every other query matches nothing.
+ * `storage: 'blocked'` replaces `localStorage` with one that throws on every call, as a browser
+ * that blocks storage does. Call `uninstallAppearance` in `afterEach`, which puts jsdom's own
+ * `matchMedia` back.
  */
 export function installAppearance({
   stored = null,
@@ -74,11 +76,14 @@ export function installAppearance({
 }
 
 const baselineStorage = globalThis.localStorage
+// jsdom's own `matchMedia`, an accessor on `window`, as it was before any test replaced it.
+const baselineMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia')
 
 /** Undoes `installAppearance`: the module, the root's mark, `matchMedia` and blocked storage. */
 export function uninstallAppearance(): void {
   delete (window as { __magicAgendaAppearance?: unknown }).__magicAgendaAppearance
-  delete (window as { matchMedia?: unknown }).matchMedia
+  if (baselineMatchMedia) Object.defineProperty(window, 'matchMedia', baselineMatchMedia)
+  else delete (window as { matchMedia?: unknown }).matchMedia
   document.documentElement.removeAttribute('data-appearance')
   Object.defineProperty(window, 'localStorage', {
     configurable: true,

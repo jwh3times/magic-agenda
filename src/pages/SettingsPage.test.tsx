@@ -296,7 +296,8 @@ test('a nav jump keeps its choice while the scroll it started is still moving', 
   expect(keyboard).not.toHaveAttribute('aria-current')
 })
 
-// jsdom has no matchMedia, so the tests above render the desktop layout; these stub a phone.
+// jsdom's matchMedia answers against a 1024px viewport, so the tests above render the desktop
+// layout; these stub a phone.
 afterEach(() => vi.unstubAllGlobals())
 
 test('on a phone, there is no section nav: the sections stay one column', async () => {

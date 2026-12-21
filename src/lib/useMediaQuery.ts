@@ -7,7 +7,10 @@ function canMatch(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
 }
 
-/** Reactive `window.matchMedia`. Returns false where matchMedia is unavailable (jsdom). */
+/**
+ * Reactive `window.matchMedia`. Returns false where matchMedia is unavailable. jsdom has one,
+ * answering against a 1024px viewport.
+ */
 export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(
     (onChange: () => void) => {
