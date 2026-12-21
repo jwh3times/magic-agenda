@@ -16,8 +16,8 @@ export interface ViewOption {
  * The one name each Theme and each View goes by in the app's controls: the Settings Theme switcher,
  * the View switcher, the default-view choice, the command palette, the shortcuts help and the
  * landing page's Theme buttons (#800). Each list is in the order those controls show it, and the
- * number keys follow `VIEW_OPTIONS`' order. The landing page's marketing copy spells the same
- * names out in its sentences; change it too if a name ever changes.
+ * number keys follow `VIEW_OPTIONS`' order. When renaming a label, follow the rename checklist
+ * in the `displayNames.ts` bullet of `docs/agents/ui.md` for copies written by hand.
  *
  * Only the labels are shown. The keys are what `user_settings` and the saved View store, and they
  * never change: the `kanban` View is called "Kanban" so it is never confused with the Board it

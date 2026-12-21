@@ -380,16 +380,30 @@ all use it; a new `<select>` should too. A select on a dark surface also needs
   every device; [Client state and realtime sync](state-and-sync.md) records how its column shipped.
 - **`CHARACTER_SHORTCUTS` is the one list** the `?` overlay renders, so the overlay cannot describe a
   key that does nothing.
-- **`src/lib/displayNames.ts` is the one place a Theme or View is named** (#800): Cork,
-  Neon-Brutalist, Aurora-Glass; Calendar, Week, Agenda, Kanban. The Settings Theme switcher, the
-  View switcher, the default-view choice, the palette's commands, the number keys and the `?`
-  overlay's line for them, and the landing page's Theme buttons all read it, so no control can drift
-  to a short name again, as "Neon", "Aurora" and a "Board" View once did. The landing page's
-  sentences (the Theme paragraph, "Four views") spell the names out as copy; change them by hand
-  if a name changes. Only the labels are shown: the keys (`brutal`, `kanban`)
-  are what `user_settings` and the saved View store, and they never change. The full Theme names
-  are too wide for one row at 320 px, so the Theme switcher wraps; a smoke test at that width
-  checks that no name breaks across lines.
+- **`src/lib/displayNames.ts` supplies the Theme and View labels for controls** (#800). The Settings
+  Theme switcher, View switcher, default-view choice, palette commands, number keys, `?` overlay
+  and landing page's Theme buttons all read it. This keeps controls from drifting back to short
+  names like "Neon", "Aurora" and a "Board" View. Only the labels are shown. The keys stored in
+  `user_settings` and the saved View (`brutal`, `kanban`) never change. The Theme switcher wraps
+  at 320 px so the full names fit. A smoke test checks that no name breaks across lines.
+
+  **Rename checklist (#824).** After changing a label, check these hand-written copies.
+
+  - Check the Theme paragraph and “Four views” in `src/pages/Landing.tsx`. In `README.md`, check
+    “Three themes” (which uses nonbreaking hyphens), “Four views” and the project tree’s
+    `components/` line.
+  - For Views, check “Reporting bugs” in `SUPPORT.md` and the lowercase list under “What this is”
+    in `AGENTS.md`. Check the Theme and View entries in `CONTEXT.md` through `/domain-modeling`.
+  - Review the layout descriptions in this guide and the visual test cases in
+    [Testing layers and lint policy](testing.md) for references to the old name.
+  - Check the reference copies in `design/brand-kit/README.md` and
+    `design/brand-kit/campaign/copy.md` when refreshing the kit.
+  - Check label expectations in `src/components/{Board,Toolbar,CommandPalette}.test.tsx`,
+    `src/pages/{Landing,SettingsPage}.test.tsx` and `tests/e2e/smoke.spec.ts`.
+  - Search tracked Markdown and `src/` for the old label, including examples in
+    `src/lib/displayNames.ts`, `src/components/MagicAgendaLogo.tsx` and `src/theme/chrome.ts`.
+    Leave stored keys and historical records such as `CHANGELOG.md` and
+    `docs/specs/2026-07-27-public-landing-page-design.md` intact.
 
 **Quick-add is `src/data/quickAdd.ts`, a pure token grammar with no natural-language dependency.** It
 recognizes one date phrase **at the end of the line only** — `today`, `tomorrow`, a weekday,
