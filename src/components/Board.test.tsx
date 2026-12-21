@@ -492,8 +492,9 @@ test('search hides non-matching tasks live', async () => {
   expect(screen.queryByText('Renew passport')).not.toBeInTheDocument()
 })
 
-// jsdom has no matchMedia, so every other test renders the desktop layout; this one stubs a
-// phone-width match to exercise the mobile branches (stacked layout, collapsible inbox).
+// jsdom's matchMedia answers against a 1024px viewport, so every other test renders the desktop
+// layout; this one stubs a phone-width match to exercise the mobile branches (stacked layout,
+// collapsible inbox).
 describe('mobile layout', () => {
   afterEach(() => vi.unstubAllGlobals())
 

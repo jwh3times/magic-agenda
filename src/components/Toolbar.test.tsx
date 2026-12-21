@@ -44,8 +44,9 @@ test('the toolbar is a banner landmark carrying the page heading', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Magic Agenda' })).toBeInTheDocument()
 })
 
-// jsdom has no matchMedia, so the test above renders the desktop branch. The mobile branch is a
-// separate JSX tree and needs the same treatment or the phone layout keeps failing both rules.
+// jsdom's matchMedia answers against a 1024px viewport, so the test above renders the desktop
+// branch. The mobile branch is a separate JSX tree and needs the same treatment or the phone
+// layout keeps failing both rules.
 const stubMobile = () =>
   vi.stubGlobal(
     'matchMedia',
