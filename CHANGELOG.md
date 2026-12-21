@@ -13,6 +13,17 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.8] - 2026-12-20
+
+### Docs
+
+- `docs/agents/ui.md` now says why tests render the desktop layout: jsdom has a `matchMedia` that
+  answers against a 1024px viewport, so the 760px phone query is false unless a test stubs it. It
+  used to say jsdom has no `matchMedia` (#816).
+- The list of components and pages that call `useIsMobile()` in `docs/agents/ui.md`, and the
+  matching route in the Doc map (`docs/agents/docs.md`), now name all sixteen callers instead of
+  eight (#816).
+
 ## [1.20.7] - 2026-12-20
 
 ### Docs
@@ -7492,7 +7503,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.7...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.8...HEAD
+[1.20.8]: https://github.com/jwh3times/magic-agenda/compare/v1.20.7...v1.20.8
 [1.20.7]: https://github.com/jwh3times/magic-agenda/compare/v1.20.6...v1.20.7
 [1.20.6]: https://github.com/jwh3times/magic-agenda/compare/v1.20.5...v1.20.6
 [1.20.5]: https://github.com/jwh3times/magic-agenda/compare/v1.20.4...v1.20.5
