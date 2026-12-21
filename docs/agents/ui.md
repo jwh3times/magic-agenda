@@ -394,6 +394,8 @@ all use it; a new `<select>` should too. A select on a dark surface also needs
     `components/` line.
   - For Views, check “Reporting bugs” in `SUPPORT.md` and the lowercase list under “What this is”
     in `AGENTS.md`. Check the Theme and View entries in `CONTEXT.md` through `/domain-modeling`.
+  - Review the layout descriptions in this guide and the visual test cases in
+    [Testing layers and lint policy](testing.md) for references to the old name.
   - Check the reference copies in `design/brand-kit/README.md` and
     `design/brand-kit/campaign/copy.md` when refreshing the kit.
   - Check label expectations in `src/components/{Board,Toolbar,CommandPalette}.test.tsx`,
