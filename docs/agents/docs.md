@@ -26,11 +26,11 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `Toolbar.tsx`, `BoardSwitcher.tsx`, `WeekView.tsx`, `KanbanView.tsx`, `Inbox.tsx`,
   `SearchFilterBar.tsx`, `TaskEditor.tsx`, `BulkActionBar.tsx`, `CommandPalette.tsx`,
   `LabelsSection.tsx`, `ShortcutHelp.tsx`, `landing/BoardPreview.tsx`, `PhoneCalendar.tsx`; in
-  `src/pages/`: `AdminPage.tsx`, `Landing.tsx`, `SettingsPage.tsx`): `ui.md`; the blocking `<head>` scripts in `index.html`
-  or the files they load, `public/auth-token-bootstrap.js` and `public/appearance.js`:
-  `pwa-offline.md` (what the service worker never caches), plus `auth.md` for
-  `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `src/auth/`: `auth.md`; `tests/e2e/`
-  or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
+  `src/pages/`: `AdminPage.tsx`, `Landing.tsx`, `SettingsPage.tsx`): `ui.md`; the blocking
+  `<head>` scripts in `index.html` or the files they load, `public/auth-token-bootstrap.js` and
+  `public/appearance.js`: `pwa-offline.md` (what the service worker never caches), plus `auth.md`
+  for `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `src/auth/`: `auth.md`;
+  `tests/e2e/` or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
   `src/data/` (`src/data/useTasks.ts`, `src/data/useSettings.ts`, `src/data/useSyncedTable.ts`,
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
   `src/data/realtime.ts`, `src/data/undo.ts`): `state-and-sync.md`, and for `src/data/snapshot.ts`'s

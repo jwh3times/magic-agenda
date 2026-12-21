@@ -12,7 +12,7 @@ styles: in `src/components/`, `Board`, `Toolbar`, `BoardSwitcher`, `WeekView`, `
 `Inbox`, `SearchFilterBar`, `TaskEditor`, `BulkActionBar`, `CommandPalette`, `LabelsSection`,
 `ShortcutHelp` and `landing/BoardPreview`; in `src/pages/`, `AdminPage`, `Landing` and
 `SettingsPage`. The hook returns `false` where `matchMedia` is missing. jsdom has one, answering
-against a 1024 px viewport, so `MOBILE_QUERY` is false there and tests render the desktop layout
+against a 1024px viewport, so `MOBILE_QUERY` is false there and tests render the desktop layout
 unless they stub `matchMedia` (see the mobile block in `Board.test.tsx`). Mobile layouts: a two-row
 toolbar with the controls behind one button (below), a whole-month Calendar with a day and Inbox
 panel (below), vertical Week list, snap-scroll kanban columns, and, under the Week view, a collapsible
