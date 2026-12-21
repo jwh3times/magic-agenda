@@ -13,6 +13,18 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.9] - 2026-12-20
+
+### Internal
+
+- The Appearance test helper's `uninstallAppearance()` puts jsdom's own `window.matchMedia` back
+  instead of deleting it, so later tests in the same file no longer run without one, which no
+  browser does. A new test checks it (#817).
+- The `useMediaQuery` test for a missing `matchMedia` now removes it, so it covers the hook's
+  guard: it used to pass only because jsdom's real `matchMedia` answers `false` at 1024px. A
+  separate test asserts that desktop default. Test comments no longer say jsdom has no
+  `matchMedia` (#817).
+
 ## [1.20.8] - 2026-12-20
 
 ### Docs
@@ -7503,7 +7515,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.8...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.9...HEAD
+[1.20.9]: https://github.com/jwh3times/magic-agenda/compare/v1.20.8...v1.20.9
 [1.20.8]: https://github.com/jwh3times/magic-agenda/compare/v1.20.7...v1.20.8
 [1.20.7]: https://github.com/jwh3times/magic-agenda/compare/v1.20.6...v1.20.7
 [1.20.6]: https://github.com/jwh3times/magic-agenda/compare/v1.20.5...v1.20.6
