@@ -13,6 +13,13 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.14] - 2026-12-21
+
+### Fixed
+
+- The Theme and View rename checklist now covers hand-written names in support instructions,
+  documentation, marketing copy and tests so a rename can reach them all (#824).
+
 ## [1.20.13] - 2026-12-21
 
 ### Changed
@@ -7543,7 +7550,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.13...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.14...HEAD
+[1.20.14]: https://github.com/jwh3times/magic-agenda/compare/v1.20.13...v1.20.14
 [1.20.13]: https://github.com/jwh3times/magic-agenda/compare/v1.20.12...v1.20.13
 [1.20.12]: https://github.com/jwh3times/magic-agenda/compare/v1.20.11...v1.20.12
 [1.20.11]: https://github.com/jwh3times/magic-agenda/compare/v1.20.10...v1.20.11
