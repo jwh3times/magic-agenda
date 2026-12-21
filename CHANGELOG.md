@@ -13,6 +13,13 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.15] - 2026-12-21
+
+### Changed
+
+- The merge guide now explains how to quote closing keywords in PR descriptions and commit
+  messages without accidentally closing an issue (#831).
+
 ## [1.20.14] - 2026-12-21
 
 ### Fixed
@@ -7550,7 +7557,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.14...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.15...HEAD
+[1.20.15]: https://github.com/jwh3times/magic-agenda/compare/v1.20.14...v1.20.15
 [1.20.14]: https://github.com/jwh3times/magic-agenda/compare/v1.20.13...v1.20.14
 [1.20.13]: https://github.com/jwh3times/magic-agenda/compare/v1.20.12...v1.20.13
 [1.20.12]: https://github.com/jwh3times/magic-agenda/compare/v1.20.11...v1.20.12
