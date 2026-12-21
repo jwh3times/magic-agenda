@@ -1,8 +1,8 @@
 Closes #
 
 <!-- Thanks for contributing! Keep PRs focused and small where possible.
-     Keep the issue link above as the first line: `Closes #123` when this finishes the issue,
-     `Part of #123` when it is one slice of a spec that stays open. -->
+     Keep the issue link above as the first line: `Closes #<issue>` when this finishes the issue,
+     `Part of #<issue>` when it is one slice of a spec that stays open. -->
 
 ## Summary
 
