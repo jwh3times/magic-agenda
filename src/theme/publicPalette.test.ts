@@ -11,6 +11,7 @@ import STYLESHEET from '../index.css?raw'
 const PUBLIC_SOURCES = import.meta.glob<string>(
   [
     '../pages/authChrome.ts',
+    '../pages/AuthCard.tsx',
     '../pages/Landing.tsx',
     '../pages/Login.tsx',
     '../pages/AuthCallback.tsx',
@@ -50,7 +51,7 @@ function colourLiterals(source: string): string[] {
 describe('the public pages take their colours from the palette', () => {
   // A glob that matches nothing is silent, so a renamed page would drop out of the check unseen.
   it('finds every file it is meant to check', () => {
-    expect(Object.keys(PUBLIC_SOURCES)).toHaveLength(14)
+    expect(Object.keys(PUBLIC_SOURCES)).toHaveLength(15)
   })
 
   it.each(Object.entries(PUBLIC_SOURCES))('%s writes no colour of its own', (_file, source) => {

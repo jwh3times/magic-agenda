@@ -1,12 +1,11 @@
-import { AppearanceCorner } from '../components/AppearanceMenu'
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useTokenRedemption } from '../auth/redemption'
 import { Spinner } from '../components/Spinner'
 import { usePublicPalette } from '../theme/publicPalette'
-import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
-import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
+import { authChrome } from './authChrome'
+import { AuthCard } from './AuthCard'
 
 /**
  * Signup-confirmation landing. The emailed link carries ?token_hash=…&type=signup, redeemed
@@ -34,69 +33,45 @@ export function AuthConfirm() {
 
   if (redemption.status === 'refused') {
     return (
-      <div style={chrome.page}>
-        <AppearanceCorner />
-        <main style={chrome.card}>
-          <h1 style={{ margin: '0 0 6px' }}>
-            <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-          </h1>
-          <p
-            style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}
-          >
-            {redemption.hadToken
-              ? 'You’re already signed in, so this confirmation link wasn’t used.'
-              : 'You’re already signed in.'}
-          </p>
-          <Link to="/" style={chrome.link}>
-            Back to your board
-          </Link>
-        </main>
-      </div>
+      <AuthCard>
+        <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
+          {redemption.hadToken
+            ? 'You’re already signed in, so this confirmation link wasn’t used.'
+            : 'You’re already signed in.'}
+        </p>
+        <Link to="/" style={chrome.link}>
+          Back to your board
+        </Link>
+      </AuthCard>
     )
   }
 
   // A link that could not be checked is not a link that expired — #131.
   if (redemption.failure?.reason === 'offline') {
     return (
-      <div style={chrome.page}>
-        <AppearanceCorner />
-        <main style={chrome.card}>
-          <h1 style={{ margin: '0 0 6px' }}>
-            <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-          </h1>
-          <p
-            style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}
-          >
-            Couldn’t reach the server to confirm your account. Check your connection and open the
-            link again — it hasn’t been used.
-          </p>
-          <Link to="/login" style={chrome.link}>
-            Back to sign in
-          </Link>
-        </main>
-      </div>
+      <AuthCard>
+        <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
+          Couldn’t reach the server to confirm your account. Check your connection and open the link
+          again — it hasn’t been used.
+        </p>
+        <Link to="/login" style={chrome.link}>
+          Back to sign in
+        </Link>
+      </AuthCard>
     )
   }
 
   if (redemption.status === 'failed' || (!session && !redemption.hadToken)) {
     return (
-      <div style={chrome.page}>
-        <AppearanceCorner />
-        <main style={chrome.card}>
-          <h1 style={{ margin: '0 0 6px' }}>
-            <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-          </h1>
-          <p
-            style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}
-          >
-            This confirmation link is invalid or has expired. Try signing in — if your account is
-            already confirmed it will work; otherwise sign up again for a fresh link.
-          </p>
-          <Link to="/login" style={chrome.link}>
-            Back to sign in
-          </Link>
-        </main>
-      </div>
+      <AuthCard>
+        <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
+          This confirmation link is invalid or has expired. Try signing in — if your account is
+          already confirmed it will work; otherwise sign up again for a fresh link.
+        </p>
+        <Link to="/login" style={chrome.link}>
+          Back to sign in
+        </Link>
+      </AuthCard>
     )
   }
 

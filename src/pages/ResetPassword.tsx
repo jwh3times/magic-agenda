@@ -1,4 +1,3 @@
-import { AppearanceCorner } from '../components/AppearanceMenu'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
@@ -6,8 +5,8 @@ import { useTokenRedemption } from '../auth/redemption'
 import { MIN_PASSWORD, PASSWORD_RULE } from '../auth/passwordPolicy'
 import { Spinner } from '../components/Spinner'
 import { usePublicPalette } from '../theme/publicPalette'
-import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
-import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
+import { authChrome } from './authChrome'
+import { AuthCard } from './AuthCard'
 
 /**
  * Password-recovery landing page. The emailed link carries ?token_hash=…&type=recovery, redeemed
@@ -68,58 +67,52 @@ export function ResetPassword() {
 
   if (showForm) {
     return (
-      <div style={chrome.page}>
-        <AppearanceCorner />
-        <main style={chrome.card}>
-          <h1 style={{ margin: '0 0 6px' }}>
-            <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-          </h1>
-          <p style={{ margin: '0 0 22px', color: palette.mutedText, fontSize: 14 }}>
-            {firstPassword
-              ? 'Your email is confirmed. Choose a password for your account.'
-              : 'Choose a new password for your account.'}
-          </p>
-          <form
-            onSubmit={(event) => void submit(event)}
-            style={{ display: 'flex', flexDirection: 'column', gap: 11 }}
+      <AuthCard>
+        <p style={{ margin: '0 0 22px', color: palette.mutedText, fontSize: 14 }}>
+          {firstPassword
+            ? 'Your email is confirmed. Choose a password for your account.'
+            : 'Choose a new password for your account.'}
+        </p>
+        <form
+          onSubmit={(event) => void submit(event)}
+          style={{ display: 'flex', flexDirection: 'column', gap: 11 }}
+        >
+          <input
+            type="password"
+            required
+            minLength={MIN_PASSWORD}
+            placeholder={firstPassword ? 'Password' : 'New password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={chrome.field}
+          />
+          <input
+            type="password"
+            required
+            placeholder={firstPassword ? 'Confirm password' : 'Confirm new password'}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            style={chrome.field}
+          />
+          <div style={{ fontSize: 12, color: palette.mutedText, lineHeight: 1.4 }}>
+            {PASSWORD_RULE}
+          </div>
+          {error && (
+            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
+          )}
+          <button
+            type="submit"
+            disabled={busy}
+            style={{
+              ...chrome.submit,
+              cursor: busy ? 'default' : 'pointer',
+              opacity: busy ? 0.6 : 1,
+            }}
           >
-            <input
-              type="password"
-              required
-              minLength={MIN_PASSWORD}
-              placeholder={firstPassword ? 'Password' : 'New password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={chrome.field}
-            />
-            <input
-              type="password"
-              required
-              placeholder={firstPassword ? 'Confirm password' : 'Confirm new password'}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              style={chrome.field}
-            />
-            <div style={{ fontSize: 12, color: palette.mutedText, lineHeight: 1.4 }}>
-              {PASSWORD_RULE}
-            </div>
-            {error && (
-              <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
-            )}
-            <button
-              type="submit"
-              disabled={busy}
-              style={{
-                ...chrome.submit,
-                cursor: busy ? 'default' : 'pointer',
-                opacity: busy ? 0.6 : 1,
-              }}
-            >
-              {busy ? 'Please wait…' : firstPassword ? 'Set password' : 'Set new password'}
-            </button>
-          </form>
-        </main>
-      </div>
+            {busy ? 'Please wait…' : firstPassword ? 'Set password' : 'Set new password'}
+          </button>
+        </form>
+      </AuthCard>
     )
   }
 
@@ -128,24 +121,16 @@ export function ResetPassword() {
   // wasn't used" was a real wrong claim before the guard moved into `redeemDecision`.
   if (redemption.status === 'refused') {
     return (
-      <div style={chrome.page}>
-        <AppearanceCorner />
-        <main style={chrome.card}>
-          <h1 style={{ margin: '0 0 6px' }}>
-            <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-          </h1>
-          <p
-            style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}
-          >
-            {redemption.hadToken
-              ? 'You’re already signed in, so this reset link wasn’t used. To reset a password, sign out first and request a new link.'
-              : 'You’re already signed in. To reset your password, sign out first and request a new link.'}
-          </p>
-          <Link to="/" style={chrome.link}>
-            Back to your board
-          </Link>
-        </main>
-      </div>
+      <AuthCard>
+        <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
+          {redemption.hadToken
+            ? 'You’re already signed in, so this reset link wasn’t used. To reset a password, sign out first and request a new link.'
+            : 'You’re already signed in. To reset your password, sign out first and request a new link.'}
+        </p>
+        <Link to="/" style={chrome.link}>
+          Back to your board
+        </Link>
+      </AuthCard>
     )
   }
 
@@ -160,41 +145,26 @@ export function ResetPassword() {
   // would send a user with a perfectly good link off to request another one.
   if (redemption.failure?.reason === 'offline') {
     return (
-      <div style={chrome.page}>
-        <AppearanceCorner />
-        <main style={chrome.card}>
-          <h1 style={{ margin: '0 0 6px' }}>
-            <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-          </h1>
-          <p
-            style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}
-          >
-            Couldn’t reach the server to check your reset link. Check your connection and open the
-            link again — it hasn’t been used.
-          </p>
-          <Link to="/login" style={chrome.link}>
-            Back to sign in
-          </Link>
-        </main>
-      </div>
-    )
-  }
-
-  return (
-    <div style={chrome.page}>
-      <AppearanceCorner />
-      <main style={chrome.card}>
-        <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-        </h1>
+      <AuthCard>
         <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
-          This password reset link is invalid or has expired. Request a new one from the sign-in
-          page.
+          Couldn’t reach the server to check your reset link. Check your connection and open the
+          link again — it hasn’t been used.
         </p>
         <Link to="/login" style={chrome.link}>
           Back to sign in
         </Link>
-      </main>
-    </div>
+      </AuthCard>
+    )
+  }
+
+  return (
+    <AuthCard>
+      <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: palette.mutedText }}>
+        This password reset link is invalid or has expired. Request a new one from the sign-in page.
+      </p>
+      <Link to="/login" style={chrome.link}>
+        Back to sign in
+      </Link>
+    </AuthCard>
   )
 }

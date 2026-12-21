@@ -3,7 +3,7 @@ import { useAppearance, type ResolvedAppearance } from './appearance'
 /**
  * The public-page palette: every colour the pages outside a Board draw with (#801). Those pages
  * are Landing, Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage,
- * Privacy, Terms and the two-factor challenge, plus the shared pieces they use (`authChrome`,
+ * Privacy, Terms and the two-factor challenge, plus the shared pieces they use (`AuthCard`, `authChrome`,
  * `LegalLayout`, `Spinner`). BoardPage, Settings and Admin follow the Account's Theme instead
  * (`themeConf`). One piece crosses over: `Spinner` is also the loading screen of BoardPage,
  * Settings and Admin, shown before the Account's Theme has loaded, so it follows Appearance there

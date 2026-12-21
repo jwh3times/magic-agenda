@@ -3,11 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { throwawayPassword } from '../auth/passwordPolicy'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '../auth/TurnstileWidget'
-import { AppearanceCorner } from '../components/AppearanceMenu'
-import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
+import { AuthCard } from './AuthCard'
 import { ContinueWithGoogle } from '../components/GoogleBrand'
 import { usePublicPalette } from '../theme/publicPalette'
-import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
+import { authChrome } from './authChrome'
 
 type Mode = 'signin' | 'signup' | 'forgot'
 
@@ -104,146 +103,140 @@ export function Login() {
   }
 
   return (
-    <div style={chrome.page}>
-      <AppearanceCorner />
-      <main style={chrome.card}>
-        <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-        </h1>
-        <p style={{ margin: '0 0 22px', color: palette.mutedText, fontSize: 14 }}>
-          {mode === 'signin'
-            ? 'Welcome back — sign in to your board.'
-            : mode === 'signup'
-              ? 'Create your account.'
-              : 'Enter your email and we’ll send you a reset link.'}
-        </p>
+    <AuthCard>
+      <p style={{ margin: '0 0 22px', color: palette.mutedText, fontSize: 14 }}>
+        {mode === 'signin'
+          ? 'Welcome back — sign in to your board.'
+          : mode === 'signup'
+            ? 'Create your account.'
+            : 'Enter your email and we’ll send you a reset link.'}
+      </p>
 
-        {mode !== 'forgot' && (
-          <>
-            <ContinueWithGoogle borderColor={palette.controlBorder} onClick={() => void google()} />
+      {mode !== 'forgot' && (
+        <>
+          <ContinueWithGoogle borderColor={palette.controlBorder} onClick={() => void google()} />
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0' }}>
-              <div style={{ flex: 1, height: 1, background: palette.divider }} />
-              <span style={{ fontSize: 12, color: palette.mutedText }}>or</span>
-              <div style={{ flex: 1, height: 1, background: palette.divider }} />
-            </div>
-          </>
-        )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0' }}>
+            <div style={{ flex: 1, height: 1, background: palette.divider }} />
+            <span style={{ fontSize: 12, color: palette.mutedText }}>or</span>
+            <div style={{ flex: 1, height: 1, background: palette.divider }} />
+          </div>
+        </>
+      )}
 
-        <form
-          onSubmit={(event) => void submit(event)}
-          style={{ display: 'flex', flexDirection: 'column', gap: 11 }}
-        >
+      <form
+        onSubmit={(event) => void submit(event)}
+        style={{ display: 'flex', flexDirection: 'column', gap: 11 }}
+      >
+        <input
+          type="email"
+          required
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={chrome.field}
+        />
+        {mode === 'signin' && (
           <input
-            type="email"
+            type="password"
             required
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             style={chrome.field}
           />
-          {mode === 'signin' && (
-            <input
-              type="password"
-              required
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={chrome.field}
-            />
-          )}
-          {mode === 'signup' && (
-            <div style={{ fontSize: 12, color: palette.mutedText, lineHeight: 1.4 }}>
-              We’ll email you a confirmation link. You’ll choose your password after you open it.
-            </div>
-          )}
+        )}
+        {mode === 'signup' && (
+          <div style={{ fontSize: 12, color: palette.mutedText, lineHeight: 1.4 }}>
+            We’ll email you a confirmation link. You’ll choose your password after you open it.
+          </div>
+        )}
 
-          {mode === 'signin' && (
-            <button
-              type="button"
-              onClick={() => {
-                changeMode('forgot')
-              }}
-              style={{ ...chrome.linkBtn, alignSelf: 'flex-end', fontSize: 12 }}
-            >
-              Forgot password?
-            </button>
-          )}
-
-          {accountDeleted && (
-            <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>
-              Your account and all of its data have been deleted. Thanks for trying Magic Agenda.
-            </div>
-          )}
-          <TurnstileWidget ref={captchaRef} onToken={captchaTokenChanged} onError={captchaFailed} />
-          {captchaError && (
-            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>
-              {captchaError}
-            </div>
-          )}
-          {error && (
-            <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
-          )}
-          {notice && (
-            <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>{notice}</div>
-          )}
-
+        {mode === 'signin' && (
           <button
-            type="submit"
-            disabled={submitDisabled}
-            style={{
-              ...chrome.submit,
-              cursor: submitDisabled ? 'default' : 'pointer',
-              opacity: submitDisabled ? 0.6 : 1,
+            type="button"
+            onClick={() => {
+              changeMode('forgot')
             }}
+            style={{ ...chrome.linkBtn, alignSelf: 'flex-end', fontSize: 12 }}
           >
-            {busy
-              ? 'Please wait…'
-              : mode === 'signin'
-                ? 'Sign in'
-                : mode === 'signup'
-                  ? 'Create account'
-                  : 'Send reset link'}
+            Forgot password?
           </button>
-        </form>
+        )}
 
-        <div style={{ marginTop: 18, fontSize: 13, color: palette.mutedText, textAlign: 'center' }}>
-          {mode === 'forgot' ? (
+        {accountDeleted && (
+          <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>
+            Your account and all of its data have been deleted. Thanks for trying Magic Agenda.
+          </div>
+        )}
+        <TurnstileWidget ref={captchaRef} onToken={captchaTokenChanged} onError={captchaFailed} />
+        {captchaError && (
+          <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>
+            {captchaError}
+          </div>
+        )}
+        {error && (
+          <div style={{ color: palette.errorFg, fontSize: 13, lineHeight: 1.4 }}>{error}</div>
+        )}
+        {notice && (
+          <div style={{ color: palette.successFg, fontSize: 13, lineHeight: 1.4 }}>{notice}</div>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitDisabled}
+          style={{
+            ...chrome.submit,
+            cursor: submitDisabled ? 'default' : 'pointer',
+            opacity: submitDisabled ? 0.6 : 1,
+          }}
+        >
+          {busy
+            ? 'Please wait…'
+            : mode === 'signin'
+              ? 'Sign in'
+              : mode === 'signup'
+                ? 'Create account'
+                : 'Send reset link'}
+        </button>
+      </form>
+
+      <div style={{ marginTop: 18, fontSize: 13, color: palette.mutedText, textAlign: 'center' }}>
+        {mode === 'forgot' ? (
+          <button
+            type="button"
+            onClick={() => {
+              changeMode('signin')
+            }}
+            style={chrome.linkBtn}
+          >
+            Back to sign in
+          </button>
+        ) : (
+          <>
+            {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
             <button
               type="button"
               onClick={() => {
-                changeMode('signin')
+                changeMode(mode === 'signin' ? 'signup' : 'signin')
               }}
               style={chrome.linkBtn}
             >
-              Back to sign in
+              {mode === 'signin' ? 'Sign up' : 'Sign in'}
             </button>
-          ) : (
-            <>
-              {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
-              <button
-                type="button"
-                onClick={() => {
-                  changeMode(mode === 'signin' ? 'signup' : 'signin')
-                }}
-                style={chrome.linkBtn}
-              >
-                {mode === 'signin' ? 'Sign up' : 'Sign in'}
-              </button>
-            </>
-          )}
-        </div>
+          </>
+        )}
+      </div>
 
-        <div style={{ marginTop: 14, fontSize: 12, color: palette.mutedText, textAlign: 'center' }}>
-          <Link to="/privacy" style={{ color: 'inherit' }}>
-            Privacy
-          </Link>{' '}
-          ·{' '}
-          <Link to="/terms" style={{ color: 'inherit' }}>
-            Terms
-          </Link>
-        </div>
-      </main>
-    </div>
+      <div style={{ marginTop: 14, fontSize: 12, color: palette.mutedText, textAlign: 'center' }}>
+        <Link to="/privacy" style={{ color: 'inherit' }}>
+          Privacy
+        </Link>{' '}
+        ·{' '}
+        <Link to="/terms" style={{ color: 'inherit' }}>
+          Terms
+        </Link>
+      </div>
+    </AuthCard>
   )
 }
