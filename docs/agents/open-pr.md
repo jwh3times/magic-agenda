@@ -19,7 +19,10 @@ All from the repository root, in order; together they cover the required `Format
 - `node scripts/check-skills.mjs`
 - only when `scripts/` or `public/appearance.js` changed:
   `npm run test:scripts` (the `node:test` suites, as the `Agents` job runs them)
-- only when `src/`, `tests/`, `scripts/`, `vite.config.ts` or `package.json` changed: `npm test`
-  (the required `Test` check)
+- only when `src/`, `tests/`, `scripts/`, `vite.config.ts`, `package.json`, `public/_headers`,
+  `public/auth-token-bootstrap.js`, `public/appearance.js`, `.github/workflows/`,
+  `supabase/config.toml` or `supabase/reviewed-functions.json` changed: `npm test` (the required
+  `Test` check; besides its config, `vite.config.ts`, the paths outside `src/`, `tests/` and
+  `scripts/` are files its tests read)
 
 `Build` (vite), `Functions` (Deno), `RLS`, `E2E`, `Config` and CodeQL run in CI only.
