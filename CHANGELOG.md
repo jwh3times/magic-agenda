@@ -13,6 +13,14 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.16] - 2026-12-22
+
+### Changed
+
+- Sign-in, account confirmation, password reset, two-factor verification, Board invitations
+  and Daily Agenda unsubscribe now use the same card to keep the layout, logo and Appearance
+  control consistent across all six screens (#811).
+
 ## [1.20.15] - 2026-12-21
 
 ### Changed
@@ -7557,7 +7565,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.15...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.16...HEAD
+[1.20.16]: https://github.com/jwh3times/magic-agenda/compare/v1.20.15...v1.20.16
 [1.20.15]: https://github.com/jwh3times/magic-agenda/compare/v1.20.14...v1.20.15
 [1.20.14]: https://github.com/jwh3times/magic-agenda/compare/v1.20.13...v1.20.14
 [1.20.13]: https://github.com/jwh3times/magic-agenda/compare/v1.20.12...v1.20.13
