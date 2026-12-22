@@ -20,6 +20,6 @@ All from the repository root, in order; together they cover the required `Format
 - only when `scripts/` or `public/appearance.js` changed:
   `npm run test:scripts` (the `node:test` suites, as the `Agents` job runs them)
 - only when `src/`, `tests/`, `scripts/`, `vite.config.ts` or `package.json` changed: `npm test`
-  (the required `Test` check; about 16 seconds locally)
+  (the required `Test` check)
 
 `Build` (vite), `Functions` (Deno), `RLS`, `E2E`, `Config` and CodeQL run in CI only.
