@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.17] - 2026-12-22
+
+### Changed
+
+- chore(ci): bump `actions/create-github-app-token` from `3.4.0` to `3.5.0` in the actions-minor-and-patch group (#839)
+
 ## [1.20.16] - 2026-12-22
 
 ### Changed
@@ -7565,7 +7571,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.16...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.17...HEAD
+[1.20.17]: https://github.com/jwh3times/magic-agenda/compare/v1.20.16...v1.20.17
 [1.20.16]: https://github.com/jwh3times/magic-agenda/compare/v1.20.15...v1.20.16
 [1.20.15]: https://github.com/jwh3times/magic-agenda/compare/v1.20.14...v1.20.15
 [1.20.14]: https://github.com/jwh3times/magic-agenda/compare/v1.20.13...v1.20.14
