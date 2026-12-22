@@ -152,9 +152,11 @@ branching that CSS vars cannot express cleanly.
 
 **The pages outside a Board draw from the public-page palette, not a Theme (#801).** Landing,
 Login, AuthCallback, AuthConfirm, ResetPassword, InvitePage, UnsubscribePage, Privacy, Terms and the
-two-factor challenge, with the shared `authChrome`, `LegalLayout` and `Spinner`, read every colour
-from `theme/publicPalette.ts` through `usePublicPalette()`; the auth card's styles are
-`authChrome(usePublicPalette())`. There is one palette per resolved Appearance (CONTEXT.md, #803):
+two-factor challenge, along with `LegalLayout` and `Spinner`, read every colour from
+`theme/publicPalette.ts` through `usePublicPalette()`. The shared `pages/AuthCard.tsx` renders
+the page, Appearance control, card and logo heading using that palette and `authChrome` (#811).
+Each screen supplies its own content, including any secondary heading.
+There is one palette per resolved Appearance (CONTEXT.md, #803):
 Dark, the navy these pages always had, and Light, warm white with ink text, which also swaps the
 logo to the ink lockup (`palette.logo`) and declares `color-scheme` (`palette.scheme`). Secondary
 text is `mutedText`, never `text` faded with `opacity`, for the reason given below for the Board's

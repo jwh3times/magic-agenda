@@ -1,5 +1,4 @@
-import { AppearanceCorner } from '../components/AppearanceMenu'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { MfaChallenge } from '../auth/MfaChallenge'
@@ -27,26 +26,10 @@ import {
   readPendingInvitation,
 } from '../invite/pendingInvitation'
 import { usePublicPalette } from '../theme/publicPalette'
-import { AUTH_LOGO_HEIGHT, authChrome } from './authChrome'
-import { MagicAgendaLogo } from '../components/MagicAgendaLogo'
+import { authChrome } from './authChrome'
+import { AuthCard } from './AuthCard'
 
 const body = { margin: '0 0 14px', fontSize: 14, lineHeight: 1.5 } as const
-
-function Card({ children }: { children: ReactNode }) {
-  const palette = usePublicPalette()
-  const chrome = authChrome(palette)
-  return (
-    <div style={chrome.page}>
-      <AppearanceCorner />
-      <main style={chrome.card}>
-        <h1 style={{ margin: '0 0 6px' }}>
-          <MagicAgendaLogo variant={palette.logo} height={AUTH_LOGO_HEIGHT} />
-        </h1>
-        {children}
-      </main>
-    </div>
-  )
-}
 
 /**
  * `/invite` — where a Board Invitation link lands (#437). A public route: the invitee may not have
@@ -77,17 +60,17 @@ export function InvitePage() {
   if (loading) return <Spinner />
   if (!token) {
     return (
-      <Card>
+      <AuthCard>
         <p style={body}>There is no invitation waiting here. Open the link you were sent again.</p>
         <Link to="/" style={link}>
           Go to Magic Agenda
         </Link>
-      </Card>
+      </AuthCard>
     )
   }
   if (!session) {
     return (
-      <Card>
+      <AuthCard>
         <p style={body}>
           You have been invited to a board. Sign in or create an account to see this invitation —
           use the email address it was sent to.
@@ -95,7 +78,7 @@ export function InvitePage() {
         <Link to="/login" style={link}>
           Sign in or create an account
         </Link>
-      </Card>
+      </AuthCard>
     )
   }
   if (passwordRecovery) return <Navigate to="/auth/reset" replace />
@@ -206,20 +189,20 @@ function SignedInInvitation({ token }: { token: string }) {
 
   if (!preview.ok) {
     return (
-      <Card>
+      <AuthCard>
         <p role="alert" style={body}>
           {preview.message}
         </p>
         <Link to="/" style={link}>
           Go to your boards
         </Link>
-      </Card>
+      </AuthCard>
     )
   }
 
   const { boardName, inviterName, role } = preview.value
   return (
-    <Card>
+    <AuthCard>
       <p style={body}>
         {inviterName.trim() ? <strong>{inviterName}</strong> : 'Someone'} invited you to join{' '}
         <strong>{boardName}</strong> as {role === 'editor' ? 'an' : 'a'}{' '}
@@ -283,6 +266,6 @@ function SignedInInvitation({ token }: { token: string }) {
           Not now
         </button>
       </div>
-    </Card>
+    </AuthCard>
   )
 }
