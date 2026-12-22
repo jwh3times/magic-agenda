@@ -71,6 +71,63 @@ ups". What gates a merge and how a version is minted are in
   for examples or reword the sentence as “#277 stays open”. Put a closing keyword (fix, close
   or resolve, including their variants) before a real issue number only when you intend to close it.
 
+## Blocked with no CodeQL analysis
+
+The ruleset requires CodeQL results, but CodeQL is not one of the required status checks. So when no
+analysis ran on the head, a PR can be `BLOCKED` with every required check green and nothing red to
+read. Settle which case it is before changing anything. `$sha` is the full head commit:
+
+```bash
+gh pr view <n> --json headRefOid,isCrossRepository,mergeStateStatus
+gh api "repos/jwh3times/magic-agenda/actions/runs?head_sha=$sha" --jq '.workflow_runs[] | [.path, .status, .conclusion] | @tsv'
+gh api "repos/jwh3times/magic-agenda/commits/$sha/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion, .output.title] | @tsv'
+gh api "repos/jwh3times/magic-agenda/code-scanning/alerts?ref=refs/pull/<n>/head&state=open" --jq '.[] | [.rule.id, .html_url] | @tsv'
+gh api graphql -F n=<n> -f query='query($n:Int!){repository(owner:"jwh3times",name:"magic-agenda"){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved path}}}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | .path'
+```
+
+| What you see                                                                      | Case             | What to do                                                                                                    |
+| --------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `dynamic/github-code-scanning/codeql`, not `completed`                            | Pending          | Wait for it.                                                                                                  |
+| That run, or an `Analyze (...)` check, `completed` and `failure`                  | Failed           | Read its log, or see #520 below if one analysis is still `queued`.                                            |
+| An open alert, or a failed `CodeQL` check                                         | A finding        | Fix it in the PR. Dismissing it is the maintainer's decision.                                                 |
+| `isCrossRepository` is `true`                                                     | Fork restriction | Stop. Default setup doesn't analyze a fork's PR, so a new commit won't help. The `land` skill has the detail. |
+| Only `ci.yml` ran, and `CodeQL` is neutral with `2 configurations not found`      | Neutral          | Not the recovery below. See the end of this section.                                                          |
+| None of these: only `ci.yml` ran, and there is no `CodeQL` or `Analyze (...)` row | Absent           | The recovery below.                                                                                           |
+
+The last command lists unresolved review threads, which also block a PR whose checks are all green.
+CodeQL's run normally appears within seconds of a push, so once the required checks have finished, a
+head with no run and no `CodeQL` check is absent rather than pending.
+
+**Recovering an absent analysis takes the maintainer's word for that PR.** The step adds a commit to
+the branch, and an approval to merge doesn't cover it. Report the evidence above, ask, and once they
+agree:
+
+1. Push one empty commit to the PR's branch:
+   `git commit --allow-empty -m "ci: retrigger missing CodeQL analysis for <the change>"`.
+2. Start over on the new head. Confirm the CodeQL run exists there and finished, that it raised no
+   alert, that every required check passed on that head, and that `mergeStateStatus` is `CLEAN`.
+   Nothing carries over from the old head.
+3. If the new head has no analysis either, stop and report it. Don't push another commit, re-run
+   checks in the hope of one, or change or bypass the ruleset.
+
+This worked on #838. Its head `929bc9a` had all nine checks green and no CodeQL run more than ten
+hours after the push, on a branch in this repository, with no alert or review thread. The maintainer
+approved an empty commit (`116807a`), CodeQL started on it within seconds, and the PR merged once
+every check had passed again. Why the first head got no run is unknown, so treat this as something
+to try, not a known fix.
+
+#520 is the nearest other case, and CodeQL did start there. Its run ended in `failure` with
+`Analyze (actions)` still `queued` three hours later, never given a runner, and the `CodeQL` check
+was neutral with `1 configuration not found`. An empty commit (`b19ea38`) got a full analysis there
+too. The same approval and the same checks on the new head apply.
+
+**A neutral `CodeQL` check titled `2 configurations not found` is a different sign, and hasn't held a
+merge.** The head has no analysis there either, but the check did report. Dependabot PRs #764, #785,
+#790, #796 and #833 all merged that way. #839 showed it too, and got an analysis when the ordinary
+[Dependabot catch-up](#dependabot-catch-up) rebased it. Don't push an empty commit to a Dependabot
+branch for this ([Before merging](#before-merging) says why). If a PR in this state is up to date and
+still `BLOCKED`, stop and report it.
+
 ## Merging
 
 `gh pr merge <n> --merge` once every required check on the current head is green. Merge commits

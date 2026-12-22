@@ -22,7 +22,8 @@ this file holds the traps, most of them on the maintainer's Windows machine.
 - **The full unit suite can fail locally under parallel load and pass in CI.** Before investigating,
   rerun the failing file alone and rerun the whole suite; if both pass, it is load. One exception
   that is real: a test that fails in the suite but passes alone, in file order, is often an
-  unconsumed `mockRejectedValueOnce` from the test before it.
+  unconsumed `mockRejectedValueOnce` from the test before it. For the two files that spawn `bash`,
+  on Windows, follow [Which bash the tests use](#which-bash-the-tests-use) instead.
 - **`vitest run src/` is not `npm test`.** `npm test` also runs the Vitest tests under `scripts/`,
   in jsdom (the `environment` default in `vite.config.ts`'s `test` block) unless a file opts into
   node with `// @vitest-environment node` on line 1. `src/test/setup.ts` loads in both
@@ -123,6 +124,10 @@ attempt was made to access a socket in a way forbidden` on 54322, and
 - **Never pass a script to Git Bash as `spawnSync('bash', ['-c', script])` from Node.** Node quotes
   the argument by MSVCRT rules and MSYS2 parses it by its own, so `\\` collapses and long text
   arrives truncated (#571). Write the script to a file or send it on stdin.
+- **Tests that spawn `bash` get whichever one Windows finds first on `PATH`.** These are
+  `scripts/backup.test.ts` and `scripts/config-preview.test.ts`. From PowerShell on the maintainer's
+  machine that is `C:\Windows\System32\bash.exe`, the WSL launcher; from Git Bash it is Git's own. See
+  [Which bash the tests use](#which-bash-the-tests-use).
 - **PowerShell's execution policy rejects the `npm.ps1` and `npx.ps1` shims.** Call `npm.cmd` and
   `npx.cmd`.
 - **`$TMPDIR` is unset in Git Bash here**, so `"$TMPDIR/x"` resolves to `/`. Use an explicit path.
@@ -132,6 +137,43 @@ attempt was made to access a socket in a way forbidden` on 54322, and
   spec.
 - **Don't use `git stash -u` here.** An undeletable empty `.codex-domain-issues/` makes it fail after
   writing the stash, leaving the changes in the tree and a duplicate stash entry. Use a worktree.
+
+### Which bash the tests use
+
+Ask Node, from the same shell that runs the tests, because the tests resolve `bash` through Node:
+
+```bash
+node -e "const r = require('child_process').spawnSync('bash', { input: 'uname -s', encoding: 'utf8' }); console.log(r.status, r.stdout, r.stderr)"
+```
+
+Git Bash answers `0 MINGW64_NT-...`. Anything else is another bash. On the maintainer's machine the
+WSL launcher answers `1` with `execvpe(/bin/bash) failed: No such file or directory`, because the only
+WSL distribution there is Docker Desktop's, which has no bash.
+
+These files fail in different ways, so read the output before choosing a remedy:
+
+- **The wrong bash fails nearly everything, every time.** On 2026-12-22 the two files failed 41 of 42
+  tests with that `execvpe` line in the output, and passed all 42 with Git Bash first.
+- **A timeout in a few tests, different ones each run, is not explained by the wrong bash.** It has
+  come up with Git Bash too, including while other test jobs were running. The cause is still open in
+  #834.
+- **A retry test that prints `rate limited` but lacks the expected `Attempt 1 of 2` line** was seen
+  once under Git Bash and hasn't been reproduced. It belongs to #834 too.
+
+For any of them, stop other test jobs and try one standalone run with Git Bash first and two workers.
+Run these PowerShell lines in one call, because an agent's shell may not keep `PATH` for the next one.
+The second line must print `MINGW64_NT` before the test result means anything:
+
+```powershell
+$env:PATH = "C:\Program Files\Git\bin;$env:PATH"
+node -e "const r = require('child_process').spawnSync('bash', { input: 'uname -s', encoding: 'utf8' }); console.log(r.status, r.stdout, r.stderr)"
+npm.cmd test -- --maxWorkers=2
+```
+
+Judge the run by its exit code. This has given a clean full run after intermittent timeouts, but it
+isn't a guaranteed fix. If tests still fail this way, add what you saw to #834: which bash Node
+resolved, and what else was running. Don't raise a timeout, loosen an assertion, or rerun until it
+passes.
 
 ## Worktrees
 
