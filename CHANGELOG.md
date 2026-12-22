@@ -13,6 +13,18 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.18] - 2026-12-22
+
+### Docs
+
+- `docs/agents/merging.md` covers a pull request blocked with every required check green because
+  CodeQL never analyzed it: how to tell that from a pending or failed run, a finding, a fork or a
+  neutral check, and the empty-commit recovery that worked on #838, which needs the maintainer's
+  approval each time (#840).
+- `docs/agents/local-runs.md` explains which `bash` the tests that spawn it get on Windows, where
+  PowerShell can pick the WSL launcher and fail nearly all of them, how to check, and a standalone
+  run to try. The intermittent timeouts are still open in #834 (#840).
+
 ## [1.20.17] - 2026-12-22
 
 ### Changed
@@ -7571,7 +7583,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.17...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.18...HEAD
+[1.20.18]: https://github.com/jwh3times/magic-agenda/compare/v1.20.17...v1.20.18
 [1.20.17]: https://github.com/jwh3times/magic-agenda/compare/v1.20.16...v1.20.17
 [1.20.16]: https://github.com/jwh3times/magic-agenda/compare/v1.20.15...v1.20.16
 [1.20.15]: https://github.com/jwh3times/magic-agenda/compare/v1.20.14...v1.20.15
