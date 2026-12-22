@@ -123,6 +123,10 @@ attempt was made to access a socket in a way forbidden` on 54322, and
 - **Never pass a script to Git Bash as `spawnSync('bash', ['-c', script])` from Node.** Node quotes
   the argument by MSVCRT rules and MSYS2 parses it by its own, so `\\` collapses and long text
   arrives truncated (#571). Write the script to a file or send it on stdin.
+- **Tests that spawn `bash` get whichever one Windows finds first on `PATH`.** These are
+  `scripts/backup.test.ts` and `scripts/config-preview.test.ts`. From PowerShell on the maintainer's
+  machine that is `C:\Windows\System32\bash.exe`, the WSL launcher; from Git Bash it is Git's own. See
+  [Which bash the tests use](#which-bash-the-tests-use).
 - **PowerShell's execution policy rejects the `npm.ps1` and `npx.ps1` shims.** Call `npm.cmd` and
   `npx.cmd`.
 - **`$TMPDIR` is unset in Git Bash here**, so `"$TMPDIR/x"` resolves to `/`. Use an explicit path.
@@ -132,6 +136,39 @@ attempt was made to access a socket in a way forbidden` on 54322, and
   spec.
 - **Don't use `git stash -u` here.** An undeletable empty `.codex-domain-issues/` makes it fail after
   writing the stash, leaving the changes in the tree and a duplicate stash entry. Use a worktree.
+
+### Which bash the tests use
+
+Ask Node, from the same shell that runs the tests, because the tests resolve `bash` through Node:
+
+```bash
+node -e "const r = require('child_process').spawnSync('bash', ['-c', 'uname -s'], { encoding: 'utf8' }); console.log(r.status, r.stdout, r.stderr)"
+```
+
+Git Bash answers `0 MINGW64_NT-...`. Anything else is another bash. On the maintainer's machine the
+WSL launcher answers `1` with `execvpe(/bin/bash) failed: No such file or directory`, because the only
+WSL distribution there is Docker Desktop's, which has no bash.
+
+Two different failures come from these files, so read the output before choosing a remedy:
+
+- **The wrong bash fails nearly everything, every time.** On 2026-12-22 the two files failed 41 of 42
+  tests with that `execvpe` line in the output, and passed all 42 with Git Bash first.
+- **A timeout in a few tests, different ones each run, is not explained by the wrong bash.** It has
+  come up with Git Bash too, including while other test jobs were running. The cause is still open in
+  #834.
+
+For either, stop other test jobs and try one standalone run with Git Bash first and two workers. In
+PowerShell, where the `PATH` change lasts until the window closes:
+
+```powershell
+$env:PATH = "C:\Program Files\Git\bin;$env:PATH"
+npm.cmd test -- --maxWorkers=2
+```
+
+Repeat the Node check after changing `PATH`, and judge the run by its exit code. This has given a
+clean full run after intermittent timeouts, but it isn't a guaranteed fix. If tests still time out,
+add what you saw to #834: which bash Node resolved, and what else was running. Don't raise a timeout,
+loosen an assertion, or rerun until it passes.
 
 ## Worktrees
 
