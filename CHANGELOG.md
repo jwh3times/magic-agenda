@@ -13,6 +13,15 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.21] - 2026-12-23
+
+### Docs
+
+- The pre-push checks in `docs/agents/open-pr.md` now run `npm run test:scripts` for a branch that
+  changes only `.agents/skills/open-pr/settings/agents-md.md`, such as a reinstall of the shared
+  skills. One of those suites reads the file, so a break now shows up before the push instead of on
+  the pull request (#846).
+
 ## [1.20.20] - 2026-12-22
 
 ### Docs
@@ -7599,7 +7608,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.20...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.21...HEAD
+[1.20.21]: https://github.com/jwh3times/magic-agenda/compare/v1.20.20...v1.20.21
 [1.20.20]: https://github.com/jwh3times/magic-agenda/compare/v1.20.19...v1.20.20
 [1.20.19]: https://github.com/jwh3times/magic-agenda/compare/v1.20.18...v1.20.19
 [1.20.18]: https://github.com/jwh3times/magic-agenda/compare/v1.20.17...v1.20.18
