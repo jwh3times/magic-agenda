@@ -17,8 +17,8 @@ All from the repository root, in order; together they cover the required `Format
 - `npm run lint:agents`
 - `node scripts/check-docs.mjs`
 - `node scripts/check-skills.mjs`
-- only when `scripts/` or `public/appearance.js` changed:
-  `npm run test:scripts` (the `node:test` suites, as the `Agents` job runs them)
+- only when `scripts/`, `public/appearance.js` or `.agents/skills/open-pr/settings/agents-md.md`
+  changed: `npm run test:scripts` (the `node:test` suites, as the `Agents` job runs them)
 - only when `src/`, `tests/`, `scripts/`, `vite.config.ts`, `package.json`, `public/_headers`,
   `public/auth-token-bootstrap.js`, `public/appearance.js`, `.github/workflows/`,
   `supabase/config.toml` or `supabase/reviewed-functions.json` changed: `npm test` (the required
