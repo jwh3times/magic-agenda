@@ -308,6 +308,8 @@ app module or an effect.
   matches again. Blocking it is deliberate, and the app, Web Analytics and Turnstile are unaffected.
   It was the only inline script production served on 2026-12-23, so expect one violation per page
   load.
+- **Anything else:** find out what injected it before changing the policy. The build emits no inline
+  scripts of its own.
 
 Offline read uses four versioned `localStorage` envelopes, all in `src/data/snapshot.ts` and all
 keyed to the signed-in user id: a board snapshot **per Board** (`ma-snapshot-board.<boardId>`;
