@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.24] - 2026-12-24
+
+### Docs
+
+- `public/_headers` and `docs/agents/pwa-offline.md` no longer say to copy the hash of any blocked
+  inline script into the Content Security Policy. The script blocked in production is Cloudflare's
+  JavaScript-detections loader, whose hash changes on every response, so a copied one never matches.
+  Both now say how to recognize it and that it stays blocked on purpose, and describe the Web
+  Analytics script as Cloudflare serves it today. The policy itself is unchanged (#850).
+
 ## [1.20.23] - 2026-12-23
 
 ### Changed
@@ -7620,7 +7630,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.23...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.24...HEAD
+[1.20.24]: https://github.com/jwh3times/magic-agenda/compare/v1.20.23...v1.20.24
 [1.20.23]: https://github.com/jwh3times/magic-agenda/compare/v1.20.22...v1.20.23
 [1.20.22]: https://github.com/jwh3times/magic-agenda/compare/v1.20.21...v1.20.22
 [1.20.21]: https://github.com/jwh3times/magic-agenda/compare/v1.20.20...v1.20.21
