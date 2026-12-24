@@ -37,9 +37,9 @@ few days and will coordinate a fix and disclosure timeline with you.
 - **Auth redirect allow‑list.** Supabase Auth only redirects to allow‑listed URLs; keep the list tight
   (production domain, preview hosts, localhost).
 - **Security response headers.** Production is served with a `Content-Security-Policy` (scripts limited
-  to our own origin, `frame-ancestors 'none'`) plus `X-Frame-Options: DENY`, `X-Content-Type-Options:
-nosniff`, `Referrer-Policy`, and a minimal `Permissions-Policy`, via `public/_headers` (Cloudflare
-  Pages).
+  to our own origin, Cloudflare Web Analytics and Cloudflare Turnstile, `frame-ancestors 'none'`)
+  plus `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and a minimal
+  `Permissions-Policy`, via `public/_headers` (Cloudflare Pages).
 - **HTTPS transport.** `public/_headers` configures HSTS for one year with `includeSubDomains` and
   `preload`. Keep HTTPS available on the apex and every subdomain. The `preload` directive does not
   submit the domain to browser preload lists; submission remains a separate maintainer decision.
