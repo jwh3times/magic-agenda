@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.25] - 2026-12-24
+
+### Docs
+
+- `SECURITY.md` now says which scripts the Content Security Policy allows: our own origin, Cloudflare
+  Web Analytics and Cloudflare Turnstile. It used to name only our own origin. The policy itself is
+  unchanged (#851).
+- The doc map in `docs/agents/docs.md` names `public/_headers`, so a change to that file now leads to
+  both `SECURITY.md` and `docs/agents/pwa-offline.md` (#851).
+
 ## [1.20.24] - 2026-12-24
 
 ### Docs
@@ -7630,7 +7640,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.24...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.25...HEAD
+[1.20.25]: https://github.com/jwh3times/magic-agenda/compare/v1.20.24...v1.20.25
 [1.20.24]: https://github.com/jwh3times/magic-agenda/compare/v1.20.23...v1.20.24
 [1.20.23]: https://github.com/jwh3times/magic-agenda/compare/v1.20.22...v1.20.23
 [1.20.22]: https://github.com/jwh3times/magic-agenda/compare/v1.20.21...v1.20.22
