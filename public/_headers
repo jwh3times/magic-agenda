@@ -4,8 +4,8 @@
 #
 # CSP notes (validated against the production build, 2026-06-30; revised 2026-07-28):
 #   - script-src 'self' + one sha256 + Cloudflare's analytics and Turnstile hosts — see the Web Analytics
-#                              note below. The Vite build itself emits only external module
-#                              chunks from our origin and no inline <script>.
+#                              note below. The build itself emits only external scripts
+#                              from our origin and no inline <script>.
 #   - style-src 'unsafe-inline' — the theming layer is an inline-style-object model, and the
 #                              Google Fonts stylesheet is loaded from fonts.googleapis.com.
 #   - connect-src ...supabase.co — Supabase REST (https) + Realtime (wss).
@@ -21,7 +21,8 @@
 #                              tests/e2e/preview.spec.ts (the header Cloudflare serves). Narrowing
 #                              or deleting img-src now fails both; do not "fix" them to match.
 # If the Cloudflare preview deploy shows CSP violations in the console, relax the offending
-# directive (or switch to Content-Security-Policy-Report-Only to observe first).
+# directive (or switch to Content-Security-Policy-Report-Only to observe first). The exception is
+# Cloudflare's JavaScript-detections loader, which stays blocked: see the last note below.
 #
 # ---------------------------------------------------------------------------------------------
 # WHY connect-src TRUSTS THE FONT HOSTS SITE-WIDE (post-mortem, 2026-07-28)
@@ -54,14 +55,28 @@
 # ---------------------------------------------------------------------------------------------
 # CLOUDFLARE WEB ANALYTICS
 #
-# Pages auto-injects the Web Analytics beacon: an inline loader plus a script from
-# static.cloudflareinsights.com, which reports to cloudflareinsights.com. Under script-src 'self'
-# both were blocked, so analytics collected nothing from the day it was switched on.
+# Pages auto-injects the Web Analytics beacon. As served on 2026-12-23 it is one external script,
+# static.cloudflareinsights.com/beacon.min.js, which reports to cloudflareinsights.com. It used to
+# come with an INLINE loader as well. Under script-src 'self' both were blocked, so analytics
+# collected nothing from the day it was switched on.
 #
-# The sha256 below is the hash of Cloudflare's injected INLINE loader. It is Cloudflare's snippet,
-# not ours, so a beacon update can change it and silently re-break analytics (the page itself keeps
-# working — only the beacon fails). If the console reports a blocked inline script again, copy the
-# hash the browser prints in that message into script-src here. Nothing else depends on it.
+# The sha256 below is the hash of that inline loader. It is Cloudflare's snippet, not ours, so if
+# the loader returns with different text, analytics can silently break again (the page itself keeps
+# working — only the beacon fails). If the console then reports the ANALYTICS loader as a blocked
+# inline script, copy the hash the browser prints in that message into script-src here. Do that for
+# no other script: read the blocked script's text first. Nothing else depends on the hash.
+#
+# ---------------------------------------------------------------------------------------------
+# CLOUDFLARE JAVASCRIPT DETECTIONS: BLOCKED ON PURPOSE
+#
+# Cloudflare also injects an inline JavaScript-detections loader, and this policy blocks it. It is
+# the one inline script production served on 2026-12-23, so expect one console violation per page
+# load. Recognize it by "challenge-platform" in its text: it loads
+# /cdn-cgi/challenge-platform/scripts/jsd/main.js.
+#
+# Do NOT copy its hash into script-src. The script embeds the request's ray id and a timestamp, so
+# the hash changes on every response and a copied one never matches again. Leaving it blocked is
+# deliberate; the app, Web Analytics and Turnstile are unaffected.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
