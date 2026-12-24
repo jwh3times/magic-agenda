@@ -4,8 +4,8 @@
 #
 # CSP notes (validated against the production build, 2026-06-30; revised 2026-07-28):
 #   - script-src 'self' + one sha256 + Cloudflare's analytics and Turnstile hosts — see the Web Analytics
-#                              note below. The Vite build itself emits only external module
-#                              chunks from our origin and no inline <script>.
+#                              note below. The build itself emits only external scripts
+#                              from our origin and no inline <script>.
 #   - style-src 'unsafe-inline' — the theming layer is an inline-style-object model, and the
 #                              Google Fonts stylesheet is loaded from fonts.googleapis.com.
 #   - connect-src ...supabase.co — Supabase REST (https) + Realtime (wss).
