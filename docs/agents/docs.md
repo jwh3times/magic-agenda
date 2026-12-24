@@ -29,7 +29,8 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `src/pages/`: `AdminPage.tsx`, `Landing.tsx`, `SettingsPage.tsx`): `ui.md`; the blocking
   `<head>` scripts in `index.html` or the files they load, `public/auth-token-bootstrap.js` and
   `public/appearance.js`: `pwa-offline.md` (what the service worker never caches), plus `auth.md`
-  for `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `src/auth/`: `auth.md`;
+  for `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `public/_headers`:
+  `pwa-offline.md` (its CSP); `src/auth/`: `auth.md`;
   `tests/e2e/` or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
   `src/data/` (`src/data/useTasks.ts`, `src/data/useSettings.ts`, `src/data/useSyncedTable.ts`,
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
@@ -71,8 +72,8 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
 - `THIRD_PARTY_NOTICES.md` — the license notices of third-party files kept here. `owner-only`: report
   the change when a skill's source changes.
 - `SECURITY.md` — the security model and the reporting route. **When:** a load-bearing boundary it
-  describes (RLS, response headers, auth, backups, branch protection and the bypass actors of
-  `main`'s ruleset 18273908) or the reporting route changes.
+  describes (RLS, the response headers in `public/_headers`, auth, backups, branch protection and the
+  bypass actors of `main`'s ruleset 18273908) or the reporting route changes.
 - `ROADMAP.md` — a pointer to GitHub Issues and the board; it lists nothing. **When:** where planned
   work lives changes.
 - `docs/README.md` — the docs index and each folder's lifecycle. **When:** a folder under `docs/` is
