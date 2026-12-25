@@ -16,7 +16,8 @@ import { cspSources } from './csp'
  * in `npm test` and fails in seconds on the branch that breaks it.
  *
  * Each case names the feature, not the directive, because the directive is what a reader can
- * already see.
+ * already see. One case also guards the other way: `script-src` is an exact list, so loosening it
+ * fails too (#853).
  */
 
 const root = new URL('../', import.meta.url)
@@ -67,8 +68,7 @@ describe('the deployed Content-Security-Policy, by what depends on it', () => {
 
   it('runs scripts from our origin, Web Analytics and Turnstile, and no inline script (#853)', () => {
     // Exact, unlike the cases above: a hash or 'unsafe-inline' added here lets an inline script run,
-    // and nothing in the app needs one. Before adding a hash, read the blocked script's text and the
-    // Cloudflare notes in `public/_headers`: only a returning Web Analytics loader justifies one.
+    // and nothing in the app needs one. The Cloudflare notes in `public/_headers` say when to add one.
     expect(cspSources(policy(), 'script-src')).toEqual([
       "'self'",
       'https://static.cloudflareinsights.com',
