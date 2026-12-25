@@ -287,21 +287,21 @@ otherwise returns `Response.error()`, so a refused fetch costs one asset instead
 catch is load-bearing — a `throw` there is a page-level outage, not a missing font.**
 
 `script-src` also carries `static.cloudflareinsights.com` for Cloudflare's auto-injected Web
-Analytics beacon, with `cloudflareinsights.com` in `connect-src`, plus a sha256 for the inline
-loader that used to come with it. As served on 2026-12-23 the injection is one external script,
-`beacon.min.js`, with no inline loader. The hashed loader is Cloudflare's snippet, not ours: if it
-returns with different text, analytics can silently break again (the app is unaffected). The beacon
-reads the live `document.location.href` when it initializes; it does not recover the original
-navigation URL from Navigation Timing. That makes enabling analytics safe for emailed `/auth/reset`
-and `/auth/confirm` links only because the blocking same-origin `/auth-token-bootstrap.js` is first
-in `<head>`, captures their `token_hash` in closure memory, and scrubs the query before the injected
-end-of-body script can run. A module script is not equivalent: the browser can run a later tiny
-deferred script while the module's dependency graph is still loading. Do not move the scrub into the
-app module or an effect.
+Analytics beacon, with `cloudflareinsights.com` in `connect-src`. As served on 2026-12-24 the
+injection is one external script, `beacon.min.js`. The policy allows no inline script, so if
+Cloudflare brings back the inline loader that used to come with the beacon, analytics can silently
+stop collecting (the app is unaffected). The beacon reads the live `document.location.href` when it
+initializes; it does not recover the original navigation URL from Navigation Timing. That makes
+enabling analytics safe for emailed `/auth/reset` and `/auth/confirm` links only because the
+blocking same-origin `/auth-token-bootstrap.js` is first in `<head>`, captures their `token_hash` in
+closure memory, and scrubs the query before the injected end-of-body script can run. A
+module script is not equivalent: the browser can run a later tiny deferred script while the module's
+dependency graph is still loading. Do not move the scrub into the app module or an effect.
 
 **A blocked inline script in the console is not automatically a hash to add.** Read its text first:
 
-- **The Web Analytics loader:** copy the hash from the console message into `script-src`.
+- **The Web Analytics loader:** add the hash from the console message to `script-src`, and to the
+  list `scripts/csp-headers.test.ts` pins.
 - **Cloudflare's JavaScript-detections loader:** leave it blocked. Its text contains
   `challenge-platform` (it loads `/cdn-cgi/challenge-platform/scripts/jsd/main.js`). It embeds the
   request's ray id and a timestamp, so its hash changes on every response and a copied one never

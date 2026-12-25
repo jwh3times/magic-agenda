@@ -184,10 +184,12 @@ encrypted (below). When one turns up, take it to #586. The reporter is listed in
 `scripts/csp-headers.test.ts` parses the policy as written in `public/_headers` and asserts, case
 by case, the directives individual features depend on — it names the feature rather than the
 directive, because a reader tightening the policy can already see the directive and not what dies.
-It runs in `npm test`, so it fails in seconds on the branch. `tests/e2e/preview.spec.ts` asserts the
-same `img-src` directive on the header **Cloudflare actually served**, which additionally covers the
-file being renamed, not copied into `dist/`, or overridden elsewhere. Both call `cspSources` from
-`scripts/csp.ts`, deliberately shared so the two cannot drift.
+It also pins `script-src` to an exact list, so loosening it fails too, as a hash or
+`'unsafe-inline'` would (#853). It runs in `npm test`, so it fails in seconds on the branch.
+`tests/e2e/preview.spec.ts` asserts the same `img-src` directive on the header **Cloudflare actually
+served**, which additionally covers the file being renamed, not copied into `dist/`, or overridden
+elsewhere. Both call `cspSources` from `scripts/csp.ts`, deliberately shared so the two cannot
+drift.
 
 Why it needs asserting at all: **jsdom enforces no CSP**, so the entire component suite passes
 against a policy that refuses the resources those components load. Attachment thumbnails are the
