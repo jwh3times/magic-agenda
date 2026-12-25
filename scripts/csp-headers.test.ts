@@ -65,6 +65,17 @@ describe('the deployed Content-Security-Policy, by what depends on it', () => {
     expect(connect).toContain('https://fonts.gstatic.com')
   })
 
+  it('runs scripts from our origin, Web Analytics and Turnstile, and no inline script (#853)', () => {
+    // Exact, unlike the cases above: a hash or 'unsafe-inline' added here lets an inline script run,
+    // and nothing in the app needs one. Before adding a hash, read the blocked script's text and the
+    // Cloudflare notes in `public/_headers`: only a returning Web Analytics loader justifies one.
+    expect(cspSources(policy(), 'script-src')).toEqual([
+      "'self'",
+      'https://static.cloudflareinsights.com',
+      'https://challenges.cloudflare.com',
+    ])
+  })
+
   it('keeps the fallback closed, so a directive removed above is a refusal rather than a hole', () => {
     // This is what makes every assertion in this file mean "narrowed OR deleted".
     expect(cspSources(policy(), 'default-src')).toEqual(["'self'"])

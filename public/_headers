@@ -3,9 +3,9 @@
 # Docs: https://developers.cloudflare.com/pages/configuration/headers/
 #
 # CSP notes (validated against the production build, 2026-06-30; revised 2026-07-28):
-#   - script-src 'self' + one sha256 + Cloudflare's analytics and Turnstile hosts — see the Web Analytics
-#                              note below. The build itself emits only external scripts
-#                              from our origin and no inline <script>.
+#   - script-src 'self' + Cloudflare's analytics and Turnstile hosts — see the Web Analytics note
+#                              below. No inline script is allowed: the build itself emits only
+#                              external scripts from our origin and no inline <script>.
 #   - style-src 'unsafe-inline' — the theming layer is an inline-style-object model, and the
 #                              Google Fonts stylesheet is loaded from fonts.googleapis.com.
 #   - connect-src ...supabase.co — Supabase REST (https) + Realtime (wss).
@@ -55,16 +55,16 @@
 # ---------------------------------------------------------------------------------------------
 # CLOUDFLARE WEB ANALYTICS
 #
-# Pages auto-injects the Web Analytics beacon. As served on 2026-12-23 it is one external script,
+# Pages auto-injects the Web Analytics beacon. As served on 2026-12-24 it is one external script,
 # static.cloudflareinsights.com/beacon.min.js, which reports to cloudflareinsights.com. It used to
 # come with an INLINE loader as well. Under script-src 'self' both were blocked, so analytics
-# collected nothing from the day it was switched on.
+# collected nothing from the day it was switched on. #853 removed the hash that once allowed the
+# loader, because no inline script production served matched it.
 #
-# The sha256 below is the hash of that inline loader. It is Cloudflare's snippet, not ours, so if
-# the loader returns with different text, analytics can silently break again (the page itself keeps
-# working — only the beacon fails). If the console then reports the ANALYTICS loader as a blocked
-# inline script, copy the hash the browser prints in that message into script-src here. Do that for
-# no other script: read the blocked script's text first. Nothing else depends on the hash.
+# If Cloudflare brings the inline loader back, analytics can silently stop collecting (the page
+# itself keeps working). If the console then reports the ANALYTICS loader as a blocked inline
+# script, add the hash the browser prints in that message to script-src here, and to the list in
+# scripts/csp-headers.test.ts. Do that for no other script: read the blocked script's text first.
 #
 # ---------------------------------------------------------------------------------------------
 # CLOUDFLARE JAVASCRIPT DETECTIONS: BLOCKED ON PURPOSE
@@ -84,4 +84,4 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-jgs8w4t+uLh9rWeOIxx1EwRzhZxBbFdg11vxhWHiA8s=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://*.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://*.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
