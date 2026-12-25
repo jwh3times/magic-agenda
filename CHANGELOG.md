@@ -13,6 +13,20 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.26] - 2026-12-24
+
+### Changed
+
+- The Content Security Policy no longer allows any inline script. Its `script-src` carried a hash for
+  an inline Web Analytics loader that Cloudflare no longer serves, so the hash is gone. Web Analytics
+  still loads from its own host, and the notes in `public/_headers` and `docs/agents/pwa-offline.md`
+  say what to do if the inline loader comes back (#853).
+
+### Internal
+
+- A test in `scripts/csp-headers.test.ts` pins `script-src` to our own origin, Web Analytics and
+  Turnstile, so adding a hash or `'unsafe-inline'`, or dropping a host, fails `npm test` (#853).
+
 ## [1.20.25] - 2026-12-24
 
 ### Docs
@@ -7640,7 +7654,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.25...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.26...HEAD
+[1.20.26]: https://github.com/jwh3times/magic-agenda/compare/v1.20.25...v1.20.26
 [1.20.25]: https://github.com/jwh3times/magic-agenda/compare/v1.20.24...v1.20.25
 [1.20.24]: https://github.com/jwh3times/magic-agenda/compare/v1.20.23...v1.20.24
 [1.20.23]: https://github.com/jwh3times/magic-agenda/compare/v1.20.22...v1.20.23
