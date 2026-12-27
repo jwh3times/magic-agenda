@@ -13,6 +13,24 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.30] - 2026-12-27
+
+### Internal
+
+- The app can now be built and deployed as a Cloudflare Worker, the first step of moving it from
+  Cloudflare Pages. `cloudflare.config.ts` describes the Worker, and the `Build` check dry-runs its
+  deploy on every pull request, forks included, with no Cloudflare credentials. Pages still serves
+  magicagenda.app, and nothing deploys the Worker yet (#863).
+- `npm run workers-builds:deploy` and `npm run workers-builds:preview` are the commands Cloudflare's
+  Workers Builds will run. Each one type-checks and builds the app before it uploads, and the agent
+  guard denies them, and a bare `cf deploy`, on a workstation (#863).
+- `npm run worker:serve` serves the build locally as the Worker, with the headers and routing
+  Cloudflare applies, so the deployed-preview tests can run before a push (#863).
+- The version in the Settings footer resolves on Workers Builds as it does on Pages. A host that does
+  not name the branch it builds gets the commit alone (#863).
+- `public/_redirects` is gone. Its one rule sent every unknown path to the app, which Pages already
+  does for a site with no `404.html`, and which the Worker has its own setting for (#863).
+
 ## [1.20.29] - 2026-12-27
 
 ### Fixed
@@ -7681,7 +7699,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.29...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.30...HEAD
+[1.20.30]: https://github.com/jwh3times/magic-agenda/compare/v1.20.29...v1.20.30
 [1.20.29]: https://github.com/jwh3times/magic-agenda/compare/v1.20.28...v1.20.29
 [1.20.28]: https://github.com/jwh3times/magic-agenda/compare/v1.20.27...v1.20.28
 [1.20.27]: https://github.com/jwh3times/magic-agenda/compare/v1.20.26...v1.20.27
