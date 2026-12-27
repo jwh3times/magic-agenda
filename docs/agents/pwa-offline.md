@@ -246,12 +246,14 @@ worker stores or serves an asset:
 
 **Every lazy page goes through `lazyPage()` (`src/lib/lazyPage.ts`), never a bare `lazy()`.** A tab
 opened before a deploy asks for hashed files that are gone, and an unhandled `lazy()` rejection makes
-React remove the whole app. If the first page a tab opens fails to load, the app reloads itself, at
-most once per build in that tab, and only after the server answers a `HEAD` request, because
-reloading with no connection would lose the app. After any page has opened it never reloads by
-itself, because a save may still be in flight: `PageLoadFailed` offers a Reload button instead. The
-landing page's preview is decoration, so its placeholder simply stays. `preview.spec.ts` covers the
-worker and the landing page, and `smoke.spec.ts` the signed-in pages.
+React remove the whole app. If a lazy page fails before any has opened since the app loaded, the app
+reloads itself, at most once per build in that tab, and only after the server answers a `HEAD`
+request, because reloading with no connection would lose the app. Once a lazy page has opened it
+never reloads by itself, because a save may still be in flight. Whenever it does not reload,
+`PageLoadFailed` offers a Reload button, and says to reconnect first if the server did not answer.
+The landing page's preview is decoration, so its own `lazy()` handles the failure by keeping the
+placeholder. `preview.spec.ts` covers the worker and the landing page, and `smoke.spec.ts` the
+signed-in pages.
 
 **The shell a navigation falls back to must not be a redirected response (#284).** Cloudflare Pages
 answers `/index.html` with `308 -> /`, so the worker used to store the precached shell as a response
@@ -382,9 +384,9 @@ succeeding with `[]` must not be read as "this Account has no Boards" (the same 
 `canPersistSnapshot` exists to prevent elsewhere).
 
 `tsconfig.worker.json` is one of the four project references in `tsconfig.json` (alongside the app,
-node, and test configs): it gives `src/sw.ts`, `src/sw/policy.ts`, `src/sw/notifications.ts`, and
-`src/sw/shell.ts` the WebWorker lib with no DOM, so the worker can't accidentally reference `window`
-or `document`. Its `include` is an explicit file list,
+node, and test configs): it gives `src/sw.ts`, `src/sw/assets.ts`, `src/sw/policy.ts`,
+`src/sw/notifications.ts`, and `src/sw/shell.ts` the WebWorker lib with no DOM, so the worker can't
+accidentally reference `window` or `document`. Its `include` is an explicit file list,
 not a glob, specifically to keep `src/sw/policy.test.ts` out of this project — that test typechecks
 today only by accident, and the first ambient-globals or DOM-typed assertion added to it would
 break `tsc -b` from a project it has no business being part of.

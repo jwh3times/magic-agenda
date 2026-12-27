@@ -42,9 +42,14 @@ Don't reach for the kill switch on a hunch — a stuck worker has a specific sig
    - A worker whose `fetch` handler is visibly erroring: Console shows failed navigations, or the
      Network tab shows `(failed) net::ERR_FAILED` on `/` even though the origin server itself is
      healthy from a hard reload.
+   - **Not a stuck worker:** a new worker that goes from `installing` to `redundant` while the older
+     one keeps working. Install refuses a deploy with an asset it cannot get, including one the host
+     answers with the HTML shell and a `200` (#861), and the browser tries again later. The console
+     error `No usable copy of <url> to install` names the asset. If that URL still returns
+     `text/html`, fix the deploy; the kill switch is not needed.
 3. DevTools → **Application → Cache Storage**. `ma-precache-v1` (or the current `VERSION` in
-   `src/sw.ts`) present with stale entries — e.g. an old hashed asset that 404s against the
-   current deploy's manifest — corroborates a stuck worker rather than a server-side problem.
+   `src/sw.ts`) present with stale entries — e.g. an old hashed asset that the
+   current deploy no longer has — corroborates a stuck worker rather than a server-side problem.
 
 If steps 1–3 line up (hard reload works, normal reload doesn't, Service Workers panel shows an
 old version, or Cache Storage holds stale entries), proceed to the kill switch.
