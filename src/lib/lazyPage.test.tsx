@@ -46,6 +46,17 @@ test('the first page to fail reloads the app, keeping the loading state up', asy
   expect(reload).toHaveBeenCalledTimes(1)
 })
 
+test('it asks the server itself first, and does not wait for ever', async () => {
+  await show(gone)
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+  // HEAD and no-store keep the service worker and the HTTP cache from answering for the server.
+  expect(answer).toHaveBeenCalledExactlyOnceWith('/', {
+    method: 'HEAD',
+    cache: 'no-store',
+    signal: expect.any(AbortSignal) as AbortSignal,
+  })
+})
+
 test('if the reload did not help, it says so instead of reloading again', async () => {
   const first = await show(gone)
   await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
@@ -54,7 +65,7 @@ test('if the reload did not help, it says so instead of reloading again', async 
   vi.resetModules() // what the reload does to module state; sessionStorage survives it
   await show(gone)
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('didn’t load')
+  expect(await screen.findByRole('alert')).toHaveTextContent('may have been updated')
   expect(reload).toHaveBeenCalledTimes(1)
   screen.getByRole('button', { name: 'Reload' }).click()
   expect(reload).toHaveBeenCalledTimes(2)
@@ -75,12 +86,25 @@ test('two builds that keep replacing each other get one reload each', async () =
   expect(reload).toHaveBeenCalledTimes(2)
 })
 
+test('a build that does not know its commit still gets only one reload', async () => {
+  vi.doMock('./buildInfo', () => ({ buildInfo: { version: null, commit: null } }))
+  const first = await show(gone)
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+  first.unmount()
+
+  vi.resetModules()
+  await show(gone)
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  vi.doUnmock('./buildInfo')
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
 test('once a page has opened, a later failure waits for the user to reload', async () => {
   // A save made on the first page may still be in flight, and a reload would cut it off.
   await show(opens)
   await screen.findByText('The page')
   await show(gone)
-  expect(await screen.findByRole('alert')).toHaveTextContent('didn’t load')
+  expect(await screen.findByRole('alert')).toHaveTextContent('may have been updated')
   expect(reload).not.toHaveBeenCalled()
 })
 

@@ -19,6 +19,7 @@ const PUBLIC_SOURCES = import.meta.glob<string>(
     '../pages/ResetPassword.tsx',
     '../pages/InvitePage.tsx',
     '../pages/UnsubscribePage.tsx',
+    '../pages/PageLoadFailed.tsx',
     '../pages/Privacy.tsx',
     '../pages/Terms.tsx',
     '../components/LegalLayout.tsx',
@@ -51,7 +52,7 @@ function colourLiterals(source: string): string[] {
 describe('the public pages take their colours from the palette', () => {
   // A glob that matches nothing is silent, so a renamed page would drop out of the check unseen.
   it('finds every file it is meant to check', () => {
-    expect(Object.keys(PUBLIC_SOURCES)).toHaveLength(15)
+    expect(Object.keys(PUBLIC_SOURCES)).toHaveLength(16)
   })
 
   it.each(Object.entries(PUBLIC_SOURCES))('%s writes no colour of its own', (_file, source) => {
