@@ -29,7 +29,7 @@ npm run dev
    ```bash
    npm run format:check && npm run lint     # the "Format" check
    npm test                                 # the "Test" check
-   npm run build                            # the "Build" check
+   npm run build && npm run worker:check    # the "Build" check
    # The "Functions" check: edge functions, run from inside supabase/functions (see below). The
    # parentheses keep the cd from leaking into the lines after it.
    (cd supabase/functions && deno fmt --check && deno check */index.ts && deno test)

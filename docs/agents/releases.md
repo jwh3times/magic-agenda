@@ -99,7 +99,7 @@ and the branch tip from the remote with `git ls-remote`; the repository is publi
 credential. Every other build reads the local clone and needs no network. A hosted build is one that
 sets `CF_PAGES` or, on Workers Builds, `WORKERS_CI`. Its branch and commit come from
 `CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA`, or `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`,
-since a checkout there is detached. A host that names no branch gets no version.
+since Pages checks a commit out detached. A host that names no branch gets no version.
 
 Vitest gets a fixed `v0.0.0 · 0000000`, and the settings visual canary rewrites the label to
 `Build 0000000` before its screenshot, because a PR build shows a commit that changes on every run.

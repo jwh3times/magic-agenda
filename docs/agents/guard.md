@@ -21,10 +21,10 @@ Each `##` heading is one setting, defined in `.agents/skills/open-pr/settings/gu
   `npx supabase db query --remote --read-only -f <file>` (`docs/agents/verification.md`).
 - `^(export SUPABASE_YES=|\$env:supabase_yes\b)` — `SUPABASE_YES` answers yes to every hosted-change
   question the Supabase CLI asks for the rest of the shell. Never set it.
-- `^(npx (-y |--yes )?)?(cf|cloudflare) (deploy|previews deploy|workers (versions (create|deploy)|triggers deploy))\b(?!.*\s--dry-run\b)` — it
+- `^((npx|npm exec) (-\S+ )*)?(cf|cloudflare) (deploy|previews deploy|workers (versions (create|deploy)|triggers deploy))\b(?!.*\s(--dry-run|--help|-h)\b)` — it
   uploads to Cloudflare with whatever account this machine is signed in to. Workers Builds deploys
   the app; check a change with `npm run worker:check` or `npm run worker:serve`.
-- `^npm run(-script)? workers-builds:` — the deploy commands Workers Builds runs; here they would
+- `^npm run(-script)? (-\S+ )*workers-builds:` — the deploy commands Workers Builds runs; here they would
   deploy with this machine's Cloudflare sign-in.
 - `^npx (-y |--yes )?skills update\b` — it leaves `.claude/skills/` linked to its source instead of
   copied. Re-run the `npx skills add ... --copy` install in `AGENTS.md` instead.

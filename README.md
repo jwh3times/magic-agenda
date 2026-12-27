@@ -200,6 +200,7 @@ npm run dev      # start the dev server at http://localhost:5473 (it fails if th
 | `npm run dev`               | Start the Vite dev server                                         |
 | `npm run build`             | Type‑check and build for production (`dist/`)                     |
 | `npm run preview`           | Preview the production build locally                              |
+| `npm run worker:check`      | Dry-run the Cloudflare Worker deploy of `dist/` (part of "Build") |
 | `npm run worker:serve`      | Serve `dist/` locally as the Cloudflare Worker, headers included  |
 | `npm test`                  | Run the test suite once                                           |
 | `npm run test:watch`        | Run tests in watch mode                                           |

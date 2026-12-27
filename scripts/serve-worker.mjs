@@ -4,7 +4,7 @@
 //   npm run build && npm run worker:serve
 //
 // `npm run worker:serve` runs the deploy dry run first, which validates the config and writes the
-// output read here, so what is served is what `cf` would upload. Nothing reaches Cloudflare.
+// output read here, so what is served is what `cf` would upload. Nothing is uploaded.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'

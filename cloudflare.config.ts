@@ -19,7 +19,8 @@ export default defineConfig({
     assets: { notFoundHandling: 'single-page-application' },
     // The production address for checking the Worker beside Pages. It goes off when the domain moves.
     workersDev: true,
-    // Previews are served from a domain of ours, never from workers.dev. Left out, this would
+    // Previews never use workers.dev, whose names belong to the account rather than to the app.
+    // They have no address until they get a domain of ours (#864). Left out, this setting would
     // follow `workersDev` and turn them on.
     previewUrls: false,
   },

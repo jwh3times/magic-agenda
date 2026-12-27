@@ -29,7 +29,7 @@ export interface BuildFacts {
   tagsAtHead: string[]
   /**
    * Whether `tags` is every tag there is. False for a shallow clone, which knows only the tags
-   * inside the history it fetched, and Cloudflare builds from one.
+   * inside the history it fetched, and Cloudflare Pages builds from one.
    */
   tagsComplete: boolean
   /** Whether this commit is the tip of the release branch, so the next tag minted is its own. */
@@ -128,13 +128,13 @@ function hostedBuild(env: NodeJS.ProcessEnv) {
 }
 
 /**
- * A hosted build's branch comes from the host alone: a checkout there is detached, and only the
- * host knows a preview from production. A host that names no branch is a build with no version.
+ * A hosted build's branch comes from the host alone, which is what knows a preview from
+ * production; a Pages checkout is detached and names none. No branch from the host, no version.
  *
  * **A Pages clone is shallow and carries no tags** (measured on the first production build,
  * v1.17.23, which showed a commit and no version). So a hosted build of the release branch asks
- * the remote for its tags and branch tip instead, which holds however Workers Builds clones. Only
- * there: a local build should not need the network, and a developer's clone has the tags.
+ * the remote for its tags and branch tip instead, which is right however Workers Builds clones (not
+ * measured yet). Only there: a local build should not need the network, and a developer's clone has the tags.
  */
 export function readBuildFacts(
   env: NodeJS.ProcessEnv = process.env,

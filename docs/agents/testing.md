@@ -140,7 +140,7 @@ different things:
   on localhost. The matching test secret lives only in the local GoTrue container. Production data
   and production CAPTCHA are never part of this adapter.
 - `playwright.preview.config.ts` runs `tests/e2e/preview.spec.ts` against the real Cloudflare Pages
-  preview. These signed-out probes own everything a local server cannot reproduce:
+  preview. These signed-out probes own everything `vite preview` cannot reproduce:
   `public/_headers`, external-resource CSP, service-worker behavior, and whether every icon the
   page and the manifest name is served as an image (Pages answers a missing file with the SPA
   shell and a 200). Run them with

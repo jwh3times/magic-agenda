@@ -17,6 +17,7 @@ issue, a PR, a log or a chat transcript; a bare commit SHA may.
 - `test-results/`, `test-results-visual/`, `playwright-report/` — Playwright output. Traces in
   `test-results/` hold a bearer token for the E2E account: delete them, never attach them anywhere.
 - `dist/` — build output (`npm run build`).
+- `.cloudflare/` — what `npm run worker:check` writes from `dist/`.
 - `supabase/.temp/pgdelta/` — a regenerable schema-diff cache, and the only cache under
   `supabase/.temp/`.
 - `*.tsbuildinfo` — the incremental typecheck cache; deleting it only makes the next `tsc -b` slow.
@@ -46,8 +47,10 @@ to reach by accident.
   - `npx supabase db query --remote` without `--read-only`: it runs arbitrary SQL against
     production. Reading production is `--read-only`, as
     [Verification](verification.md#reading-production) describes.
-  - `npm run workers-builds:deploy`, `npm run workers-builds:preview`, or `cf deploy` without
-    `--dry-run`: they upload with this machine's Cloudflare sign-in. Only Workers Builds runs them.
+  - `npm run workers-builds:deploy`, `npm run workers-builds:preview`, or `cf deploy`,
+    `cf previews deploy`, `cf workers versions create`, `cf workers versions deploy` or
+    `cf workers triggers deploy` without `--dry-run`: they change Cloudflare with this machine's
+    sign-in. Only Workers Builds deploys.
   - Any Supabase CLI command with `--yes` (or `SUPABASE_YES` exported) against a hosted target:
     v3 asks before every hosted change and defaults to **no**, and `--yes` is the only thing that
     skips that question.

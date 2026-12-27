@@ -118,7 +118,7 @@ describe('parseRemoteRefs', () => {
   })
 })
 
-describe('the version a hosted build shows', () => {
+describe('the version a build shows, by where it runs', () => {
   const { version } = JSON.parse(
     readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { version: string }
@@ -127,7 +127,7 @@ describe('the version a hosted build shows', () => {
   /** Not the commit the host names, so a test can tell which of the two was shown. */
   const CHECKED_OUT = 'd'.repeat(40)
 
-  /** What both hosts check out: a detached, shallow clone with no tags, and a remote that has them. */
+  /** The hard case, which Pages gives: a detached, shallow clone whose tags are only on the remote. */
   const hostedGit =
     (remote: string | null, calls: string[][] = []): Git =>
     (...args) => {
