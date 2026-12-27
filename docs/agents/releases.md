@@ -25,8 +25,10 @@ green whenever the diff ran, pending changes included, so read that diff before 
 with `release/` — a ruleset protects that namespace and rejects the push; use `chore/release-vX.Y.Z`. Cloudflare Pages builds & deploys `main`
 (`npm run build` -> `dist`), so production only ships after a checks-passing merge. Database migrations
 are applied to production on the same merge by the `Deploy Migrations` workflow (triggered by changes
-under `supabase/migrations/**`). `VITE_*` vars are inlined at **build time**, so they must be set in the
-Pages project, not just locally. Every merge to `main` is also a release: the `Version` workflow
+under `supabase/migrations/**`). The same merge also deploys the Worker the app is moving to (#858),
+through Workers Builds, but no user reaches it until the domain moves. `VITE_*` vars are inlined at
+**build time**, so they must be set in both the Pages project and the Worker's build variables
+(production and previews), not just locally. Every merge to `main` is also a release: the `Version` workflow
 (`.github/workflows/version.yml`) tags `v<major>.<minor>.<build>` and creates a GitHub Release. The
 version is computed by `scripts/next-version.mjs`'s rule: for an existing major/minor line the build
 auto-increments from the highest existing `v<major>.<minor>.*` tag; for a new major/minor line the

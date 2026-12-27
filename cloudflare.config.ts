@@ -19,9 +19,12 @@ export default defineConfig({
     assets: { notFoundHandling: 'single-page-application' },
     // The production address for checking the Worker beside Pages. It goes off when the domain moves.
     workersDev: true,
-    // Previews never use workers.dev, whose names belong to the account rather than to the app.
-    // They have no address until they get a domain of ours (#864). Left out, this setting would
-    // follow `workersDev` and turn them on.
+    // Previews are served at <preview-name>.preview.magicagenda.app and nowhere else. Cloudflare
+    // creates the wildcard DNS record and certificate when a production deploy applies this. Change
+    // it here, not in the dashboard: a deploy from CI refuses to undo a dashboard change.
+    domains: [{ hostname: 'preview.magicagenda.app', production: false, previews: true }],
+    // Never on workers.dev, whose names belong to the account rather than to the app. Left out, this
+    // would follow `workersDev` and turn them on.
     previewUrls: false,
   },
 })

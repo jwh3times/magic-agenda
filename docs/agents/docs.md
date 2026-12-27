@@ -36,7 +36,7 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
   `src/data/realtime.ts`, `src/data/undo.ts`): `state-and-sync.md`, and for `src/data/snapshot.ts`'s
   `localStorage` envelopes `pwa-offline.md` too; a workflow or required check: `releases.md` and
-  `testing.md`; `cloudflare.config.ts` or `scripts/serve-worker.mjs`: `testing.md` (the local Worker run);
+  `testing.md`; `cloudflare.config.ts` or `scripts/serve-worker.mjs`: `testing.md` (the local Worker run), and for the Worker's domains `README.md` (Deployment);
   `scripts/build-info.ts`: `releases.md` (the version the app shows); `.agents/`, `.claude/`, `.codex/`, `.mcp.json`, `scripts/sync-agents.mjs`,
   `scripts/node-test-suites.ts` or the `Agents` job in `.github/workflows/ci.yml`: `tooling.md`.
 - `docs/agents/merging.md`, `docs/agents/local-runs.md`, `docs/agents/verification.md` — from open
