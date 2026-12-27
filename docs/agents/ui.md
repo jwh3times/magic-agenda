@@ -167,7 +167,9 @@ and messages to 4.5:1 on the surfaces they sit on. It also holds `src/index.css`
 since that stylesheet repeats the page fills for the moment before React paints and for the
 `<noscript>` page; `vite.config.ts` lets that one stylesheet through Vitest's `css` option for it.
 `Spinner` is also the loading screen of BoardPage, Settings and Admin, shown before the Account's
-Theme has loaded, so it follows Appearance there too. The three pages themselves ignore Appearance;
+Theme has loaded, so it follows Appearance there too. So does `PageLoadFailed`, the `AuthCard` shown
+in place of one of them whose code did not load ([PWA](pwa-offline.md), #861). The three pages
+themselves ignore Appearance;
 only the `src/index.css` body fill, which shows past them at overscroll, follows it with them.
 
 **Appearance is stored and resolved by `public/appearance.js`, not by React (#803).** It is a

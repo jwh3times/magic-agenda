@@ -290,3 +290,103 @@ test('an online navigation gets the newest shell, not the cached one', async ({
   expect(response?.fromServiceWorker()).toBe(true)
   await expect(page.locator('#newer-shell')).toHaveCount(1)
 })
+
+// ——— a build asset answered with the HTML shell (#861) ———
+// The host has no 404 for a missing file: it sends the app's HTML shell with a 200. These answer
+// one asset that way. `lazyPage`'s own decisions are unit-tested, and `smoke.spec.ts` covers a
+// signed-in page; what needs a browser here is the worker, and the landing page's lazy preview.
+
+const HTML_SHELL = { status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html>' }
+const PREVIEW_CHUNK = /\/assets\/BoardPreview-.*\.js$/
+
+/** Every `/assets/` entry, in any cache, that holds an HTML page instead of the asset. */
+function cachedAssetsHoldingHtml(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const found: string[] = []
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name)
+      for (const request of await cache.keys()) {
+        const path = new URL(request.url).pathname
+        const type = (await cache.match(request))?.headers.get('content-type') ?? ''
+        if (path.startsWith('/assets/') && type.includes('text/html')) found.push(path)
+      }
+    }
+    return found
+  })
+}
+
+test('the landing page outlives a preview file that is gone (#861)', async ({ page, context }) => {
+  await context.route(PREVIEW_CHUNK, (route) => route.fulfill(HTML_SHELL))
+  const refused = page.waitForResponse(PREVIEW_CHUNK)
+  await page.goto('/')
+  await (await refused).finished()
+  // The heading paints before the import fails, and the failure is what used to remove it. So
+  // give React time to act on the failure before looking.
+  await page.waitForTimeout(500)
+  await expect(page.getByRole('heading', { name: LANDING })).toBeVisible({ timeout: 1000 })
+})
+
+test('the worker does not store a page as an asset at runtime (#861)', async ({
+  page,
+  context,
+}) => {
+  await installed(page)
+  await context.route('**/assets/gone-861.js', (route) => route.fulfill(HTML_SHELL))
+  await context.route('**/assets/here-861.js', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '1' }),
+  )
+  const stored = await page.evaluate(async () => {
+    for (const name of ['gone', 'here']) await (await fetch(`/assets/${name}-861.js`)).text()
+    return {
+      gone: !!(await caches.match('/assets/gone-861.js')),
+      here: !!(await caches.match('/assets/here-861.js')),
+    }
+  })
+  // `here` proves the worker saw both requests and still caches a real asset.
+  expect(stored).toEqual({ gone: false, here: true })
+})
+
+test('the worker does not install with a page in place of an asset (#861)', async ({
+  page,
+  context,
+}) => {
+  await context.route(/\/assets\/SettingsPage-.*\.js$/, (route) => route.fulfill(HTML_SHELL))
+  await page.goto('/')
+  // The app registers the worker itself. This joins that registration and waits for its outcome.
+  const outcome = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.register('/sw.js')
+    const worker = registration.installing ?? registration.waiting ?? registration.active
+    if (!worker) return 'redundant'
+    return new Promise<string>((resolve) => {
+      const check = () => {
+        if (worker.state === 'activated' || worker.state === 'redundant') resolve(worker.state)
+      }
+      worker.addEventListener('statechange', check)
+      check()
+    })
+  })
+  expect(outcome).toBe('redundant')
+  expect(await cachedAssetsHoldingHtml(page)).toEqual([])
+})
+
+test('a page already cached as an asset is replaced by the asset (#861)', async ({ page }) => {
+  // What an earlier worker can have left on a device. It blanked the app on every load.
+  await installed(page)
+  const planted = await page.evaluate(async () => {
+    const cache = await caches.open('ma-precache-v1')
+    const request = (await cache.keys()).find((r) => /\/assets\/BoardPreview-/.test(r.url))
+    if (!request) return false
+    const headers = { 'content-type': 'text/html; charset=utf-8' }
+    await cache.put(request, new Response('<!doctype html>', { headers }))
+    return true
+  })
+  expect(planted).toBe(true)
+  expect(await cachedAssetsHoldingHtml(page)).toHaveLength(1)
+
+  await page.reload()
+
+  await expect(
+    page.getByRole('region', { name: 'Live board preview' }).locator('[inert]'),
+  ).toBeAttached()
+  expect(await cachedAssetsHoldingHtml(page)).toEqual([])
+})
