@@ -8,6 +8,7 @@
  * must always receive the newest index.html. Cache-first is used only for content-hashed assets,
  * which are immutable by construction. See docs/runbooks/service-worker-rollback.md.
  */
+import { fetchAsset, isPageInPlaceOfAsset } from './sw/assets'
 import { isCacheFirst, isNavigation, isNeverCached } from './sw/policy'
 import { notificationFromPush } from './sw/notifications'
 import { servableShell } from './sw/shell'
@@ -39,21 +40,31 @@ const SHELL = '/index.html'
 sw.addEventListener('install', (event) => {
   // The injected manifest emits root-relative URLs with no leading slash (e.g. "index.html"), so
   // deduping on the raw strings misses that "index.html" and SHELL ("/index.html") resolve to the
-  // same request. cache.addAll's Batch Cache Operations algorithm rejects a batch containing two
-  // entries that resolve to the same request (TypeError: duplicate requests), which would fail
-  // install every time. Resolve everything to an absolute URL first, then dedupe on that.
+  // same request. Resolve everything to an absolute URL first, then dedupe on that.
   const base = sw.location.href
   const urls = self.__WB_MANIFEST.map((e) => new URL(e.url, base).href)
   const toPrecache = [...new Set([...urls, new URL(SHELL, base).href])]
   event.waitUntil(
     (async () => {
+      // Not cache.addAll, which accepts any 200: the host answers a missing file with the HTML
+      // shell and a 200, and addAll would keep that page as the script (#861). Failing the install
+      // instead leaves the working version in place, and the browser tries again later. Everything
+      // is fetched before anything is stored, because the cache name is unchanged between workers
+      // and the active one is still serving from it.
+      const fetched = await Promise.all(
+        toPrecache.map(async (url) => {
+          const response = await fetchAsset(url)
+          if (!response.ok || isPageInPlaceOfAsset(new URL(url), response)) {
+            throw new Error(`No usable copy of ${url} to install`)
+          }
+          return { url, response }
+        }),
+      )
       const cache = await caches.open(PRECACHE)
-      await cache.addAll(toPrecache)
-      // On Cloudflare Pages `/index.html` redirects to `/`, so addAll stored a redirected shell,
-      // which a navigation cannot use (#284). Store the copy it can. The cache name is unchanged
-      // between workers, so this is also what repairs a device that installed an earlier one.
-      const shell = await cache.match(SHELL)
-      if (shell?.redirected) await cache.put(SHELL, servableShell(shell))
+      // On Cloudflare Pages `/index.html` redirects to `/`, and a navigation cannot use a
+      // redirected response (#284), so store the copy it can. Storing over the same names is also
+      // what repairs a device that an earlier worker left with a bad entry.
+      await Promise.all(fetched.map(({ url, response }) => cache.put(url, servableShell(response))))
     })(),
   )
 })
@@ -123,11 +134,18 @@ async function networkFirst(request: Request): Promise<Response> {
 }
 
 async function cacheFirst(request: Request): Promise<Response> {
+  const url = new URL(request.url)
   const cached = await caches.match(request)
-  if (cached) return cached
+  if (cached && !isPageInPlaceOfAsset(url, cached)) return cached
+  if (cached) {
+    // Stored by a worker from before #861. It is useless even offline, so drop it.
+    await Promise.all(
+      [PRECACHE, RUNTIME].map(async (name) => (await caches.open(name)).delete(request)),
+    )
+  }
   try {
-    const res = await fetch(request)
-    if (res.ok || res.type === 'opaque') {
+    const res = await fetchAsset(request)
+    if ((res.ok && !isPageInPlaceOfAsset(url, res)) || res.type === 'opaque') {
       const cache = await caches.open(RUNTIME)
       await cache.put(request, res.clone())
     }

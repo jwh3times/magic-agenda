@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { ProtectedRoute } from './auth/ProtectedRoute'
@@ -21,14 +21,14 @@ import { InvitePage } from './pages/InvitePage'
 import { UnsubscribePage } from './pages/UnsubscribePage'
 import { readPendingInvitation } from './invite/pendingInvitation'
 import { useOfflineBoardFallback } from './auth/offlineFallback'
+import { lazyPage } from './lib/lazyPage'
 
 // The board pulls in dnd-kit, every view, the editor, and the Supabase data layer —
-// lazy-load it so the login/auth path stays a small initial bundle.
-const BoardPage = lazy(() => import('./pages/BoardPage').then((m) => ({ default: m.BoardPage })))
-const SettingsPage = lazy(() =>
-  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
-)
-const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
+// lazy-load it so the login/auth path stays a small initial bundle. Every lazy page goes through
+// `lazyPage`, which answers for a file the last deploy removed; a bare `lazy()` blanks the app.
+const BoardPage = lazyPage(() => import('./pages/BoardPage').then((m) => m.BoardPage))
+const SettingsPage = lazyPage(() => import('./pages/SettingsPage').then((m) => m.SettingsPage))
+const AdminPage = lazyPage(() => import('./pages/AdminPage').then((m) => m.AdminPage))
 
 /**
  * `/` serves two audiences: signed-out visitors get the marketing page, signed-in users get their

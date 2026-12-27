@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type ComponentType } from 'react'
 import { Link } from 'react-router'
 import type { ThemeName } from '../types/task'
 import { THEME_OPTIONS } from '../lib/displayNames'
@@ -13,10 +13,31 @@ import { publicPageBackground, usePublicPalette } from '../theme/publicPalette'
 // the copy, and the CTA do not need. Loading it separately keeps the entry chunk (which every
 // visitor pays for, signed in or not) from growing, and the text above the fold paints first.
 // The placeholder below reserves the preview's height (`previewHeight`, #499) so nothing shifts
-// when it arrives.
+// when it arrives. If it never does, because a deploy replaced the file, the placeholder stays:
+// the preview is decoration, so it is not worth a message, and an unhandled failure would take the
+// whole page down with it (#861).
 const BoardPreview = lazy(() =>
-  import('../components/landing/BoardPreview').then((m) => ({ default: m.BoardPreview })),
+  import('../components/landing/BoardPreview').then(
+    (m): { default: ComponentType<{ theme: ThemeName }> } => ({ default: m.BoardPreview }),
+    () => ({ default: BoardPreviewPlaceholder }),
+  ),
 )
+
+function BoardPreviewPlaceholder() {
+  const isMobile = useIsMobile()
+  const palette = usePublicPalette()
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        height: previewHeight(isMobile),
+        borderRadius: 14,
+        background: palette.placeholderBg,
+        border: `1px solid ${palette.placeholderBorder}`,
+      }}
+    />
+  )
+}
 
 /**
  * The signed-out home page. Signed-in visitors get `BoardPage` at the same URL (see `HomeRoute`
@@ -178,19 +199,7 @@ export function Landing() {
             Put book club on Friday. Move it to Sunday. Keep the checklist with the note. Choose the
             warmth of Cork, the bold colors of Neon-Brutalist or the soft light of Aurora-Glass.
           </p>
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                style={{
-                  height: previewHeight(isMobile),
-                  borderRadius: 14,
-                  background: palette.placeholderBg,
-                  border: `1px solid ${palette.placeholderBorder}`,
-                }}
-              />
-            }
-          >
+          <Suspense fallback={<BoardPreviewPlaceholder />}>
             <BoardPreview theme={theme} />
           </Suspense>
           <div

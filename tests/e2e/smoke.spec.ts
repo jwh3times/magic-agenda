@@ -43,6 +43,45 @@ test.describe('signed in', () => {
     await expect(page.getByText(SEEDED_TITLES[0])).toBeVisible()
   })
 
+  // Every deploy replaces the hashed files, and the host answers a missing one with the HTML shell
+  // and a 200 (#861). Routed on the context, so the service worker's own fetches get it too.
+  test.describe('a page whose file the last deploy removed (#861)', () => {
+    const shell = { status: 200, contentType: 'text/html', body: '<!doctype html>' }
+    const message = (page: Page) => page.getByRole('heading', { name: 'This page didn’t load' })
+
+    test('reloads the app once, then says so and offers a reload', async ({ page, context }) => {
+      const chunk = /\/assets\/BoardPage-.*\.js$/
+      let loads = 0
+      page.on('domcontentloaded', () => (loads += 1))
+      await context.route(chunk, (route) => route.fulfill(shell))
+
+      await page.goto('/')
+      await expect(message(page)).toBeVisible()
+      expect(loads).toBe(2)
+
+      await context.unroute(chunk)
+      await page.getByRole('button', { name: 'Reload' }).click()
+      await expect(page.getByRole('button', { name: '+ New task' })).toBeVisible()
+    })
+
+    test('leaves the reload to the user once the Board has been open', async ({
+      page,
+      context,
+    }) => {
+      // A change made on the Board may still be saving, and a reload would cut it off.
+      let loads = 0
+      page.on('domcontentloaded', () => (loads += 1))
+      await context.route(/\/assets\/SettingsPage-.*\.js$/, (route) => route.fulfill(shell))
+
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: '+ New task' })).toBeVisible()
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+
+      await expect(message(page)).toBeVisible()
+      expect(loads).toBe(1)
+    })
+  })
+
   test('a created task survives a reload, then can be deleted', async ({ page }) => {
     await seedBoard()
     const title = `e2e ${Date.now()}`

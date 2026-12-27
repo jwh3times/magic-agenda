@@ -230,8 +230,31 @@ own HTTP cache still has them. For Appearance that means the public pages follow
 colour scheme and the Appearance control is disabled (`useAppearance()` in
 `src/theme/appearance.ts`).
 
+**A `200` does not mean the asset arrived (#861).** The host has no 404 for a missing file: it
+answers with the HTML shell and a `200`, cacheable for hours. A script answered that way fails to
+load, and a cache-first worker that stored it would serve it on every load. So
+`isPageInPlaceOfAsset()` (`src/sw/assets.ts`, unit-tested) checks the content type too, wherever the
+worker stores or serves an asset:
+
+- An install that receives a page for an asset fails, so the working version stays and the browser
+  tries again later. That is why install does not use `cache.addAll`, which accepts any `200`. It
+  also fetches everything before it stores anything, because the active worker is serving from the
+  same cache.
+- At runtime a page is passed on but never stored, and one an earlier worker stored is dropped.
+- `fetchAsset()` asks again with `cache: 'reload'` first, because the browser's own HTTP cache may be
+  what answered.
+
+**Every lazy page goes through `lazyPage()` (`src/lib/lazyPage.ts`), never a bare `lazy()`.** A tab
+opened before a deploy asks for hashed files that are gone, and an unhandled `lazy()` rejection makes
+React remove the whole app. If the first page a tab opens fails to load, the app reloads itself, at
+most once per build in that tab, and only after the server answers a `HEAD` request, because
+reloading with no connection would lose the app. After any page has opened it never reloads by
+itself, because a save may still be in flight: `PageLoadFailed` offers a Reload button instead. The
+landing page's preview is decoration, so its placeholder simply stays. `preview.spec.ts` covers the
+worker and the landing page, and `smoke.spec.ts` the signed-in pages.
+
 **The shell a navigation falls back to must not be a redirected response (#284).** Cloudflare Pages
-answers `/index.html` with `308 -> /`, so `cache.addAll` stored the precached shell as a response
+answers `/index.html` with `308 -> /`, so the worker used to store the precached shell as a response
 that followed a redirect. A navigation's redirect mode is `manual`, and answering it with a
 redirected response is a network error. So until v1.17.38 an installed app could not open offline:
 every navigation failed with `net::ERR_FAILED` until an online navigation had replaced the shell.
