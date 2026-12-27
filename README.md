@@ -290,6 +290,9 @@ Pages answers a path that matches no file with the app, because the build has no
 
 The app is moving to a Cloudflare Worker ([#858](https://github.com/jwh3times/magic-agenda/issues/858)).
 `cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every pull request.
+Workers Builds deploys that Worker from `main` beside Pages, with the same four variables set in its
+own build settings, and gives each branch a preview at `<preview-name>.preview.magicagenda.app`.
+Pages still serves magicagenda.app.
 `npm run workers-builds:deploy` and `npm run workers-builds:preview` are for Cloudflare's Workers
 Builds to run, never a workstation: each one type-checks and builds the app before it uploads.
 

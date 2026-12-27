@@ -7,7 +7,8 @@ ups". What gates a merge and how a version is minted are in
 
 ## Reading CI
 
-- **The `Cloudflare Pages` check is never required.** Red or green, don't gate a merge on it.
+- **The `Cloudflare Pages` and `Workers Builds: magic-agenda` checks are never required.** Red or
+  green, don't gate a merge on them.
 - **A job's log is unreadable until the whole run finishes.** `gh run view <run> --job <job> --log`
   says the run is still in progress while a 20-second `Config` job waits on a 16-minute `E2E`. Wait
   for the run before reading a diff.
@@ -234,6 +235,8 @@ alone, so read the commits:
 
 - `ci.yml` — the post-merge CI run on `main`, which "complete all follow ups" confirms.
 - `check: Cloudflare Pages` — the production Pages deploy of the merge.
+- `check: Workers Builds: magic-agenda` — the deploy of the Worker the app is moving to (#858). Until
+  the domain moves, a failure reaches no user: report it, and it holds nothing up.
 - `check: Analyze (javascript-typescript)` — CodeQL's default setup, which has no workflow file.
 - `check: Analyze (actions)` — the same, for the workflows.
 - `deploy-migrations.yml`, `deploy-functions.yml`, `deploy-auth-config.yml` — each runs only when
