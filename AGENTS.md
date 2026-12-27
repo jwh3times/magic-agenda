@@ -23,6 +23,8 @@ static legal pages `Privacy` / `Terms` (both rendered through
 ```bash
 npm run dev            # Vite dev server at http://localhost:5473 (ports: docs/agents/local-runs.md#ports)
 npm run build          # tsc -b (typecheck) && vite build -> dist/
+npm run worker:check   # dry-run the Cloudflare Worker deploy of dist/ (part of the "Build" job)
+npm run worker:serve   # serve dist/ as that Worker, with its real headers, at http://127.0.0.1:41300
 npm test               # vitest run (all tests once)
 npm run test:watch     # vitest watch mode
 npm run test:scripts   # the node:test suites (scripts/node-test-suites.ts): the canonical

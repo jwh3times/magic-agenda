@@ -7,9 +7,9 @@ import { computeNextVersion } from './next-version.mjs'
  * Which release a bundle is, resolved while it is built and shown in Settings.
  *
  * The version is not in the source: `package.json` carries only the major/minor line, and the
- * build number is a tag the `Version` workflow pushes after the merge. Cloudflare Pages builds the
- * same commit on its own, so the tag may or may not exist yet when this runs. Both cases resolve
- * to the same number, through the script the tag workflow itself uses.
+ * build number is a tag the `Version` workflow pushes after the merge. Cloudflare builds the same
+ * commit on its own, so the tag may or may not exist yet when this runs. Both cases resolve to the
+ * same number, through the script the tag workflow itself uses.
  *
  * **A wrong version is worse than none.** Someone reads this to decide whether a fix is live, so
  * every case that cannot be answered for certain answers `null` and the commit alone is shown.
@@ -44,7 +44,7 @@ export function resolveBuildInfo(facts: BuildFacts): BuildInfo {
 }
 
 function releaseVersion(facts: BuildFacts): string | null {
-  // Only a merge to main is a release. A branch or a Pages preview has no version of its own, and
+  // Only a merge to main is a release. A branch or a preview has no version of its own, and
   // naming the one its merge *would* mint reads as "this is that release".
   if (facts.branch !== RELEASE_BRANCH) return null
   const line = /^(\d+)\.(\d+)\.\d+$/.exec(facts.packageVersion.trim())
@@ -96,7 +96,10 @@ export function parseRemoteRefs(
   return { tags: [...tags], tagsAtHead: [...tagsAtHead], headIsTip }
 }
 
-function git(...args: string[]): string | null {
+/** Runs git and answers its trimmed output, or null when the command fails. */
+export type Git = (...args: string[]) => string | null
+
+const runGit: Git = (...args) => {
   try {
     return execFileSync('git', args, {
       encoding: 'utf8',
@@ -114,24 +117,39 @@ const lines = (output: string | null) => (output ?? '').split('\n').filter(Boole
 const REPOSITORY = 'https://github.com/jwh3times/magic-agenda.git'
 
 /**
- * Cloudflare Pages checks a commit out detached, so its branch comes from the environment; the
- * same is true of the commit, which is also cheaper to trust than to ask git for.
- *
- * **Its clone is shallow and carries no tags** (measured on the first production build, v1.17.23,
- * which showed a commit and no version). So a Pages build of the release branch asks the remote
- * for its tags and branch tip instead. Only there: a local build should not need the network, and
- * a developer's clone has the tags.
+ * The branch and commit Cloudflare says it is building, or null for any other build. Pages and
+ * Workers Builds set the same facts under different names, and both build every merge until the
+ * app has moved to the Worker (#858).
  */
-export function readBuildFacts(env: NodeJS.ProcessEnv = process.env): BuildFacts {
+function hostedBuild(env: NodeJS.ProcessEnv) {
+  if (env.WORKERS_CI) return { branch: env.WORKERS_CI_BRANCH, sha: env.WORKERS_CI_COMMIT_SHA }
+  if (env.CF_PAGES) return { branch: env.CF_PAGES_BRANCH, sha: env.CF_PAGES_COMMIT_SHA }
+  return null
+}
+
+/**
+ * A hosted build's branch comes from the host alone, which is what knows a preview from
+ * production; a Pages checkout is detached and names none. No branch from the host, no version.
+ *
+ * **A Pages clone is shallow and carries no tags** (measured on the first production build,
+ * v1.17.23, which showed a commit and no version). So a hosted build of the release branch asks
+ * the remote for its tags and branch tip instead, which is right however Workers Builds clones (not
+ * measured yet). Only there: a local build should not need the network, and a developer's clone has the tags.
+ */
+export function readBuildFacts(
+  env: NodeJS.ProcessEnv = process.env,
+  git: Git = runGit,
+): BuildFacts {
   const { version } = JSON.parse(
     readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { version: string }
+  const hosted = hostedBuild(env)
   const head = git('rev-parse', '--abbrev-ref', 'HEAD')
-  const branch = env.CF_PAGES_BRANCH || (head === 'HEAD' ? null : head)
-  const sha = env.CF_PAGES_COMMIT_SHA || git('rev-parse', 'HEAD')
+  const branch = hosted ? hosted.branch || null : head === 'HEAD' ? null : head
+  const sha = hosted?.sha || git('rev-parse', 'HEAD')
   const base = { packageVersion: version, sha, branch }
 
-  if (env.CF_PAGES && branch === RELEASE_BRANCH) {
+  if (hosted && branch === RELEASE_BRANCH) {
     const refs = ['refs/tags/v*', `refs/heads/${RELEASE_BRANCH}`]
     const remote = git('ls-remote', 'origin', ...refs) ?? git('ls-remote', REPOSITORY, ...refs)
     if (remote) return { ...base, ...parseRemoteRefs(remote, sha), tagsComplete: true }

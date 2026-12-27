@@ -28,6 +28,7 @@
   // policy.test.ts was rather than widening this project's `lib`.
   "include": [
     "vite.config.ts",
+    "cloudflare.config.ts",
     "vitest.rls.config.ts",
     "scripts/a11y-baseline.ts",
     "scripts/a11y-baseline.test.ts",

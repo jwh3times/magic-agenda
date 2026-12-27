@@ -5,7 +5,7 @@ import { landingReady } from './fixtures/determinism'
 
 /**
  * These probes intentionally run against the deployed Cloudflare Pages preview. Authenticated app
- * behavior belongs to the isolated local-stack run; this file owns behavior only Pages can prove:
+ * behavior belongs to the isolated local-stack run; this file owns behavior `vite preview` cannot show:
  * its response headers, external-resource CSP, and service-worker navigation behavior.
  *
  * Cloudflare Web Analytics failures are ignored everywhere in this file (#794): Pages injects the

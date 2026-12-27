@@ -29,9 +29,9 @@ closed against a passing run of the verifier below. Changing this file alone doe
    Preserve any unrelated rules in the entry-point ruleset.
 
 **Keep `include_subdomains` false.** Enabling it on the Pages alias also redirects every preview,
-which makes preview tests exercise production instead of the proposed change. Do not put a
-hostname rule in `public/_redirects`: Pages supports path-based rules there; the SPA rewrite
-remains `/* /index.html 200`.
+which makes preview tests exercise production instead of the proposed change. Do not add a
+`public/_redirects` file for a hostname rule: Pages supports only path-based rules there. The app
+needs no rewrite rule of its own, because Pages serves it for every path that matches no file.
 
 ## Verify and roll back
 

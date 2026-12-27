@@ -82,6 +82,7 @@ bind a port outside this list, even one that looks idle.
 | ----- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | 5473  | Vite dev server (`npm run dev`)                           | `vite.config.ts` `server.port`; `supabase/config.toml` `additional_redirect_urls`         |
 | 4473  | `vite preview`, served for E2E locally and in CI          | `vite.config.ts` `preview.port`; `scripts/e2e-local-setup.ts`; `.github/workflows/ci.yml` |
+| 41300 | The app as a Cloudflare Worker (`npm run worker:serve`)   | `scripts/serve-worker.mjs`                                                                |
 | 54320 | Supabase shadow database (`db diff`)                      | `supabase/config.toml` `[db] shadow_port`                                                 |
 | 54321 | Supabase API (REST, Auth, Storage, Functions)             | `[api] port`                                                                              |
 | 54322 | Supabase Postgres                                         | `[db] port`                                                                               |
@@ -111,7 +112,8 @@ attempt was made to access a socket in a way forbidden` on 54322, and
   `npx supabase db reset` does; it targets the local stack by default since Supabase CLI v3.
 - **Stopping a background `vite preview` can leave its child listening on 4473**, so the next
   `--strictPort` preview fails while the old process serves whatever `dist/` now holds. Find it with
-  `netstat -ano | grep ":4473 .*LISTENING"` and stop it by PID.
+  `netstat -ano | grep ":4473 .*LISTENING"` and stop it by PID. A background `npm run worker:serve`
+  leaves its `workerd` process on 41300 the same way.
 - **Rehearsing TOTP needs no dependency.** About 20 lines of `node:crypto` (base32-decode the secret,
   HMAC-SHA1 over the big-endian 30-second counter, dynamic truncation) is a working generator;
   `supabase.auth.mfa.enroll` returns `totp.secret`. `tests/rls/helpers.ts` has the client and

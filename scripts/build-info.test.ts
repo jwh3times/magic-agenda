@@ -1,5 +1,13 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { parseRemoteRefs, resolveBuildInfo, type BuildFacts } from './build-info'
+import {
+  parseRemoteRefs,
+  readBuildFacts,
+  resolveBuildInfo,
+  type BuildFacts,
+  type Git,
+} from './build-info'
 
 const SHA = 'a37c862f0e5d4c3b2a19087f6e5d4c3b2a190871'
 const facts = (overrides: Partial<BuildFacts> = {}): BuildFacts => ({
@@ -107,5 +115,93 @@ describe('parseRemoteRefs', () => {
     const untagged = `${OTHER}\trefs/tags/v1.17.21^{}\n${SHA}\trefs/heads/main`
     const info = resolveBuildInfo(facts({ ...parseRemoteRefs(untagged, SHA), tagsComplete: true }))
     expect(info.version).toBe('1.17.22')
+  })
+})
+
+describe('the version a build shows, by where it runs', () => {
+  const { version } = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+  ) as { version: string }
+  const line = version.replace(/\.\d+$/, '')
+  const OLDER = 'b'.repeat(40)
+  /** Not the commit the host names, so a test can tell which of the two was shown. */
+  const CHECKED_OUT = 'd'.repeat(40)
+
+  /** The hard case, which Pages gives: a detached, shallow clone whose tags are only on the remote. */
+  const hostedGit =
+    (remote: string | null, calls: string[][] = []): Git =>
+    (...args) => {
+      calls.push(args)
+      const command = args.join(' ')
+      if (command === 'rev-parse --abbrev-ref HEAD') return 'HEAD'
+      if (command === 'rev-parse HEAD') return CHECKED_OUT
+      if (command === 'rev-parse --is-shallow-repository') return 'true'
+      return args[0] === 'ls-remote' ? remote : ''
+    }
+  const tipWithoutItsTag = [`${OLDER}\trefs/tags/v${line}.7^{}`, `${SHA}\trefs/heads/main`].join(
+    '\n',
+  )
+  const shown = (env: NodeJS.ProcessEnv, git: Git) => resolveBuildInfo(readBuildFacts(env, git))
+
+  const hosts = {
+    'Workers Builds': (branch?: string) => ({
+      WORKERS_CI: '1',
+      WORKERS_CI_COMMIT_SHA: SHA,
+      ...(branch && { WORKERS_CI_BRANCH: branch }),
+    }),
+    'Cloudflare Pages': (branch?: string) => ({
+      CF_PAGES: '1',
+      CF_PAGES_COMMIT_SHA: SHA,
+      ...(branch && { CF_PAGES_BRANCH: branch }),
+    }),
+  }
+
+  describe.each(Object.entries(hosts))('%s', (_host, env) => {
+    it('names the release on a production build, from the remote tags', () => {
+      expect(shown(env('main'), hostedGit(tipWithoutItsTag))).toEqual({
+        version: `${line}.8`,
+        commit: 'a37c862',
+      })
+    })
+
+    it('shows the commit alone on a preview build, without asking the remote', () => {
+      const calls: string[][] = []
+      expect(shown(env('feat/something'), hostedGit(tipWithoutItsTag, calls))).toEqual({
+        version: null,
+        commit: 'a37c862',
+      })
+      expect(calls.filter(([command]) => command === 'ls-remote')).toEqual([])
+    })
+
+    it('shows the commit alone when the remote cannot be read', () => {
+      expect(shown(env('main'), hostedGit(null))).toEqual({ version: null, commit: 'a37c862' })
+    })
+
+    it('shows the commit alone when the host does not name the branch', () => {
+      // Even in a checkout that calls itself main: the host is what knows a preview from production.
+      const onMain: Git = (...args) =>
+        args.includes('--abbrev-ref') ? 'main' : hostedGit(tipWithoutItsTag)(...args)
+      expect(shown(env(), onMain)).toEqual({ version: null, commit: 'a37c862' })
+    })
+  })
+
+  it('takes a local build of main from the checkout, without asking the remote', () => {
+    const calls: string[][] = []
+    const localGit: Git = (...args) => {
+      calls.push(args)
+      if (args.includes('--abbrev-ref')) return 'main'
+      if (args.includes('--is-shallow-repository')) return 'false'
+      if (args[0] === 'tag') return `v${line}.7`
+      return args[0] === 'rev-parse' ? CHECKED_OUT : null
+    }
+    // The branch and commit names mean nothing without the variable that says a host is building.
+    const stray = {
+      WORKERS_CI_BRANCH: 'feat/something',
+      WORKERS_CI_COMMIT_SHA: SHA,
+      CF_PAGES_BRANCH: 'feat/something',
+      CF_PAGES_COMMIT_SHA: SHA,
+    }
+    expect(shown(stray, localGit)).toEqual({ version: `${line}.7`, commit: 'ddddddd' })
+    expect(calls.filter(([command]) => command === 'ls-remote')).toEqual([])
   })
 })

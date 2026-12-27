@@ -200,6 +200,8 @@ npm run dev      # start the dev server at http://localhost:5473 (it fails if th
 | `npm run dev`               | Start the Vite dev server                                         |
 | `npm run build`             | Type‑check and build for production (`dist/`)                     |
 | `npm run preview`           | Preview the production build locally                              |
+| `npm run worker:check`      | Dry-run the Cloudflare Worker deploy of `dist/` (part of "Build") |
+| `npm run worker:serve`      | Serve `dist/` locally as the Cloudflare Worker, headers included  |
 | `npm test`                  | Run the test suite once                                           |
 | `npm run test:watch`        | Run tests in watch mode                                           |
 | `npm run test:scripts`      | Run the `node:test` suites (part of "Agents")                     |
@@ -282,9 +284,14 @@ design/                the original prototype and the brand kit, brand-kit/ (ref
 [Cloudflare Pages](https://pages.cloudflare.com) builds and deploys `main` (framework preset **Vite**,
 build `npm run build`, output `dist`). The `VITE_SUPABASE_*`, `VITE_TURNSTILE_SITE_KEY`, and public
 `VITE_VAPID_PUBLIC_KEY` variables are set in the Pages project for Production and Preview;
-`public/_redirects` provides the SPA deep‑link fallback, and `public/_headers`
-sets security response headers (Content‑Security‑Policy, HSTS, `X-Frame-Options`, `nosniff`,
-`Referrer-Policy`).
+Pages answers a path that matches no file with the app, because the build has no `404.html`, and
+`public/_headers` sets security response headers (Content‑Security‑Policy, HSTS, `X-Frame-Options`,
+`nosniff`, `Referrer-Policy`).
+
+The app is moving to a Cloudflare Worker ([#858](https://github.com/jwh3times/magic-agenda/issues/858)).
+`cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every pull request.
+`npm run workers-builds:deploy` and `npm run workers-builds:preview` are for Cloudflare's Workers
+Builds to run, never a workstation: each one type-checks and builds the app before it uploads.
 
 See the [canonical-host runbook](./docs/runbooks/canonical-host.md) for configuring production
 alias redirects, preserving preview routing, and verifying the result. Account-level redirects

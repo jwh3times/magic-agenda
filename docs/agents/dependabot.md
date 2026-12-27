@@ -19,7 +19,8 @@ only.
   `playwright.preview.config.ts`, `tests/e2e/`) with `@axe-core/playwright` scans and visual
   baselines. The Edge Functions in `supabase/functions` are Deno.
 - `.github/workflows/ci.yml` jobs: `Format` (`npm run format:check`, `npm run lint`), `Test`
-  (`npm test`), `Build` (`npm run build`, which is `tsc -b && vite build`), `Functions`
+  (`npm test`), `Build` (`npm run build`, which is `tsc -b && vite build`, then `npm run worker:check`,
+  the `cf` deploy dry run), `Functions`
   (`deno fmt --check`, `deno check */index.ts`, `deno test`), `Agents`, `Changelog`, `Config`,
   `RLS` and `E2E`.
 - `.github/dependabot.yml` updates `npm` at `/` and `github-actions` at `/`, daily. The npm groups:
@@ -38,6 +39,11 @@ only.
   and backs up production, which no PR check runs. A minor has changed what reaches production
   before: CLI 3.1.0 began comparing `auth.email.require_current_password` in `config diff`
   (`docs/agents/supabase-config.md`).
+- `cf` (Cloudflare's CLI, pinned exactly), any bump: Workers Builds deploys with the version
+  `package.json` pins, and the `Build` check only dry-runs it. Read the release notes for changes to
+  `cf deploy`, `cf previews deploy` and `cloudflare.config.ts`, then run `npm run build` and
+  `npm run worker:serve`: `scripts/serve-worker.mjs` uses the simulator `cf` ships and the
+  `.cloudflare/output` layout it writes, and no check runs it.
 
 ## Resolution
 
