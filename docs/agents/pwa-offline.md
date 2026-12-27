@@ -266,9 +266,9 @@ upgrading from an earlier worker: the cache name has not changed, so it overwrit
 entry before the new worker serves anything, which repairs tabs still on the old worker too. An
 online navigation's own fetch cannot come back redirected, because its redirect mode is `manual`,
 so the cache write in `networkFirst` needs no copy. The worker also copies when serving the shell
-offline, as a safety net for any other way a redirected shell could reach the cache. A local build
-never shows this, since only Pages
-redirects, so the browser-level tests live in `tests/e2e/preview.spec.ts` against the deployed
+offline, as a safety net for any other way a redirected shell could reach the cache. `vite preview`
+never shows this, since it does not redirect (Pages does, and so does `npm run worker:serve`), so the
+browser-level tests live in `tests/e2e/preview.spec.ts` against the deployed
 preview:
 
 - the installed app opens with the network down;

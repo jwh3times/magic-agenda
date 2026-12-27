@@ -25,4 +25,4 @@ All from the repository root, in order; together they cover the required `Format
   `Test` check; besides its config, `vite.config.ts`, the paths outside `src/`, `tests/` and
   `scripts/` are files its tests read)
 
-`Build` (vite), `Functions` (Deno), `RLS`, `E2E`, `Config` and CodeQL run in CI only.
+`Build` (vite, then the Worker deploy dry run), `Functions` (Deno), `RLS`, `E2E`, `Config` and CodeQL run in CI only.

@@ -48,7 +48,7 @@ to reach by accident.
     production. Reading production is `--read-only`, as
     [Verification](verification.md#reading-production) describes.
   - `npm run workers-builds:deploy`, `npm run workers-builds:preview`, or `cf deploy`,
-    `cf previews deploy`, `cf workers versions create`, `cf workers versions deploy` or
+    `cf previews deploy`, `cf workers versions create`, `cf workers deployments create` or
     `cf workers triggers deploy` without `--dry-run`: they change Cloudflare with this machine's
     sign-in. Only Workers Builds deploys.
   - Any Supabase CLI command with `--yes` (or `SUPABASE_YES` exported) against a hosted target:

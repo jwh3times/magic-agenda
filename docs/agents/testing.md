@@ -288,7 +288,7 @@ is a deliberate tradeoff worth understanding before it costs one:
   app (#284).** This bullet used to say CDP offline emulation failed the navigation before the
   worker was consulted. It never did. The worker answered with a precached shell that Pages had
   redirected (`/index.html` -> `/`), and a navigation may not be answered with a redirected
-  response. A local build passed because only Pages redirects. The worker serving the shell offline
+  response. A local build passed because `vite preview` does not redirect. The worker serving the shell offline
   is now covered in `tests/e2e/preview.spec.ts`, against the deployed preview. The smoke suite's
   snapshot test still aborts only Supabase, because that is the condition `useTasks` guards. The
   lesson: a failure attributed to the test tool deserves the same reproduction on a second

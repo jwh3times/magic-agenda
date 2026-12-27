@@ -36,14 +36,15 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
   `src/data/realtime.ts`, `src/data/undo.ts`): `state-and-sync.md`, and for `src/data/snapshot.ts`'s
   `localStorage` envelopes `pwa-offline.md` too; a workflow or required check: `releases.md` and
-  `testing.md`; `.agents/`, `.claude/`, `.codex/`, `.mcp.json`, `scripts/sync-agents.mjs`,
+  `testing.md`; `cloudflare.config.ts` or `scripts/serve-worker.mjs`: `testing.md` (the local Worker run);
+  `scripts/build-info.ts`: `releases.md` (the version the app shows); `.agents/`, `.claude/`, `.codex/`, `.mcp.json`, `scripts/sync-agents.mjs`,
   `scripts/node-test-suites.ts` or the `Agents` job in `.github/workflows/ci.yml`: `tooling.md`.
 - `docs/agents/merging.md`, `docs/agents/local-runs.md`, `docs/agents/verification.md` — from open
   PR to finished merge and its follow-ups; running suites, lint and the local stack without a false
   result; proving a test, fix or claim. **When:** a lesson is learned that no script or test
   enforces, or a command, check or workflow they quote changes; `.prettierignore`, the `format`
-  globs in `package.json`, `supabase/functions/deno.json` or `scripts/rls-up.mjs` change:
-  `local-runs.md`; the browser channel in `playwright.config.ts` or ruleset 18273908 (its merge
+  globs in `package.json`, `supabase/functions/deno.json` or `scripts/rls-up.mjs` change, or a
+  local port is added or moved: `local-runs.md`; the browser channel in `playwright.config.ts` or ruleset 18273908 (its merge
   method, up-to-date rule or required checks) changes: `merging.md`.
 - `docs/agents/` settings and conventions (`workspace`, `issue-tracker`, `human-follow-up`, `docs`,
   `releases`, `open-pr`, `handoffs`, `triage-labels`, `domain`, `test-proof`) — what the skills read.
