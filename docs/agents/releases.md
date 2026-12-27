@@ -80,7 +80,7 @@ filters.
 **The app shows its own release, resolved at build time** (Settings footer, for example
 `v1.17.22 · a37c862`). The version is in no source file: `package.json` carries only the
 major/minor line, and the build number is the tag `Version` pushes after the merge, while
-Cloudflare Pages builds the same commit on its own schedule. `scripts/build-info.ts` therefore
+Cloudflare builds the same commit on its own schedule. `scripts/build-info.ts` therefore
 resolves it while Vite builds, and `vite.config.ts` injects the result as `__BUILD_INFO__`:
 
 - a tag on the commit itself wins, because `Version` may finish before the deploy build starts and
@@ -90,19 +90,20 @@ resolves it while Vite builds, and `vite.config.ts` injects the result as `__BUI
   tip of `main`. An older commit still waiting for its tag would otherwise be given a later
   release's number;
 - **anything uncertain resolves to no version and the commit alone is shown** (`Build a37c862`): a
-  branch or Pages preview build, an incomplete tag list, or a line with no tags. Someone reads this
+  branch or preview build, an incomplete tag list, or a line with no tags. Someone reads this
   to decide whether a fix is live, so a wrong version is worse than none.
 
 **Cloudflare Pages builds from a shallow clone with no tags**, measured on the first production
-build (v1.17.23), which showed a commit and no version. So a Pages build of `main` (`CF_PAGES` set
-and `CF_PAGES_BRANCH=main`) reads the tags and the branch tip from the remote with
-`git ls-remote`; the repository is public, so that needs no credential. Every other build reads
-the local clone and needs no network. The branch and commit come from `CF_PAGES_BRANCH` and
-`CF_PAGES_COMMIT_SHA` on Pages, since it checks a commit out detached.
+build (v1.17.23), which showed a commit and no version. So a hosted build of `main` reads the tags
+and the branch tip from the remote with `git ls-remote`; the repository is public, so that needs no
+credential. Every other build reads the local clone and needs no network. A hosted build is one that
+sets `CF_PAGES` or, on Workers Builds, `WORKERS_CI`. Its branch and commit come from
+`CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA`, or `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`,
+since a checkout there is detached. A host that names no branch gets no version.
 
 Vitest gets a fixed `v0.0.0 · 0000000`, and the settings visual canary rewrites the label to
 `Build 0000000` before its screenshot, because a PR build shows a commit that changes on every run.
-No test reaches a real Pages build: after changing `scripts/build-info.ts`, read the footer on the
+No test reaches a real hosted build: after changing `scripts/build-info.ts`, read the footer on the
 live site, or the `{version,commit}` object in the deployed bundle.
 
 ## Scheme

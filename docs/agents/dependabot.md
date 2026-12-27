@@ -19,7 +19,8 @@ only.
   `playwright.preview.config.ts`, `tests/e2e/`) with `@axe-core/playwright` scans and visual
   baselines. The Edge Functions in `supabase/functions` are Deno.
 - `.github/workflows/ci.yml` jobs: `Format` (`npm run format:check`, `npm run lint`), `Test`
-  (`npm test`), `Build` (`npm run build`, which is `tsc -b && vite build`), `Functions`
+  (`npm test`), `Build` (`npm run build`, which is `tsc -b && vite build`, then `npm run worker:check`,
+  the `cf` deploy dry run), `Functions`
   (`deno fmt --check`, `deno check */index.ts`, `deno test`), `Agents`, `Changelog`, `Config`,
   `RLS` and `E2E`.
 - `.github/dependabot.yml` updates `npm` at `/` and `github-actions` at `/`, daily. The npm groups:

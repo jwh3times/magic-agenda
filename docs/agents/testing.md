@@ -144,7 +144,11 @@ different things:
   `public/_headers`, external-resource CSP, service-worker behavior, and whether every icon the
   page and the manifest name is served as an image (Pages answers a missing file with the SPA
   shell and a 200). Run them with
-  `E2E_PREVIEW_URL=<preview> npm run test:e2e:preview`.
+  `E2E_PREVIEW_URL=<preview> npm run test:e2e:preview`. They also run against the app served
+  locally as the Worker it is moving to (#858), which applies `_headers` as Cloudflare does: build
+  with Cloudflare's always-pass Turnstile site key, start `npm run worker:serve`, and use
+  `E2E_PREVIEW_URL=http://127.0.0.1:41300`. That is a check before pushing, not a replacement for the
+  deployed preview.
 
 `npm run test:e2e` is CI-oriented: it assumes `E2E_BASE_URL`, the local Supabase anon values, the
 fixed local account credentials, a migrated stack, and a branch build are already prepared. The

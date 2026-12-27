@@ -49,10 +49,16 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          # Build only needs these to exist; real values are set in Cloudflare Pages.
+          # Build only needs these to exist; real values are set in Cloudflare.
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_ANON_KEY: ci-placeholder
           VITE_TURNSTILE_SITE_KEY: ci-placeholder
+      # Validates cloudflare.config.ts against the build it would upload. A dry run sends nothing to
+      # Cloudflare and needs no credentials, so it runs on forks too. Never give this job a token:
+      # Workers Builds deploys the Worker, not GitHub Actions (#858).
+      - run: npm run worker:check
+        env:
+          CF_SEND_TELEMETRY: false
 
   Functions:
     runs-on: ubuntu-latest

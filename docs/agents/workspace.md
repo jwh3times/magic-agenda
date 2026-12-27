@@ -46,6 +46,8 @@ to reach by accident.
   - `npx supabase db query --remote` without `--read-only`: it runs arbitrary SQL against
     production. Reading production is `--read-only`, as
     [Verification](verification.md#reading-production) describes.
+  - `npm run workers-builds:deploy`, `npm run workers-builds:preview`, or `cf deploy` without
+    `--dry-run`: they upload with this machine's Cloudflare sign-in. Only Workers Builds runs them.
   - Any Supabase CLI command with `--yes` (or `SUPABASE_YES` exported) against a hosted target:
     v3 asks before every hosted change and defaults to **no**, and `--yes` is the only thing that
     skips that question.
