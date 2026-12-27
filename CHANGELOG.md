@@ -13,6 +13,20 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.31] - 2026-12-27
+
+### Internal
+
+- Each branch's Worker preview is served at `<preview-name>.preview.magicagenda.app`. The domain is set
+  in `cloudflare.config.ts` for previews only, so it serves no production traffic, and Cloudflare
+  creates its DNS record and certificate on the first deploy that carries it. Pages still serves
+  magicagenda.app and its own previews (#864).
+
+### Docs
+
+- The README and the release and merging guides say that a merge now also deploys the Worker the app
+  is moving to, and that its build variables are set separately from the ones in Pages (#864).
+
 ## [1.20.30] - 2026-12-27
 
 ### Internal
@@ -7699,7 +7713,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.30...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.31...HEAD
+[1.20.31]: https://github.com/jwh3times/magic-agenda/compare/v1.20.30...v1.20.31
 [1.20.30]: https://github.com/jwh3times/magic-agenda/compare/v1.20.29...v1.20.30
 [1.20.29]: https://github.com/jwh3times/magic-agenda/compare/v1.20.28...v1.20.29
 [1.20.28]: https://github.com/jwh3times/magic-agenda/compare/v1.20.27...v1.20.28
