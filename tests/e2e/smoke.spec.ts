@@ -120,7 +120,7 @@ test.describe('signed in', () => {
     // Only Supabase is cut, not the whole network, and this is deliberate: it is exactly the
     // condition useTasks guards, a failed server load with a snapshot present. The service worker
     // serving the shell offline is a different claim, tested in preview.spec.ts against the
-    // deployed preview: only Cloudflare Pages redirects /index.html, which is what broke it
+    // deployed preview: only Cloudflare redirects /index.html, which is what broke it
     // (#284), so a local build cannot test it honestly.
     await seedBoard()
     await page.goto('/')

@@ -221,9 +221,9 @@ test('the service worker survives a reload without breaking CSP or fonts', async
 // ——— the worker serves the shell (#284) ———
 // These were believed impossible to test: CDP offline emulation "failed the top-level navigation
 // before the worker was consulted". It never did. The worker answered, with a response the browser
-// had to refuse: Pages redirects `/index.html` to `/`, so the precached shell was a redirected
-// response, and a navigation may not be answered with one. Only the deployed preview has that
-// redirect, which is why a local build passed and these live here.
+// had to refuse: Cloudflare redirects `/index.html` to `/`, so the precached shell was a redirected
+// response, and a navigation may not be answered with one. `vite preview` has no such redirect,
+// which is why a local build passed and these live here.
 
 const LANDING = 'Your week, on sticky notes.'
 
@@ -251,7 +251,7 @@ test('the installed app opens with the network down', async ({ page, context }) 
 test('a redirected shell in the cache still opens offline', async ({ page, context }) => {
   await installed(page)
   // The serve-time safety net. Install already stores a clean shell, so plant the redirected one
-  // the fix exists for: `fetch` follows the 308, so this response is redirected. Read it back too,
+  // the fix exists for: `fetch` follows the redirect, so this response is redirected. Read it back too,
   // because a cache that dropped the flag would let this pass without testing anything.
   const redirected = await page.evaluate(async () => {
     const response = await fetch('/index.html')

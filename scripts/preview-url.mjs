@@ -19,7 +19,8 @@ const WORKER = 'magic-agenda'
 const CHECK_NAME = `Workers Builds: ${WORKER}`
 /** Only a GitHub App's own account can have `[bot]` in its login, so nobody else can pose as it. */
 const CLOUDFLARE_LOGIN = 'cloudflare-workers-and-pages[bot]'
-const DATA = /^\[cloudflare-bot-data\]: #(\S+)/
+/** The base64 JSON block that opens Cloudflare's comment. */
+const DATA_BLOCK = /^\[cloudflare-bot-data\]: #(\S+)/
 /**
  * One deployment's address, which starts with its id and never changes what it serves. A branch's
  * address follows later pushes, so it is not accepted. The match is also what makes the answer safe
@@ -36,7 +37,7 @@ const COMMENT_TIMEOUT_MS = 2 * 60_000
 function previewRows(comments) {
   return comments.flatMap((comment) => {
     if (comment.user?.login !== CLOUDFLARE_LOGIN) return []
-    const block = DATA.exec(comment.body)
+    const block = DATA_BLOCK.exec(comment.body)
     if (!block) return []
     try {
       const data = JSON.parse(Buffer.from(block[1], 'base64').toString('utf8'))
@@ -58,7 +59,9 @@ function addressFor(sha, comments) {
   }
   const urls = Array.isArray(row.deployment_urls) ? row.deployment_urls : []
   const url = urls.find((candidate) => DEPLOYMENT_URL.test(candidate))
-  if (url) return { url }
+  // The row names a commit from the moment its build starts, so an address beside any other status
+  // could still be the last build's.
+  if (url && row.status === 'Deployed') return { url }
   const listed = urls.length ? `only ${JSON.stringify(urls)}` : 'no address'
   return { missing: `Cloudflare's comment gives it ${listed}, with the status "${row.status}"` }
 }
@@ -74,7 +77,7 @@ export async function waitForPreview({ sha, read, now = Date.now, sleep = wait }
   for (;;) {
     const { checkRuns, comments } = await read()
     const build = checkRuns.find((run) => run.name === CHECK_NAME)
-    let missing = `no "${CHECK_NAME}" check finished within 10 minutes`
+    let missing = `no "${CHECK_NAME}" check finished within ${BUILD_TIMEOUT_MS / 60_000} minutes`
 
     if (build?.status === 'completed') {
       if (build.conclusion !== 'success') {

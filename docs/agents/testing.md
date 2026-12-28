@@ -209,7 +209,7 @@ Cloudflare served it and the browser accepted both the script and frame. The tes
 not require a solved challenge; Cloudflare documents automated browsers as unsupported for managed
 production challenges.
 
-**The preview probes ignore Cloudflare Web Analytics failures, decided by URL host (#794).** Pages
+**The preview probes ignore Cloudflare Web Analytics failures, decided by URL host (#794).** Cloudflare
 injects the analytics beacon at serve time, and its failures leave the app unaffected (the
 "CLOUDFLARE WEB ANALYTICS" note in `public/_headers`). `collectErrors` drops a console error whose
 location, or any URL in its text, is on `cloudflareinsights.com` or a subdomain, and the
@@ -230,7 +230,8 @@ because it follows later pushes. Cloudflare deletes a branch's previews after th
 address in a merged pull request answers 500.
 
 - **The comment lags the check** (6 s, measured on #860), so a green check beside a row for another
-  commit means wait. After two minutes it fails, naming both commits.
+  commit, or beside a row that isn't `Deployed` yet, means wait. After two minutes it fails and says
+  what the comment showed.
 - **Only Cloudflare's own bot account is believed.** Anyone can comment on a public pull request.
 - **The block is undocumented.** `scripts/preview-url.test.mjs` reads it from real recordings in
   `scripts/preview-url.fixtures.json`, and any other shape fails, naming the commit. It never falls

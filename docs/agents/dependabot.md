@@ -40,7 +40,8 @@ only.
   before: CLI 3.1.0 began comparing `auth.email.require_current_password` in `config diff`
   (`docs/agents/supabase-config.md`).
 - `cf` (Cloudflare's CLI, pinned exactly), any bump: Workers Builds deploys with the version
-  `package.json` pins, and the `Build` check only dry-runs it. Read the release notes for changes to
+  `package.json` pins. `E2E` needs a preview that version really deployed, but the `Build` check only
+  dry-runs the production deploy. Read the release notes for changes to
   `cf deploy`, `cf previews deploy` and `cloudflare.config.ts`, then run `npm run build` and
   `npm run worker:serve`: `scripts/serve-worker.mjs` uses the simulator `cf` ships and the
   `.cloudflare/output` layout it writes, and no check runs it.

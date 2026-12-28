@@ -28,6 +28,9 @@ const CHECK = 'Workers Builds: magic-agenda'
 const MINUTE = 60_000
 const PUSHED_NEXT = 'a'.repeat(40)
 
+/** Cloudflare's data block, which opens its comment. */
+const BLOCK = /(?<=^\[cloudflare-bot-data\]: #)\S+/
+
 /** The recording with the Worker's own check run changed. */
 const withCheck = (recording, change) => ({
   ...recording,
@@ -39,13 +42,13 @@ const withData = (recording, data) => ({
   ...recording,
   comments: recording.comments.map((comment) => ({
     ...comment,
-    body: comment.body.replace(/(?<=^\[cloudflare-bot-data\]: #)\S+/, data),
+    body: comment.body.replace(BLOCK, data),
   })),
 })
 const encode = (value) => Buffer.from(JSON.stringify(value), 'utf8').toString('base64')
 const decode = (recording) =>
   recording.comments
-    .map((comment) => /^\[cloudflare-bot-data\]: #(\S+)/.exec(comment.body)?.[1])
+    .map((comment) => BLOCK.exec(comment.body)?.[0])
     .filter(Boolean)
     .map((data) => JSON.parse(Buffer.from(data, 'base64').toString('utf8')))[0]
 const withRow = (recording, change) => {
@@ -70,14 +73,26 @@ describe('waitForPreview', () => {
 
   test("after a second push, waits for the new commit's row instead of using the first's", async () => {
     // Measured on PR #860: Cloudflare updated its comment 6 s after its check went green.
-    const lagging = { ...deployed, sha: PUSHED_NEXT }
     const caughtUp = withRow(deployed, {
       commit_hash: PUSHED_NEXT,
       deployment_urls: ['https://0badcafe.preview.magicagenda.app'],
     })
-    const { result, polls } = lookUp(PUSHED_NEXT, lagging, caughtUp)
+    const { result, polls } = lookUp(PUSHED_NEXT, deployed, caughtUp)
     await expect(result).resolves.toBe('https://0badcafe.preview.magicagenda.app')
     expect(polls()).toBe(2)
+  })
+
+  test('never uses an address listed beside a commit that is still building', async () => {
+    // The row names the new commit as soon as its build starts, and says "Building" until the
+    // comment catches up with the green check. An address there could only be an earlier build's.
+    const building = withRow(deployed, { status: 'Building' })
+    const caughtUp = withRow(deployed, {
+      deployment_urls: ['https://0badcafe.preview.magicagenda.app'],
+    })
+    await expect(lookUp(deployed.sha, building, caughtUp).result).resolves.toBe(
+      'https://0badcafe.preview.magicagenda.app',
+    )
+    await expect(lookUp(deployed.sha, building).result).rejects.toThrow(/status "Building"/)
   })
 
   test('fails, naming both commits, when the comment never moves on from another one', async () => {
