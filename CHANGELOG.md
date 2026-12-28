@@ -13,6 +13,21 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.33] - 2026-12-27
+
+### Internal
+
+- The required `E2E` check runs its deployed-preview tests against the Cloudflare Worker preview built
+  from the pull request's head commit, instead of the Cloudflare Pages preview. It fails, naming the
+  commit, when that preview is missing, failed or belongs to another commit, and never tests another
+  one in its place. The job can now also read pull request comments, where Cloudflare posts the
+  address (#866).
+
+### Docs
+
+- The testing and merging guides describe how `E2E` finds the preview, and what to do when it can't
+  (#866).
+
 ## [1.20.32] - 2026-12-27
 
 ### Changed
@@ -7719,7 +7734,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.32...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.33...HEAD
+[1.20.33]: https://github.com/jwh3times/magic-agenda/compare/v1.20.32...v1.20.33
 [1.20.32]: https://github.com/jwh3times/magic-agenda/compare/v1.20.31...v1.20.32
 [1.20.31]: https://github.com/jwh3times/magic-agenda/compare/v1.20.30...v1.20.31
 [1.20.30]: https://github.com/jwh3times/magic-agenda/compare/v1.20.29...v1.20.30
