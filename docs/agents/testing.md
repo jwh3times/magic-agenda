@@ -220,6 +220,12 @@ unit-tested in `scripts/cloudflare-analytics.test.ts` under `npm test`. It match
 substring, so a real refusal of a URL that only mentions the host in a query string still fails the
 probe; keep it that way rather than widening the match.
 
+**The preview probes reach the preview only through the browser (#866).** Bot Fight Mode is on for the
+whole `magicagenda.app` zone, the previews included, and Cloudflare allows no exception for one
+hostname. On a CI runner it challenged each request sent from Node (`request.get()`,
+`route.fetch()`) and none the browser sent. The challenge is an HTML page, so a probe that reads the
+body must first check that it is the app, as `servedPage()` does. A local run never shows this.
+
 **Finding the preview is not obvious and the obvious way does not work.** This repo has no GitHub
 Deployments, and the `Workers Builds: magic-agenda` check links only to the Cloudflare dashboard. The
 address is in Cloudflare's comment on the pull request, in a base64 JSON block above the visible table

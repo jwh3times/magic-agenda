@@ -1,4 +1,4 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { expect, test, type Browser, type ConsoleMessage, type Page } from '@playwright/test'
 import { isAnalyticsConsoleError, isAnalyticsUrl } from '../../scripts/cloudflare-analytics'
 import { cspSources } from '../../scripts/csp'
 import { landingReady } from './fixtures/determinism'
@@ -12,6 +12,10 @@ import { landingReady } from './fixtures/determinism'
  * beacon at serve time, and its failures leave the app unaffected. `isAnalyticsConsoleError`
  * checks a message's location as well as its text, because `Failed to load resource` names the
  * failing URL only in its location.
+ *
+ * Every request to the preview must come from the browser: never `request.get()` or `route.fetch()`,
+ * which send from Node. The zone's Bot Fight Mode challenges those from a CI runner, and it has no
+ * exception for one hostname (#866). The challenge is an HTML page, which one probe passed on.
  */
 
 function collectErrors(page: Page): string[] {
@@ -24,6 +28,28 @@ function collectErrors(page: Page): string[] {
   })
   page.on('pageerror', (error) => errors.push(String(error)))
   return errors
+}
+
+/**
+ * The page the preview serves at `path`, ready to pass to `route.fulfill()`, from a browser with no
+ * service worker. It keeps only the headers a page needs: replaying Cloudflare's `server-timing`
+ * hangs the navigation.
+ */
+async function servedPage(browser: Browser, path: string) {
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  try {
+    const response = await (await context.newPage()).goto(path)
+    const body = (await response?.text()) ?? ''
+    expect(body, `${path} did not answer with the app`).toContain('<div id="root">')
+    const { 'content-type': type, 'content-security-policy': csp } = response!.headers()
+    return {
+      status: response!.status(),
+      headers: { 'content-type': type, 'content-security-policy': csp },
+      body,
+    }
+  } finally {
+    await context.close()
+  }
 }
 
 function isTurnstileHost(hostname: string): boolean {
@@ -90,9 +116,14 @@ test('Turnstile loads under the deployed CSP', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('auth token is scrubbed before an end-of-body script reads the URL', async ({ page }) => {
+test('auth token is scrubbed before an end-of-body script reads the URL', async ({
+  page,
+  browser,
+}) => {
   const tokenHash = 'bogus-e2e-token'
   const path = `/auth/reset?token_hash=${tokenHash}&type=recovery`
+  const served = await servedPage(browser, path)
+  expect(served.body).toContain('</body>')
 
   await page.route('**/__beacon_probe.js', async (route) => {
     await route.fulfill({
@@ -102,15 +133,14 @@ test('auth token is scrubbed before an end-of-body script reads the URL', async 
   })
   await page.route(
     (url) => url.pathname === '/auth/reset' && url.searchParams.get('token_hash') === tokenHash,
-    async (route) => {
-      const response = await route.fetch()
-      const html = await response.text()
-      expect(html).toContain('</body>')
-      await route.fulfill({
-        response,
-        body: html.replace('</body>', '<script defer src="/__beacon_probe.js"></script></body>'),
-      })
-    },
+    (route) =>
+      route.fulfill({
+        ...served,
+        body: served.body.replace(
+          '</body>',
+          '<script defer src="/__beacon_probe.js"></script></body>',
+        ),
+      }),
   )
 
   await page.goto(path)
@@ -154,9 +184,10 @@ test('/unsubscribe works signed out, scrubs its token, and the CSP admits its PO
 })
 
 test('every icon the page and the manifest name is served as an image (#799)', async ({
-  page,
-  request,
+  browser,
 }) => {
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
   // Cloudflare answers a missing file with the SPA shell and a 200, so a status check alone would pass
   // a renamed or uncopied icon. The content type is what tells an image from index.html.
   await page.goto('/')
@@ -172,9 +203,9 @@ test('every icon the page and the manifest name is served as an image (#799)', a
     ).pathname,
   }))
   expect(head.manifest, 'the page links no web-app manifest').not.toBe('')
-  const manifest = (await (await request.get(head.manifest)).json()) as {
-    icons: { src: string; purpose?: string }[]
-  }
+  const manifest = JSON.parse(
+    await page.evaluate(async (path) => (await fetch(path)).text(), head.manifest),
+  ) as { icons: { src: string; purpose?: string }[] }
   expect(manifest.icons.map((icon) => icon.purpose)).toEqual(['any', 'any', 'maskable'])
 
   const paths = [...head.links, ...manifest.icons.map((icon) => icon.src), head.social]
@@ -182,10 +213,14 @@ test('every icon the page and the manifest name is served as an image (#799)', a
     expect.arrayContaining(['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/og.png']),
   )
   for (const path of paths) {
-    const response = await request.get(path)
-    expect(response.status(), path).toBe(200)
-    expect(response.headers()['content-type'], path).toMatch(/^image\//)
+    const answer = await page.evaluate(async (url) => {
+      const response = await fetch(url)
+      return { status: response.status, type: response.headers.get('content-type') }
+    }, path)
+    expect(answer.status, path).toBe(200)
+    expect(answer.type, path).toMatch(/^image\//)
   }
+  await context.close()
 })
 
 test('the service worker survives a reload without breaking CSP or fonts', async ({ page }) => {
@@ -270,19 +305,21 @@ test('a redirected shell in the cache still opens offline', async ({ page, conte
 test('an online navigation gets the newest shell, not the cached one', async ({
   page,
   context,
+  browser,
 }) => {
   // The worker is the one deployed artifact a merge cannot reach, so navigations must be
   // network-first: cache-first would make a bad deploy permanent for everyone who installed it.
   // The worker's own fetch of the page is routed here, so the network can answer with a shell the
   // cache has never seen.
+  const served = await servedPage(browser, '/')
   await installed(page)
   await context.route(
     (url) => url.pathname === '/',
-    async (route) => {
-      const response = await route.fetch()
-      const body = (await response.text()).replace('<body>', '<body><p id="newer-shell"></p>')
-      await route.fulfill({ response, body })
-    },
+    (route) =>
+      route.fulfill({
+        ...served,
+        body: served.body.replace('<body>', '<body><p id="newer-shell"></p>'),
+      }),
   )
 
   const response = await page.reload()
