@@ -7,8 +7,12 @@ ups". What gates a merge and how a version is minted are in
 
 ## Reading CI
 
-- **The `Cloudflare Pages` and `Workers Builds: magic-agenda` checks are never required.** Red or
-  green, don't gate a merge on them.
+- **The `Cloudflare Pages` check is never required.** Red or green, don't gate a merge on it.
+- **`Workers Builds: magic-agenda` isn't required itself, but `E2E` tests the preview it builds.** So a
+  failed build also fails `E2E`, at its "Resolve the preview URL" step, whose message names the
+  commit and says what was missing. Read the build's log in the Cloudflare dashboard, from the link on
+  its check. A code error there is the PR's. When the build passed only after `E2E` gave up on it,
+  `gh run rerun <id> --failed` picks up the preview.
 - **A job's log is unreadable until the whole run finishes.** `gh run view <run> --job <job> --log`
   says the run is still in progress while a 20-second `Config` job waits on a 16-minute `E2E`. Wait
   for the run before reading a diff.

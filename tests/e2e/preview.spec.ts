@@ -4,11 +4,11 @@ import { cspSources } from '../../scripts/csp'
 import { landingReady } from './fixtures/determinism'
 
 /**
- * These probes intentionally run against the deployed Cloudflare Pages preview. Authenticated app
+ * These probes intentionally run against the deployed Cloudflare Worker preview. Authenticated app
  * behavior belongs to the isolated local-stack run; this file owns behavior `vite preview` cannot show:
  * its response headers, external-resource CSP, and service-worker navigation behavior.
  *
- * Cloudflare Web Analytics failures are ignored everywhere in this file (#794): Pages injects the
+ * Cloudflare Web Analytics failures are ignored everywhere in this file (#794): Cloudflare injects the
  * beacon at serve time, and its failures leave the app unaffected. `isAnalyticsConsoleError`
  * checks a message's location as well as its text, because `Failed to load resource` names the
  * failing URL only in its location.
@@ -57,7 +57,7 @@ test('the served CSP still admits attachment thumbnails', async ({ page }) => {
   // refused image to the same `FILE` placeholder a PDF attachment shows.
   const response = await page.goto('/')
   const policy = response?.headers()['content-security-policy']
-  expect(policy, 'Pages served no Content-Security-Policy at all').toBeTruthy()
+  expect(policy, 'Cloudflare served no Content-Security-Policy at all').toBeTruthy()
   expect(cspSources(policy!, 'img-src')).toContain('https://*.supabase.co')
 })
 
@@ -157,7 +157,7 @@ test('every icon the page and the manifest name is served as an image (#799)', a
   page,
   request,
 }) => {
-  // Pages answers a missing file with the SPA shell and a 200, so a status check alone would pass
+  // Cloudflare answers a missing file with the SPA shell and a 200, so a status check alone would pass
   // a renamed or uncopied icon. The content type is what tells an image from index.html.
   await page.goto('/')
   const head = await page.evaluate(() => ({

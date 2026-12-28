@@ -238,8 +238,10 @@ jobs:
     # A job-level block REPLACES the workflow default, so contents: read is restated here.
     permissions:
       contents: read
-      # scripts/preview-url.mjs reads the Cloudflare Pages check run to find the preview URL.
+      # scripts/preview-url.mjs reads the Workers Builds check run, then Cloudflare's comment on the
+      # pull request, which is the only place GitHub shows the preview's address.
       checks: read
+      pull-requests: read
     # Each run gets its own local Supabase stack and test account. Only superseded runs of the same
     # PR contend, and those are safe to cancel because they share no external mutable state.
     concurrency:
@@ -262,7 +264,7 @@ jobs:
             echo "Not a pull_request event ($EVENT): there is no preview to test. Skipping."
             echo "run=false" >> "$GITHUB_OUTPUT"
           elif [ "$IS_FORK" = "true" ]; then
-            echo "Fork PR: Cloudflare builds no preview. Skipping."
+            echo "Fork PR: not tested against a preview. Skipping."
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -288,7 +290,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          URL="$(node scripts/preview-url.mjs "${{ github.event.pull_request.head.sha }}")"
+          URL="$(node scripts/preview-url.mjs "${{ github.event.pull_request.head.sha }}" "${{ github.event.pull_request.number }}")"
           echo "Preview: $URL"
           echo "E2E_PREVIEW_URL=$URL" >> "$GITHUB_ENV"
 
