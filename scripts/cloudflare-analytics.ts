@@ -1,7 +1,7 @@
 /**
  * Recognizing Cloudflare Web Analytics failures, which the deployed-preview probes ignore (#794).
  *
- * Cloudflare Pages injects the Web Analytics beacon at serve time: a script from
+ * Cloudflare injects the Web Analytics beacon at serve time: a script from
  * `static.cloudflareinsights.com` that reports to `cloudflareinsights.com`. When the beacon fails,
  * the app is unaffected (`public/_headers`, "CLOUDFLARE WEB ANALYTICS"), so its errors are not the
  * probes' concern. Chrome reports one failure several ways, and the URL is not always in the

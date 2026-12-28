@@ -93,6 +93,10 @@ describe('waitForPreview', () => {
       'https://0badcafe.preview.magicagenda.app',
     )
     await expect(lookUp(deployed.sha, building).result).rejects.toThrow(/status "Building"/)
+    const notDeployed = withRow(deployed, { status: 'Build succeeded' })
+    await expect(lookUp(deployed.sha, notDeployed).result).rejects.toThrow(
+      /status "Build succeeded"/,
+    )
   })
 
   test('fails, naming both commits, when the comment never moves on from another one', async () => {
@@ -181,6 +185,9 @@ describe('waitForPreview', () => {
       'https://my-branch.preview.magicagenda.app',
     ],
     ['another site', 'https://2c260a39.preview.magicagenda.app.example.com'],
+    ['a look-alike domain', 'https://2c260a39.previewXmagicagenda.app'],
+    ['a look-alike host', 'https://2c260a39Xpreview.magicagenda.app'],
+    ['a look-alike top level', 'https://2c260a39.preview.magicagendaXapp'],
     ['a branch address that is all hex', 'https://beef.preview.magicagenda.app'],
     [
       'another site with ours in its path',
@@ -194,7 +201,9 @@ describe('waitForPreview', () => {
     ],
   ])('never answers %s', async (_, url) => {
     const row = withRow(deployed, { deployment_urls: [url] })
-    await expect(lookUp(deployed.sha, row).result).rejects.toThrow(deployed.sha)
+    await expect(lookUp(deployed.sha, row).result).rejects.toThrow(
+      new RegExp(`${deployed.sha}.*gives it only`, 's'),
+    )
   })
 
   test.each([
