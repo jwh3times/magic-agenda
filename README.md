@@ -209,7 +209,7 @@ npm run dev      # start the dev server at http://localhost:5473 (it fails if th
 | `npm run test:rls`          | Run the RLS integration tests against that stack                  |
 | `npm run test:rls:down`     | Stop the local stack                                              |
 | `npm run test:e2e`          | CI-oriented smoke, a11y + visual canaries against `E2E_BASE_URL`  |
-| `npm run test:e2e:preview`  | Deployed Pages/CSP probes against `E2E_PREVIEW_URL`               |
+| `npm run test:e2e:preview`  | Deployed-preview header/CSP probes against `E2E_PREVIEW_URL`      |
 | `npm run lint`              | Lint with Oxlint, including type-aware rules                      |
 | `npm run lint:fix`          | Apply safe lint fixes                                             |
 | `npm run format`            | Format with Prettier                                              |
@@ -292,6 +292,7 @@ The app is moving to a Cloudflare Worker ([#858](https://github.com/jwh3times/ma
 `cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every pull request.
 Workers Builds deploys that Worker from `main` beside Pages, with the same four variables set in its
 own build settings, and gives each branch a preview at `<preview-name>.preview.magicagenda.app`.
+The `E2E` check tests the Worker preview of each pull request's head commit.
 Pages still serves magicagenda.app.
 `npm run workers-builds:deploy` and `npm run workers-builds:preview` are for Cloudflare's Workers
 Builds to run, never a workstation: each one type-checks and builds the app before it uploads.

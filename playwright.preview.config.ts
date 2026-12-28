@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/** Deployed-preview probes that need Cloudflare Pages' real response headers. */
+/** Deployed-preview probes that need Cloudflare's real response headers. */
 export default defineConfig({
   testDir: 'tests/e2e',
   testMatch: /preview\.spec\.ts/,

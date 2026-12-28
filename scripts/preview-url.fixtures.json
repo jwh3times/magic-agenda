@@ -1,0 +1,314 @@
+{
+  "deployed": {
+    "sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+    "checkRuns": [
+      {
+        "name": "Test",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Format",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Config",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Functions",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Agents",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Build",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Changelog",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "RLS",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "E2E",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "CodeQL",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-advanced-security"
+        }
+      },
+      {
+        "name": "Cloudflare Pages",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "cloudflare-workers-and-pages"
+        }
+      },
+      {
+        "name": "Supabase Preview",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "skipped",
+        "app": {
+          "slug": "supabase"
+        }
+      },
+      {
+        "name": "Workers Builds: magic-agenda",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "cloudflare-workers-and-pages"
+        }
+      },
+      {
+        "name": "Analyze (javascript-typescript)",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Analyze (actions)",
+        "head_sha": "eb8f50e1227673913a411fd4becd7faddd3a2073",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      }
+    ],
+    "comments": [
+      {
+        "user": {
+          "login": "cloudflare-workers-and-pages[bot]",
+          "type": "Bot"
+        },
+        "body": "## Deploying magic-agenda with &nbsp;<a href=\"https://pages.dev\"><img alt=\"Cloudflare Pages\" src=\"https://user-images.githubusercontent.com/23264/106598434-9e719e00-654f-11eb-9e59-6167043cfa01.png\" width=\"16\"></a> &nbsp;Cloudflare Pages\n\n<table><tr><td><strong>Latest commit:</strong> </td><td>\n<code>eb8f50e</code>\n</td></tr>\n<tr><td><strong>Status:</strong></td><td>&nbsp;✅&nbsp; Deploy successful!</td></tr>\n<tr><td><strong>Preview URL:</strong></td><td>\n<a href='https://01df3123.magic-agenda.pages.dev'>https://01df3123.magic-agenda.pages.dev</a>\n</td></tr>\n<tr><td><strong>Branch Preview URL:</strong></td><td>\n<a href='https://chore-take-skills.magic-agenda.pages.dev'>https://chore-take-skills.magic-agenda.pages.dev</a>\n</td></tr>\n</table>\n\n[View logs](https://dash.cloudflare.com/?to=/00000000000000000000000000000000/pages/view/magic-agenda/01df3123-c047-4650-b5b3-656dd57e6403)\n"
+      },
+      {
+        "user": {
+          "login": "cloudflare-workers-and-pages[bot]",
+          "type": "Bot"
+        },
+        "body": "[cloudflare-bot-data]: #eyJ2ZXJzaW9uIjoyLCJ3b3JrZXJfbmFtZSI6Im1hZ2ljLWFnZW5kYSIsIndvcmtlcl9saW5rIjoiaHR0cHM6Ly9kYXNoLmNsb3VkZmxhcmUuY29tLz90bz0vMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAvd29ya2Vycy9zZXJ2aWNlcy92aWV3L21hZ2ljLWFnZW5kYS9wcm9kdWN0aW9uIiwicm93cyI6W3siY29tbWl0X2hhc2giOiJlYjhmNTBlMTIyNzY3MzkxM2E0MTFmZDRiZWNkN2ZhZGRkM2EyMDczIiwic3RhdHVzIjoiRGVwbG95ZWQiLCJkZXBsb3ltZW50X3VybHMiOlsiaHR0cHM6Ly8yYzI2MGEzOS5wcmV2aWV3Lm1hZ2ljYWdlbmRhLmFwcCJdLCJkZXBsb3ltZW50X3N0YXRlIjoiUHJldmlldyBVUkwgdW5hdmFpbGFibGUiLCJtb2RpZmllZF9hdCI6IjIwMjYtMTItMjdUMjM6MDk6MzYuNDkzWiIsImxvZ3NfbGluayI6Imh0dHBzOi8vZGFzaC5jbG91ZGZsYXJlLmNvbS8/dG89LzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwL3dvcmtlcnMvc2VydmljZXMvdmlldy9tYWdpYy1hZ2VuZGEvcHJvZHVjdGlvbi9wcmV2aWV3cy9jaG9yZS10YWtlLXNraWxscy9kZXBsb3ltZW50cy8yYzI2MGEzOS02MDI0LTQ5YzUtOGQ2ZC0yMjcxMjliMWNhN2UiLCJwcmV2aWV3X2xpbmsiOiJodHRwczovL2Rhc2guY2xvdWRmbGFyZS5jb20vP3RvPS8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMC93b3JrZXJzL3NlcnZpY2VzL3ZpZXcvbWFnaWMtYWdlbmRhL3Byb2R1Y3Rpb24vcHJldmlld3MvY2hvcmUtdGFrZS1za2lsbHMifV19\n\nCloudflare builds and deploys previews for this pull request. [Learn more about Cloudflare previews](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/#pull-request-comment).\n\n<table>\n  <thead>\n    <tr>\n      <th align=\"left\">Worker</th>\n      <th align=\"left\">Status</th>\n      <th align=\"left\">Deployment</th>\n      <th align=\"left\">Commit</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><a href=\"https://dash.cloudflare.com/?to=/00000000000000000000000000000000/workers/services/view/magic-agenda/production\">magic-agenda</a></td>\n      <td align=\"center\" valign=\"middle\"><img src=\"https://imagedelivery.net/UQBGzY9SAtR-0r9fHBjhCg/88dac765-f2da-45c1-b53c-675dae55a100/public\" height=\"16\" width=\"16\" valign=\"middle\" alt=\"\"> <a href=\"https://dash.cloudflare.com/?to=/00000000000000000000000000000000/workers/services/view/magic-agenda/production/previews/chore-take-skills/deployments/2c260a39-6024-49c5-8d6d-227129b1ca7e\">Deployed</a></td>\n      <td><a href=\"https://2c260a39.preview.magicagenda.app\">Preview</a></td>\n      <td>eb8f50e</td>\n    </tr>\n  </tbody>\n</table>\n\n<sub>Updated: <relative-time datetime=\"2026-12-27T23:09:36.493Z\">Dec 27, 2026, 23:09 UTC</relative-time> | <a href=\"https://dash.cloudflare.com/?to=/00000000000000000000000000000000/workers/services/view/magic-agenda/production/previews/chore-take-skills\">Dashboard</a></sub>\n"
+      }
+    ]
+  },
+  "noAddress": {
+    "sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+    "checkRuns": [
+      {
+        "name": "CodeQL",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-advanced-security"
+        }
+      },
+      {
+        "name": "Cloudflare Pages",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "cloudflare-workers-and-pages"
+        }
+      },
+      {
+        "name": "Workers Builds: magic-agenda",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "cloudflare-workers-and-pages"
+        }
+      },
+      {
+        "name": "E2E",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Test",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Changelog",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Build",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Agents",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Format",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Config",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Functions",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "RLS",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Supabase Preview",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "skipped",
+        "app": {
+          "slug": "supabase"
+        }
+      },
+      {
+        "name": "Analyze (actions)",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      },
+      {
+        "name": "Analyze (javascript-typescript)",
+        "head_sha": "213cbf25d29235c16fd1066e424b364f1f3f42f2",
+        "status": "completed",
+        "conclusion": "success",
+        "app": {
+          "slug": "github-actions"
+        }
+      }
+    ],
+    "comments": [
+      {
+        "user": {
+          "login": "cloudflare-workers-and-pages[bot]",
+          "type": "Bot"
+        },
+        "body": "## Deploying magic-agenda with &nbsp;<a href=\"https://pages.dev\"><img alt=\"Cloudflare Pages\" src=\"https://user-images.githubusercontent.com/23264/106598434-9e719e00-654f-11eb-9e59-6167043cfa01.png\" width=\"16\"></a> &nbsp;Cloudflare Pages\n\n<table><tr><td><strong>Latest commit:</strong> </td><td>\n<code>213cbf2</code>\n</td></tr>\n<tr><td><strong>Status:</strong></td><td>&nbsp;✅&nbsp; Deploy successful!</td></tr>\n<tr><td><strong>Preview URL:</strong></td><td>\n<a href='https://86ffde68.magic-agenda.pages.dev'>https://86ffde68.magic-agenda.pages.dev</a>\n</td></tr>\n<tr><td><strong>Branch Preview URL:</strong></td><td>\n<a href='https://feat-864-preview-domain.magic-agenda.pages.dev'>https://feat-864-preview-domain.magic-agenda.pages.dev</a>\n</td></tr>\n</table>\n\n[View logs](https://dash.cloudflare.com/?to=/00000000000000000000000000000000/pages/view/magic-agenda/86ffde68-e7d3-4f5e-949f-256683f88ca5)\n"
+      },
+      {
+        "user": {
+          "login": "cloudflare-workers-and-pages[bot]",
+          "type": "Bot"
+        },
+        "body": "[cloudflare-bot-data]: #eyJ2ZXJzaW9uIjoyLCJ3b3JrZXJfbmFtZSI6Im1hZ2ljLWFnZW5kYSIsIndvcmtlcl9saW5rIjoiaHR0cHM6Ly9kYXNoLmNsb3VkZmxhcmUuY29tLz90bz0vMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAvd29ya2Vycy9zZXJ2aWNlcy92aWV3L21hZ2ljLWFnZW5kYS9wcm9kdWN0aW9uIiwicm93cyI6W3siY29tbWl0X2hhc2giOiIyMTNjYmYyNWQyOTIzNWMxNmZkMTA2NmU0MjRiMzY0ZjFmM2Y0MmYyIiwic3RhdHVzIjoiQnVpbGQgc3VjY2VlZGVkIiwiZGVwbG95bWVudF91cmxzIjpbXSwiZGVwbG95bWVudF9zdGF0ZSI6IlByZXZpZXcgVVJMIHVuYXZhaWxhYmxlIiwibW9kaWZpZWRfYXQiOiIyMDI2LTEyLTI3VDIyOjM0OjU2LjYxOVoiLCJsb2dzX2xpbmsiOiJodHRwczovL2Rhc2guY2xvdWRmbGFyZS5jb20vP3RvPS8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMC93b3JrZXJzL3NlcnZpY2VzL3ZpZXcvbWFnaWMtYWdlbmRhL3Byb2R1Y3Rpb24vcHJldmlld3MvZmVhdC04NjQtcHJldmlldy1kb21haW4vZGVwbG95bWVudHMvNDQ1NzVkYzItY2Y1OC00Njg4LWE5MDAtMGU1N2MwZTVlNzk1IiwicHJldmlld19saW5rIjoiaHR0cHM6Ly9kYXNoLmNsb3VkZmxhcmUuY29tLz90bz0vMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAvd29ya2Vycy9zZXJ2aWNlcy92aWV3L21hZ2ljLWFnZW5kYS9wcm9kdWN0aW9uL3ByZXZpZXdzL2ZlYXQtODY0LXByZXZpZXctZG9tYWluIn1dfQ==\n\nCloudflare builds and deploys previews for this pull request. [Learn more about Cloudflare previews](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/#pull-request-comment).\n\n<table>\n  <thead>\n    <tr>\n      <th align=\"left\">Worker</th>\n      <th align=\"left\">Status</th>\n      <th align=\"left\">Deployment</th>\n      <th align=\"left\">Commit</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><a href=\"https://dash.cloudflare.com/?to=/00000000000000000000000000000000/workers/services/view/magic-agenda/production\">magic-agenda</a></td>\n      <td align=\"center\" valign=\"middle\"><img src=\"https://imagedelivery.net/UQBGzY9SAtR-0r9fHBjhCg/88dac765-f2da-45c1-b53c-675dae55a100/public\" height=\"16\" width=\"16\" valign=\"middle\" alt=\"\"> <a href=\"https://dash.cloudflare.com/?to=/00000000000000000000000000000000/workers/services/view/magic-agenda/production/previews/feat-864-preview-domain/deployments/44575dc2-cf58-4688-a900-0e57c0e5e795\">Build succeeded</a></td>\n      <td>No Preview URL was reported.<br><sub>This is likely because workers.dev previews are disabled and no custom domain is enabled for previews.</sub></td>\n      <td>213cbf2</td>\n    </tr>\n  </tbody>\n</table>\n\n<sub>Updated: <relative-time datetime=\"2026-12-27T22:34:56.619Z\">Dec 27, 2026, 22:34 UTC</relative-time> | <a href=\"https://dash.cloudflare.com/?to=/00000000000000000000000000000000/workers/services/view/magic-agenda/production/previews/feat-864-preview-domain\">Dashboard</a></sub>\n"
+      }
+    ]
+  }
+}

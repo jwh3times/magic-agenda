@@ -356,7 +356,7 @@ Three layers, and each exists because the one below it cannot reach the failure:
 (hermetic Vitest under jsdom, Supabase mocked), `npm run test:rls` (a separate Vitest project
 against a real local stack — where the authorization boundary is actually exercised), and
 Playwright E2E. CI runs authenticated browser behavior against an isolated local Supabase stack and
-the branch build, then runs `tests/e2e/preview.spec.ts` against the real Pages preview for
+the branch build, then runs `tests/e2e/preview.spec.ts` against the real Worker preview for
 Cloudflare-specific headers, CSP, and service-worker behavior. None of the three ever reads
 production; two dependency-free scripts do that separately, after every migration deploy (see
 "When changing the schema" above).

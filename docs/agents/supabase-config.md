@@ -112,7 +112,8 @@ Turnstile has two distinct deployment inputs. `TURNSTILE_SECRET_KEY` is an Actio
 secret used only while Supabase CLI parses and deploys `[auth.captcha]`; every workflow that parses
 the config must provide it, while `scripts/rls-up.mjs` and the RLS CI job deliberately replace it
 with a dummy for the local stack. `VITE_TURNSTILE_SITE_KEY` is public browser configuration and must
-exist in both the Production and Preview environments of the Cloudflare Pages project. CI uses a
+exist in both the Production and Preview environments of the Cloudflare Pages project, and in the
+Worker build variables for both, which the preview that E2E tests is built with. CI uses a
 placeholder site key because its build is hermetic. A config merge enables server-side validation,
 so do not merge the code before both real deployment inputs are provisioned.
 

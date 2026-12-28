@@ -139,13 +139,13 @@ different things:
   builds with the local anon URL/key and Cloudflare's always-pass test site key, and serves `dist/`
   on localhost. The matching test secret lives only in the local GoTrue container. Production data
   and production CAPTCHA are never part of this adapter.
-- `playwright.preview.config.ts` runs `tests/e2e/preview.spec.ts` against the real Cloudflare Pages
-  preview. These signed-out probes own everything `vite preview` cannot reproduce:
+- `playwright.preview.config.ts` runs `tests/e2e/preview.spec.ts` against the real Worker preview of
+  the pull request's head commit. These signed-out probes own everything `vite preview` cannot reproduce:
   `public/_headers`, external-resource CSP, service-worker behavior, and whether every icon the
-  page and the manifest name is served as an image (Pages answers a missing file with the SPA
+  page and the manifest name is served as an image (Cloudflare answers a missing file with the SPA
   shell and a 200). Run them with
   `E2E_PREVIEW_URL=<preview> npm run test:e2e:preview`. They also run against the app served
-  locally as the Worker it is moving to (#858), which applies `_headers` as Cloudflare does: build
+  locally as that Worker, which applies `_headers` as Cloudflare does: build
   with Cloudflare's always-pass Turnstile site key, start `npm run worker:serve`, and use
   `E2E_PREVIEW_URL=http://127.0.0.1:41300`. That is a check before pushing, not a replacement for the
   deployed preview.
@@ -209,7 +209,7 @@ Cloudflare served it and the browser accepted both the script and frame. The tes
 not require a solved challenge; Cloudflare documents automated browsers as unsupported for managed
 production challenges.
 
-**The preview probes ignore Cloudflare Web Analytics failures, decided by URL host (#794).** Pages
+**The preview probes ignore Cloudflare Web Analytics failures, decided by URL host (#794).** Cloudflare
 injects the analytics beacon at serve time, and its failures leave the app unaffected (the
 "CLOUDFLARE WEB ANALYTICS" note in `public/_headers`). `collectErrors` drops a console error whose
 location, or any URL in its text, is on `cloudflareinsights.com` or a subdomain, and the
@@ -220,13 +220,29 @@ unit-tested in `scripts/cloudflare-analytics.test.ts` under `npm test`. It match
 substring, so a real refusal of a URL that only mentions the host in a query string still fails the
 probe; keep it that way rather than widening the match.
 
+**The preview probes reach the preview only through the browser (#866).** Bot Fight Mode is on for the
+whole `magicagenda.app` zone, the previews included, and Cloudflare allows no exception for one
+hostname. On a CI runner it challenged each request sent from Node (`request.get()`,
+`route.fetch()`) and none the browser sent. The challenge is an HTML page, so a probe that reads the
+body must first check that it is the app, as `servedPage()` does. A local run never shows this.
+
 **Finding the preview is not obvious and the obvious way does not work.** This repo has no GitHub
-Deployments — Cloudflare reports as a check run named `Cloudflare Pages` whose `details_url` points
-at the dashboard, and no GitHub API exposes the preview URL. `scripts/preview-url.mjs` polls that
-check run and derives `https://<first 8 of the deployment UUID>.magic-agenda.pages.dev`. Both the
-link shape and the URL convention are undocumented, so the pure derivation is unit-tested in
-`scripts/preview-url.test.mjs` and fails loudly rather than guessing. The fallback, if Cloudflare
-changes either, is their deployments API with an API token.
+Deployments, and the `Workers Builds: magic-agenda` check links only to the Cloudflare dashboard. The
+address is in Cloudflare's comment on the pull request, in a base64 JSON block above the visible table
+that names each full commit. `scripts/preview-url.mjs` waits for the check, then for the row naming the
+head commit, and answers that deployment's own address,
+`https://<first 8 of the deployment id>.preview.magicagenda.app`. A branch's address is refused,
+because it follows later pushes. Cloudflare deletes a branch's previews after the merge, so an
+address in a merged pull request answers 500.
+
+- **The comment lags the check** (6 s, measured on #860), so a green check beside a row for another
+  commit, or beside a row that isn't `Deployed` yet, means wait. After two minutes it fails and says
+  what the comment showed.
+- **Only Cloudflare's own bot account is believed.** Anyone can comment on a public pull request.
+- **The block is undocumented.** `scripts/preview-url.test.mjs` reads it from real recordings in
+  `scripts/preview-url.fixtures.json`, and any other shape fails, naming the commit. It never falls
+  back to another preview or to production. If Cloudflare changes the block, record a new response;
+  the way out of the comment altogether is Cloudflare's API, with a token.
 
 **Playwright traces are GPG-encrypted before upload, and that is not optional.** A trace records the
 Supabase request headers verbatim, including `authorization: Bearer <JWT>` in full for the E2E
