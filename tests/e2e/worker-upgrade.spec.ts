@@ -267,7 +267,9 @@ test('installed app upgrades from Pages to Worker on one origin, keeps local dat
   )
   expect(pagesCachedShell).toContain(PAGES_META)
 
-  // Seed origin-scoped sign-in and offline snapshot keys that must survive the host switch.
+  // Seed realistic v9 offline snapshots (src/data/snapshot.ts) and sign-in storage keys that must
+  // survive the host switch AND actually hydrate the offline Board before and after cutover.
+  const now = Date.now()
   const seededStorage: Record<string, string> = {
     'sb-rehearsal-auth-token': JSON.stringify({
       access_token: 'synthetic-rehearsal-token',
@@ -278,32 +280,82 @@ test('installed app upgrades from Pages to Worker on one origin, keeps local dat
     'ma-last-user': 'rehearsal-user-id',
     'ma-selected-board': 'board-rehearsal-1',
     'ma-snapshot-board.board-rehearsal-1': JSON.stringify({
-      version: 2,
+      v: 9,
       userId: 'rehearsal-user-id',
       boardId: 'board-rehearsal-1',
-      savedAt: '2026-12-29T00:00:00.000Z',
-      tasks: [{ id: 'task-1', title: 'Survives cutover' }],
+      savedAt: now,
+      tasks: [
+        {
+          id: 'task-1',
+          boardId: 'board-rehearsal-1',
+          title: 'Survives cutover',
+          day: 'inbox',
+          status: 'todo',
+          order: 0,
+          korder: 0,
+          labelId: null,
+          assigneeId: null,
+          createdBy: 'rehearsal-user-id',
+          description: '',
+          checklist: [],
+          dueTime: null,
+          recurFreq: 'none',
+          recurInterval: 1,
+          recurWeekdays: [],
+          recurEndDate: null,
+          recurCount: null,
+          seriesId: null,
+          occurrenceDate: null,
+          excludedDates: [],
+          completedAt: null,
+          archivedAt: null,
+        },
+      ],
+      templates: [],
     }),
     'ma-snapshot-directory': JSON.stringify({
-      version: 2,
+      v: 9,
       userId: 'rehearsal-user-id',
-      boards: [{ id: 'board-rehearsal-1', name: 'Personal' }],
+      boards: [
+        {
+          id: 'board-rehearsal-1',
+          name: 'Personal',
+          role: 'owner',
+          defaultView: 'week',
+          remindUnassigned: false,
+          createdAt: '2026-12-29T00:00:00.000Z',
+        },
+      ],
+    }),
+    'ma-snapshot-labels.board-rehearsal-1': JSON.stringify({
+      v: 9,
+      userId: 'rehearsal-user-id',
+      boardId: 'board-rehearsal-1',
+      savedAt: now,
+      labels: [],
     }),
     'ma-snapshot-settings': JSON.stringify({
-      version: 2,
+      v: 9,
       userId: 'rehearsal-user-id',
-      theme: 'chalk',
+      settings: {
+        theme: 'cork',
+        weekStart: 1,
+        timezone: null,
+        reminderLeadMinutes: null,
+        dailyAgendaHour: null,
+      },
     }),
   }
   await page.evaluate((entries) => {
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value)
   }, seededStorage)
 
-  // 2. Confirm the installed app opens offline BEFORE the switch (Pages 308 /index.html -> /).
+  // 2. Confirm the installed app opens offline BEFORE the switch and renders the cached Board
+  // (proving Pages' 308 /index.html -> / redirect was cleaned by servableShell()).
   await context.setOffline(true)
   const offlineBefore = await page.reload()
   expect(offlineBefore?.fromServiceWorker()).toBe(true)
-  await expect(page.getByRole('heading', { name: LANDING })).toBeVisible()
+  await expect(page.getByText('Survives cutover')).toBeVisible()
   expect(await page.locator('meta[name="x-cutover-host"]').getAttribute('content')).toBe('pages')
 
   // 3. Return online and switch the SAME origin to the Cloudflare Worker.
@@ -315,23 +367,34 @@ test('installed app upgrades from Pages to Worker on one origin, keeps local dat
   await expect(page.getByRole('heading', { name: LANDING })).toBeVisible()
   await expect(page.locator('meta[name="x-cutover-host"]')).toHaveCount(0)
 
-  // The app must offer the new version and take over when the user accepts it.
+  // The new Worker service worker must install and wait; clicking Refresh must trigger
+  // SKIP_WAITING -> controllerchange -> reload, leaving no waiting worker behind.
   // This fails if the new Worker service worker never installs or never takes control.
   await expect(page.getByText('A new version of Magic Agenda is available.')).toBeVisible()
-  await page.getByRole('button', { name: 'Refresh' }).click()
-  await page.waitForLoadState('load')
-  await expect(page.getByRole('heading', { name: LANDING })).toBeVisible()
-
-  // Confirm the Worker's service worker replaced the Pages precached shell.
-  await expect
-    .poll(async () =>
-      page.evaluate(async () => (await (await caches.match('/index.html'))?.text()) ?? ''),
-    )
-    .not.toContain(PAGES_META)
-  const swText = await page.evaluate(async () =>
-    (await fetch('/sw.js', { cache: 'no-store' })).text(),
+  const hasWaitingBefore = await page.evaluate(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
   )
-  expect(swText).not.toContain('cutover-rehearsal-host: pages')
+  expect(hasWaitingBefore).toBe(true)
+
+  const takeoverReload = page.waitForEvent('load')
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  await takeoverReload
+  await expect(page.getByRole('heading', { name: LANDING })).toBeVisible()
+  await expect(page.getByText('A new version of Magic Agenda is available.')).toHaveCount(0)
+
+  const swStateAfter = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.getRegistration()
+    return {
+      hasController: !!navigator.serviceWorker.controller,
+      hasWaiting: !!reg?.waiting,
+      activeState: reg?.active?.state ?? null,
+      cachedShell: (await (await caches.match('/index.html'))?.text()) ?? '',
+    }
+  })
+  expect(swStateAfter.hasController).toBe(true)
+  expect(swStateAfter.hasWaiting).toBe(false)
+  expect(swStateAfter.activeState).toBe('activated')
+  expect(swStateAfter.cachedShell).not.toContain(PAGES_META)
 
   // 4. Confirm origin-scoped sign-in and local snapshots survived the upgrade intact.
   const storageAfter = await page.evaluate((keys) => {
@@ -341,11 +404,12 @@ test('installed app upgrades from Pages to Worker on one origin, keeps local dat
   }, Object.keys(seededStorage))
   expect(storageAfter).toEqual(seededStorage)
 
-  // 5. Confirm the upgraded app opens offline AFTER the switch, serving the Worker shell.
+  // 5. Confirm the upgraded app opens offline AFTER the switch, serving the Worker shell and
+  // hydrating the same cached Board data.
   await context.setOffline(true)
   const offlineAfter = await page.reload()
   expect(offlineAfter?.fromServiceWorker()).toBe(true)
-  await expect(page.getByRole('heading', { name: LANDING })).toBeVisible()
+  await expect(page.getByText('Survives cutover')).toBeVisible()
   await expect(page.locator('meta[name="x-cutover-host"]')).toHaveCount(0)
 })
 
@@ -366,20 +430,34 @@ test('a tab left open across the Pages-to-Worker switch keeps working and surviv
   await page.getByRole('link', { name: 'Privacy' }).click()
   await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible()
 
-  // Simulate a lazy chunk whose old hash no longer exists on the Worker: the Worker's SPA
-  // fallback answers with 200 text/html. Neither the page nor the service worker cache breaks.
+  // Evict BoardPreview from precache so returning to `/` MUST fetch it over the network rather
+  // than serving the old precached copy, then answer that fetch with 200 text/html (the Worker's
+  // SPA fallback for a removed chunk hash, #861).
+  const evicted = await page.evaluate(async () => {
+    const cache = await caches.open('ma-precache-v1')
+    const match = (await cache.keys()).find((req) => /\/assets\/BoardPreview-.*\.js$/.test(req.url))
+    return match ? cache.delete(match) : false
+  })
+  expect(evicted).toBe(true)
+
   const goneAsset = /\/assets\/BoardPreview-.*\.js$/
-  await context.route(goneAsset, (route) =>
-    route.fulfill({
+  let missingChunkHits = 0
+  await context.route(goneAsset, (route) => {
+    missingChunkHits += 1
+    return route.fulfill({
       status: 200,
       contentType: 'text/html; charset=utf-8',
       body: '<!doctype html>',
-    }),
-  )
+    })
+  })
+
+  const refused = page.waitForResponse(goneAsset)
   await page.goto('/')
+  await (await refused).finished()
+  expect(missingChunkHits).toBeGreaterThanOrEqual(1)
   await expect(page.getByRole('heading', { name: LANDING })).toBeVisible()
 
-  // The Worker's service worker must not have stored the HTML shell under /assets/.
+  // The service worker must not have stored the HTML shell under /assets/.
   const poisonedAssets = await page.evaluate(async () => {
     const found: string[] = []
     for (const name of await caches.keys()) {

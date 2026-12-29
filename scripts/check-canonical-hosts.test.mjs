@@ -3,35 +3,25 @@ import { expect, test } from 'vitest'
 import { checkCanonicalHosts } from './check-canonical-hosts.mjs'
 
 const preview = 'https://preview-123.magic-agenda.pages.dev'
-const correct = async (url, options) => {
+const correctFor = (previewOrigin) => async (url, options) => {
   expect(options.method).toBe('HEAD')
   expect(options.redirect).toBe('manual')
   const u = new URL(url)
-  return u.origin === preview || u.origin === 'https://magicagenda.app'
+  return u.origin === previewOrigin || u.origin === 'https://magicagenda.app'
     ? new Response(null, { status: 200 })
     : new Response(null, {
         status: 301,
         headers: { location: 'https://magicagenda.app' + u.pathname + u.search },
       })
 }
+const correct = correctFor(preview)
 
 test('verifies both aliases, exact paths and auth queries without redirecting apex or preview', async () => {
   expect(await checkCanonicalHosts(preview, correct)).toBe(20)
 })
 test('accepts a Worker preview URL under preview.magicagenda.app', async () => {
   const workerPreview = 'https://5e4aeebf.preview.magicagenda.app'
-  const workerCorrect = async (url, options) => {
-    expect(options.method).toBe('HEAD')
-    expect(options.redirect).toBe('manual')
-    const u = new URL(url)
-    return u.origin === workerPreview || u.origin === 'https://magicagenda.app'
-      ? new Response(null, { status: 200 })
-      : new Response(null, {
-          status: 301,
-          headers: { location: 'https://magicagenda.app' + u.pathname + u.search },
-        })
-  }
-  expect(await checkCanonicalHosts(workerPreview, workerCorrect)).toBe(20)
+  expect(await checkCanonicalHosts(workerPreview, correctFor(workerPreview))).toBe(20)
 })
 test('rejects dropped auth queries', async () => {
   await expect(
