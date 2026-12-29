@@ -149,6 +149,11 @@ different things:
   with Cloudflare's always-pass Turnstile site key, start `npm run worker:serve`, and use
   `E2E_PREVIEW_URL=http://127.0.0.1:41300`. That is a check before pushing, not a replacement for the
   deployed preview.
+- `playwright.worker-upgrade.config.ts` runs `tests/e2e/worker-upgrade.spec.ts` locally via
+  `npm run test:worker-upgrade`: one origin (`http://127.0.0.1:41301`) starts in Cloudflare Pages
+  mode (`308 /index.html -> /`, `_headers`, `200` SPA fallback) and switches in-place to the local
+  Miniflare Worker from `npm run worker:check` to rehearse the installed-app upgrade and open-tab
+  recovery (#867).
 
 `npm run test:e2e` is CI-oriented: it assumes `E2E_BASE_URL`, the local Supabase anon values, the
 fixed local account credentials, a migrated stack, and a branch build are already prepared. The
