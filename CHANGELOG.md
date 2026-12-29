@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.40] - 2026-12-29
+
+### Internal
+
+- Ignore the vendored `.agents` and `.claude` skill trees in `.oxlintrc.json` so `reportUnusedDisableDirectives` does not fail `Format` on upstream disable directives inside frozen shared skills
+
 ## [1.20.39] - 2026-12-29
 
 ### Internal
@@ -7775,7 +7781,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.39...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.40...HEAD
+[1.20.40]: https://github.com/jwh3times/magic-agenda/compare/v1.20.39...v1.20.40
 [1.20.39]: https://github.com/jwh3times/magic-agenda/compare/v1.20.38...v1.20.39
 [1.20.38]: https://github.com/jwh3times/magic-agenda/compare/v1.20.37...v1.20.38
 [1.20.37]: https://github.com/jwh3times/magic-agenda/compare/v1.20.36...v1.20.37
