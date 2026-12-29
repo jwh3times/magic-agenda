@@ -526,8 +526,10 @@ Check OAuth sign-in and enrolled MFA as applicable.
 
 The project ref changes, so:
 
-1. Update `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Cloudflare Pages project
-   (Production **and** Preview) — these are inlined at build time, so a redeploy is required.
+1. Update `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in both the Cloudflare Pages project
+   (Production **and** Preview) and the Cloudflare Worker's build variables in Workers Builds
+   (production **and** previews) — these values are inlined at build time, so a new build and
+   deploy is required on each host.
 2. Update the `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`, and `SUPABASE_ACCESS_TOKEN` repository
    secrets.
 3. Re-apply auth configuration: merge any change touching `supabase/config.toml` (or run the
