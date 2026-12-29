@@ -12,6 +12,8 @@
     "builtin": true
   },
   "ignorePatterns": [
+    ".agents",
+    ".claude",
     "dist",
     "src/types/database.types.ts",
     "supabase/functions"
