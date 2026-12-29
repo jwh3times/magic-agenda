@@ -63,7 +63,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /(preview|visual)\.spec\.ts/,
+      testIgnore: /(preview|visual|worker-upgrade)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], channel: 'chromium' },
     },
     {

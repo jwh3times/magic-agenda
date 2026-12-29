@@ -14,5 +14,10 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["tests", "playwright.config.ts", "playwright.preview.config.ts"]
+  "include": [
+    "tests",
+    "playwright.config.ts",
+    "playwright.preview.config.ts",
+    "playwright.worker-upgrade.config.ts"
+  ]
 }

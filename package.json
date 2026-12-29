@@ -30,6 +30,7 @@
     "test:rls:down": "npx supabase stop",
     "test:e2e": "playwright test",
     "test:e2e:preview": "playwright test --config=playwright.preview.config.ts",
+    "test:worker-upgrade": "npm run build && npm run worker:check && playwright test --config=playwright.worker-upgrade.config.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"scripts/*.ts\" \"**/*.md\" \"playwright*.config.ts\" vitest.rls.config.ts",

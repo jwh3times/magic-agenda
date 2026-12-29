@@ -1,16 +1,23 @@
 import { pathToFileURL } from 'node:url'
 
+const PREVIEW_HOST_PATTERNS = [
+  /^[a-z0-9-]+\.magic-agenda\.pages\.dev$/,
+  /^[a-z0-9-]+\.preview\.magicagenda\.app$/,
+]
+
 /** Read-only live checks. Synthetic auth query values are never redeemed (HEAD, no browser). */
 export async function checkCanonicalHosts(previewUrl, fetchImpl = fetch) {
   const preview = new URL(previewUrl)
   if (
     preview.protocol !== 'https:' ||
-    !/^[a-z0-9-]+\.magic-agenda\.pages\.dev$/.test(preview.hostname) ||
+    !PREVIEW_HOST_PATTERNS.some((pattern) => pattern.test(preview.hostname)) ||
     preview.username ||
     preview.password ||
     preview.port
   ) {
-    throw new Error('Provide an HTTPS Magic Agenda preview URL, not the production Pages alias.')
+    throw new Error(
+      'Provide an HTTPS Magic Agenda preview URL (*.preview.magicagenda.app or *.magic-agenda.pages.dev), not a production host.',
+    )
   }
   const paths = [
     '/',
