@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.43] - 2026-12-29
+
+### Docs
+
+- Update the restore runbook (`docs/runbooks/restore-from-backup.md`) to repoint `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Cloudflare Worker's Workers Builds variables (production and previews) alongside Cloudflare Pages, with a new build and deploy on each host (#874)
+
 ## [1.20.42] - 2026-12-29
 
 ### Changed
@@ -7793,7 +7799,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.42...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.43...HEAD
+[1.20.43]: https://github.com/jwh3times/magic-agenda/compare/v1.20.42...v1.20.43
 [1.20.42]: https://github.com/jwh3times/magic-agenda/compare/v1.20.41...v1.20.42
 [1.20.41]: https://github.com/jwh3times/magic-agenda/compare/v1.20.40...v1.20.41
 [1.20.40]: https://github.com/jwh3times/magic-agenda/compare/v1.20.39...v1.20.40
