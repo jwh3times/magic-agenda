@@ -22,5 +22,6 @@ setting. The test layers themselves are in [Testing layers and lint policy](test
   which `mutate.mjs` reads already. Worktree: link `supabase/functions/node_modules`.
 - `tests/rls/` (`npm run test:rls`, `vitest.rls.config.ts`) is not run here: it needs the local
   Supabase stack (`npm run test:rls:up`, Docker) and writes to its database.
-- `tests/e2e/` (`npm run test:e2e`, `npm run test:e2e:preview`) is not run here: it needs the
-  isolated local stack, a production build and an installed browser, or a deployed Worker preview.
+- `tests/e2e/` (`npm run test:e2e`, `npm run test:e2e:preview`, `npm run test:worker-upgrade`) is
+  not run here: it needs the isolated local stack, a production build and an installed browser, or
+  a deployed Worker preview.

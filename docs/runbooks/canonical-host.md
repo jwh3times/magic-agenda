@@ -35,9 +35,11 @@ needs no rewrite rule of its own, because Pages serves it for every path that ma
 
 ## Verify and roll back
 
-Run against a known successful deployment preview:
+Run against a known successful deployment preview (Worker or Pages):
 
 ```bash
+node scripts/check-canonical-hosts.mjs https://DEPLOYMENT.preview.magicagenda.app
+# or a Pages preview while Pages is still active:
 node scripts/check-canonical-hosts.mjs https://DEPLOYMENT.magic-agenda.pages.dev
 ```
 

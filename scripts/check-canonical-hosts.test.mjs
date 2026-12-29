@@ -3,20 +3,25 @@ import { expect, test } from 'vitest'
 import { checkCanonicalHosts } from './check-canonical-hosts.mjs'
 
 const preview = 'https://preview-123.magic-agenda.pages.dev'
-const correct = async (url, options) => {
+const correctFor = (previewOrigin) => async (url, options) => {
   expect(options.method).toBe('HEAD')
   expect(options.redirect).toBe('manual')
   const u = new URL(url)
-  return u.origin === preview || u.origin === 'https://magicagenda.app'
+  return u.origin === previewOrigin || u.origin === 'https://magicagenda.app'
     ? new Response(null, { status: 200 })
     : new Response(null, {
         status: 301,
         headers: { location: 'https://magicagenda.app' + u.pathname + u.search },
       })
 }
+const correct = correctFor(preview)
 
 test('verifies both aliases, exact paths and auth queries without redirecting apex or preview', async () => {
   expect(await checkCanonicalHosts(preview, correct)).toBe(20)
+})
+test('accepts a Worker preview URL under preview.magicagenda.app', async () => {
+  const workerPreview = 'https://5e4aeebf.preview.magicagenda.app'
+  expect(await checkCanonicalHosts(workerPreview, correctFor(workerPreview))).toBe(20)
 })
 test('rejects dropped auth queries', async () => {
   await expect(
@@ -46,4 +51,16 @@ test('refuses the bare Pages alias as a preview test target', async () => {
   await expect(checkCanonicalHosts('https://magic-agenda.pages.dev', correct)).rejects.toThrow(
     'preview URL',
   )
+})
+test('refuses production hosts and the bare preview domain as preview targets', async () => {
+  for (const invalid of [
+    'https://magicagenda.app',
+    'https://www.magicagenda.app',
+    'https://preview.magicagenda.app',
+    'https://a.b.preview.magicagenda.app',
+    'https://5e4aeebf.preview.magicagenda.app.evil.test',
+    'http://5e4aeebf.preview.magicagenda.app',
+  ]) {
+    await expect(checkCanonicalHosts(invalid, correct)).rejects.toThrow('preview URL')
+  }
 })

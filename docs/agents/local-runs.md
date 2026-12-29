@@ -78,21 +78,22 @@ block k=0 (54320–54329)**, and owns the **private block 41300–41399**. A new
 stub, an inspector) takes the lowest unused number in the private block and is added here. Never
 bind a port outside this list, even one that looks idle.
 
-| Port  | Service                                                   | Set in                                                                                    |
-| ----- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 5473  | Vite dev server (`npm run dev`)                           | `vite.config.ts` `server.port`; `supabase/config.toml` `additional_redirect_urls`         |
-| 4473  | `vite preview`, served for E2E locally and in CI          | `vite.config.ts` `preview.port`; `scripts/e2e-local-setup.ts`; `.github/workflows/ci.yml` |
-| 41300 | The app as a Cloudflare Worker (`npm run worker:serve`)   | `scripts/serve-worker.mjs`                                                                |
-| 54320 | Supabase shadow database (`db diff`)                      | `supabase/config.toml` `[db] shadow_port`                                                 |
-| 54321 | Supabase API (REST, Auth, Storage, Functions)             | `[api] port`                                                                              |
-| 54322 | Supabase Postgres                                         | `[db] port`                                                                               |
-| 54323 | Supabase Studio                                           | `[studio] port`                                                                           |
-| 54324 | Mailpit web UI                                            | `[local_smtp] port`                                                                       |
-| 54325 | Mailpit SMTP                                              | `[local_smtp] smtp_port`                                                                  |
-| 54326 | Mailpit POP3                                              | `[local_smtp] pop3_port`                                                                  |
-| 54327 | Analytics (Logflare)                                      | `[analytics] port`                                                                        |
-| 54328 | Edge-runtime Chrome inspector (instead of the CLI's 8083) | `[edge_runtime] inspector_port`                                                           |
-| 54329 | Connection pooler (disabled locally)                      | `[db.pooler] port`                                                                        |
+| Port  | Service                                                           | Set in                                                                                    |
+| ----- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 5473  | Vite dev server (`npm run dev`)                                   | `vite.config.ts` `server.port`; `supabase/config.toml` `additional_redirect_urls`         |
+| 4473  | `vite preview`, served for E2E locally and in CI                  | `vite.config.ts` `preview.port`; `scripts/e2e-local-setup.ts`; `.github/workflows/ci.yml` |
+| 41300 | The app as a Cloudflare Worker (`npm run worker:serve`)           | `scripts/serve-worker.mjs`                                                                |
+| 41301 | Pages-to-Worker cutover rehearsal (`npm run test:worker-upgrade`) | `tests/e2e/worker-upgrade.spec.ts`; `playwright.worker-upgrade.config.ts`                 |
+| 54320 | Supabase shadow database (`db diff`)                              | `supabase/config.toml` `[db] shadow_port`                                                 |
+| 54321 | Supabase API (REST, Auth, Storage, Functions)                     | `[api] port`                                                                              |
+| 54322 | Supabase Postgres                                                 | `[db] port`                                                                               |
+| 54323 | Supabase Studio                                                   | `[studio] port`                                                                           |
+| 54324 | Mailpit web UI                                                    | `[local_smtp] port`                                                                       |
+| 54325 | Mailpit SMTP                                                      | `[local_smtp] smtp_port`                                                                  |
+| 54326 | Mailpit POP3                                                      | `[local_smtp] pop3_port`                                                                  |
+| 54327 | Analytics (Logflare)                                              | `[analytics] port`                                                                        |
+| 54328 | Edge-runtime Chrome inspector (instead of the CLI's 8083)         | `[edge_runtime] inspector_port`                                                           |
+| 54329 | Connection pooler (disabled locally)                              | `[db.pooler] port`                                                                        |
 
 Vite sets `strictPort` for both servers, so a port already in use stops `npm run dev` or
 `vite preview` with an error instead of moving to the next port, where the auth redirect allow-list
