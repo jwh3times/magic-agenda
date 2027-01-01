@@ -18,13 +18,12 @@ from the original browser origin.
 
 ## Configuration
 
-Both redirects are configured in Cloudflare, and no change to this repository deploys them. They have
-been active since 2026-09-09, when #299 was closed against a passing run of the verifier below. The
-setup described here was read from the Cloudflare API on 2027-01-01 (#891).
+Both redirects are configured in Cloudflare, and no change to this repository deploys them. Both
+aliases have redirected since 2026-09-09, when #299 was closed against a passing run of the verifier
+below. The setup described here was read from the Cloudflare API on 2027-01-01 (#891).
 
 An operator needs dashboard access, or an API token with the permissions named in each section. The
-repository does not provision those permissions. Both kinds of redirect apply only to a hostname
-whose DNS record is **Proxied**.
+repository does not provision those permissions.
 
 ### `www`: the zone's redirect rule
 
@@ -37,7 +36,8 @@ In the `magicagenda.app` zone, under **Rules → Overview**, the redirect rule
 - **Preserve query string:** on
 
 The pattern matches only HTTPS. The zone's **Always Use HTTPS** setting sends a plain
-`http://www` request to `https://www` first, so keep that setting on. Through the API, the rule is in
+`http://www` request to `https://www` first, so keep that setting on. The rule also needs the `www`
+DNS record to be **Proxied**. Through the API, the rule is in
 the zone's `http_request_dynamic_redirect` ruleset, and editing it needs **Single Redirect Edit** on
 the zone.
 
@@ -77,17 +77,21 @@ preservation, the apex, and the preview. Never substitute real authentication to
 To roll back, disable only the rule for the alias that misbehaves. The two are independent, and
 disabling one leaves the other working:
 
-- **`www`:** in the `magicagenda.app` zone, under **Rules → Overview**, disable
-  `Redirect from WWW to root`. Requests to `www` then go wherever its DNS record points. That is the
-  app only while the record points at the Pages project: after step 5 of the
-  [cutover runbook](worker-cutover.md) it is a placeholder that serves nothing, so follow that step's
-  rollback too. `www` is not on the auth redirect allow-list in `supabase/config.toml`, so a sign-in
-  that starts there can't return to it. Treat this as a short-term measure.
+- **`www`:**
+  1. If step 5 of the [cutover runbook](worker-cutover.md) has been done, `www` points at a
+     placeholder that serves nothing. Follow that step's rollback first, and wait until `www` shows
+     **Active** under the Pages project's custom domains. Disabling the rule before that takes `www`
+     down.
+  2. In the `magicagenda.app` zone, under **Rules → Overview**, disable `Redirect from WWW to root`.
+     `www` then serves the app from Pages.
+  3. Treat this as a short-term measure. `www` is not on the auth redirect allow-list in
+     `supabase/config.toml`, so Google sign-in and emailed links started there can't return to it.
 - **`magic-agenda.pages.dev`:** on the account's **Bulk redirects** page, disable the rule
-  `magic_agenda_custom_domain_redirect`. The alias then serves the Pages deployment directly.
+  `magic_agenda_custom_domain_redirect`. The alias then serves the Pages deployment directly. Sign-in
+  there relies on the alias's entry in that allow-list, so keep the entry until #869 removes it.
 
-Previously cached 301s may remain in browsers; verify from a fresh HTTP client. While both
-redirects are on, neither needs an auth allow-list entry of its own.
+Both rollbacks serve the app from the Pages project, so neither works once #870 deletes it.
+Previously cached 301s may remain in browsers; verify from a fresh HTTP client.
 
 References: [Redirect from WWW to root](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/),
 [Single Redirects API](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-api/),

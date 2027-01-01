@@ -212,8 +212,8 @@ activate. Visitors with an installed PWA open their cached offline shell during 
 
 `www.magicagenda.app` redirects to `https://magicagenda.app` through the `magicagenda.app` zone's
 redirect rule `Redirect from WWW to root` ([canonical-host runbook](canonical-host.md)). That rule
-only fires when DNS for `www` is **Proxied** (orange cloud), and its current `CNAME` points at the
-Pages project (which will be deleted in #870).
+only fires when DNS for `www` is **Proxied** (orange cloud). The current `www` `CNAME` points at the
+Pages project, which will be deleted in #870.
 
 1. Open Cloudflare Dashboard → **magicagenda.app → DNS → Records**.
 2. If `www.magicagenda.app` is listed under **Workers & Pages → `magic-agenda` (Pages) → Custom

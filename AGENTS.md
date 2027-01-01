@@ -134,9 +134,9 @@ whenever no ready issue exists. `/ask-matt` maps the flow itself.
 ## Architecture (the parts that span multiple files)
 
 **When changing production host redirects or checking preview routing**, read the
-[canonical-host runbook](docs/runbooks/canonical-host.md). It describes the two redirects to the apex,
-a zone redirect rule for `www` and an account-level Bulk Redirect for the bare `pages.dev` alias,
-which keep deployment preview subdomains direct. The redirect JSON records only the Bulk Redirect;
+[canonical-host runbook](docs/runbooks/canonical-host.md). It describes the two redirects to the apex:
+a zone redirect rule for `www`, and an account-level Bulk Redirect for the bare `pages.dev` alias that
+leaves deployment preview subdomains direct. The redirect JSON records only the Bulk Redirect;
 a merge deploys neither. The two redirects have been live since 2026-09-09 (#299); confirm
 with `node scripts/check-canonical-hosts.mjs <preview-url>`, which is the only thing that
 shows what the edge is actually doing.
