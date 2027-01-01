@@ -32,9 +32,10 @@ was built. Do not update them to match current code.
 - `adr/` — architecture decision records: numbered, permanent notes on decisions that are hard to
   reverse and surprising without their rationale. Unlike a plan, an ADR is not superseded by the
   code moving on; it is superseded only by another ADR that says so.
-- `cloudflare/` — `production-redirects.json`, the desired state of the production account-level
-  Bulk Redirects. It describes that state; a merge does not deploy it. The
-  [canonical-host runbook](runbooks/canonical-host.md) applies it and checks the live redirects.
+- `cloudflare/` — `production-redirects.json`, the desired state of the account-level Bulk Redirect for
+  the `pages.dev` alias. It describes that state; a merge does not deploy it. The
+  [canonical-host runbook](runbooks/canonical-host.md) applies it, describes the zone redirect rule
+  that handles `www`, and checks both live redirects.
 
 Living documentation lives at the repository root: [README.md](../README.md) (humans, setup,
 deployment), [AGENTS.md](../AGENTS.md) (coding agents — the map; `CLAUDE.md` imports it, and its

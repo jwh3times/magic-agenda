@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.46] - 2027-01-01
+
+### Docs
+
+- Correct the canonical-host and Worker cutover runbooks to match the live Cloudflare redirects: the zone rule `Redirect from WWW to root` handles `www`, and the Bulk Redirect list `magic_agenda` handles only `magic-agenda.pages.dev`. Each has its own setup and rollback steps, and the `www` rollback now restores the DNS record before it turns the rule off. `docs/cloudflare/production-redirects.json` keeps only the `pages.dev` item, and `AGENTS.md`, `README.md` and the docs index describe both redirects (#891)
+
 ## [1.20.45] - 2027-01-01
 
 ### Changed
@@ -7811,7 +7817,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.45...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.46...HEAD
+[1.20.46]: https://github.com/jwh3times/magic-agenda/compare/v1.20.45...v1.20.46
 [1.20.45]: https://github.com/jwh3times/magic-agenda/compare/v1.20.44...v1.20.45
 [1.20.44]: https://github.com/jwh3times/magic-agenda/compare/v1.20.43...v1.20.44
 [1.20.43]: https://github.com/jwh3times/magic-agenda/compare/v1.20.42...v1.20.43
