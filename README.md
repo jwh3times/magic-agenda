@@ -298,8 +298,8 @@ Pages still serves magicagenda.app.
 Builds to run, never a workstation: each one type-checks and builds the app before it uploads.
 
 See the [canonical-host runbook](./docs/runbooks/canonical-host.md) for configuring production
-alias redirects, preserving preview routing, and verifying the result. Account-level redirects
-require separate Cloudflare configuration; committing the redirect JSON does not activate them.
+alias redirects, preserving preview routing, and verifying the result. The redirects are
+configured in Cloudflare; committing the redirect JSON does not activate them.
 
 The database is backed up nightly by the **Backup** workflow — a logical dump (schema, board data,
 and accounts) plus the attachments bucket's configuration and object policies, GPG-encrypted on the

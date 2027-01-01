@@ -210,17 +210,17 @@ activate. Visitors with an installed PWA open their cached offline shell during 
 
 ## 5. Give `www` its own proxied DNS record
 
-`www.magicagenda.app` redirects to `https://magicagenda.app` via the account-level Bulk Redirect
-list `magic_agenda_canonical` ([canonical-host runbook](canonical-host.md)). Bulk Redirects only
-fire when DNS for `www` is **Proxied** (orange cloud), and its current `CNAME` points at the Pages
-project (which will be deleted in #870).
+`www.magicagenda.app` redirects to `https://magicagenda.app` through the `magicagenda.app` zone's
+redirect rule `Redirect from WWW to root` ([canonical-host runbook](canonical-host.md)). That rule
+only fires when DNS for `www` is **Proxied** (orange cloud). The current `www` `CNAME` points at the
+Pages project, which will be deleted in #870.
 
 1. Open Cloudflare Dashboard → **magicagenda.app → DNS → Records**.
 2. If `www.magicagenda.app` is listed under **Workers & Pages → `magic-agenda` (Pages) → Custom
    domains**, remove it there first.
-3. Replace the `www` record with a proxied placeholder record (per Cloudflare's Bulk Redirects
-   documentation, traffic is intercepted at the edge by the redirect rule and never reaches the
-   placeholder address):
+3. Replace the `www` record with a proxied placeholder record (per Cloudflare's Workers
+   Custom Domains documentation, Cloudflare intercepts the request and applies the redirect rule, so
+   it never reaches the placeholder address):
    - **Type:** `AAAA`
    - **Name:** `www`
    - **IPv6 address:** `100::` (or `A` record with `192.0.2.1`)
@@ -299,6 +299,7 @@ Run every check below from your workstation after steps 4–6 are complete:
 
 - [Cloudflare: Migrate from Pages to Workers](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)
 - [Cloudflare: Custom Domains for Workers](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+- [Cloudflare: Redirect from WWW to root](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/)
 - [Cloudflare: Bulk Redirects](https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/)
 - [Cloudflare: Web Analytics](https://developers.cloudflare.com/web-analytics/)
 - [Canonical production host runbook](canonical-host.md)
