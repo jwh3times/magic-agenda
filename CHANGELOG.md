@@ -13,6 +13,12 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.44] - 2027-01-01
+
+### Changed
+
+- chore(dev-deps): bump `oxlint` from `1.99.0` to `1.100.0` in the npm-minor-and-patch group (#888)
+
 ## [1.20.43] - 2026-12-29
 
 ### Docs
@@ -7799,7 +7805,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.43...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.44...HEAD
+[1.20.44]: https://github.com/jwh3times/magic-agenda/compare/v1.20.43...v1.20.44
 [1.20.43]: https://github.com/jwh3times/magic-agenda/compare/v1.20.42...v1.20.43
 [1.20.42]: https://github.com/jwh3times/magic-agenda/compare/v1.20.41...v1.20.42
 [1.20.41]: https://github.com/jwh3times/magic-agenda/compare/v1.20.40...v1.20.41
