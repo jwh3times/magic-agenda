@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.48] - 2027-01-02
+
+### Changed
+
+- Serve `magicagenda.app` from the Cloudflare Worker instead of Cloudflare Pages: `cloudflare.config.ts` now lists the apex as the Worker's production domain, so the `Workers Builds: magic-agenda` check is the production deploy. The Pages project still builds `main` as the fallback until #870 deletes it (#868)
+
+### Docs
+
+- Say where production is hosted, and which check is its deploy, in `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, the agent guides and the runbooks. The Worker cutover runbook now warns that a deploy from Workers Builds replaces an existing DNS record on the hostname without asking, so merging the change that lists the apex is itself the switch (#868)
+
 ## [1.20.47] - 2027-01-01
 
 ### Changed
@@ -7823,7 +7833,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.47...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.48...HEAD
+[1.20.48]: https://github.com/jwh3times/magic-agenda/compare/v1.20.47...v1.20.48
 [1.20.47]: https://github.com/jwh3times/magic-agenda/compare/v1.20.46...v1.20.47
 [1.20.46]: https://github.com/jwh3times/magic-agenda/compare/v1.20.45...v1.20.46
 [1.20.45]: https://github.com/jwh3times/magic-agenda/compare/v1.20.44...v1.20.45
