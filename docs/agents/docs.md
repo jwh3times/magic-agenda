@@ -29,14 +29,17 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `src/pages/`: `AdminPage.tsx`, `Landing.tsx`, `SettingsPage.tsx`): `ui.md`; the blocking
   `<head>` scripts in `index.html` or the files they load, `public/auth-token-bootstrap.js` and
   `public/appearance.js`: `pwa-offline.md` (what the service worker never caches), plus `auth.md`
-  for `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `public/_headers`:
-  `pwa-offline.md` (its CSP); `src/auth/`: `auth.md`;
-  `tests/e2e/` or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
+  for `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `src/sw.ts`, `src/sw/` or
+  `src/lib/lazyPage.ts`: `pwa-offline.md`; `public/_headers`:
+  `pwa-offline.md` (its CSP) and `testing.md` (`X-Robots-Tag`); `src/auth/`: `auth.md`;
+  `tests/e2e/`, `scripts/a11y-baseline.ts` or `scripts/preview-url.mjs`: `testing.md`; the client
+  state and sync code in
   `src/data/` (`src/data/useTasks.ts`, `src/data/useSettings.ts`, `src/data/useSyncedTable.ts`,
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,
   `src/data/realtime.ts`, `src/data/undo.ts`): `state-and-sync.md`, and for `src/data/snapshot.ts`'s
   `localStorage` envelopes `pwa-offline.md` too; a workflow or required check: `releases.md` and
-  `testing.md`; `cloudflare.config.ts` or `scripts/serve-worker.mjs`: `testing.md` (the local Worker run), and for the Worker's domains `README.md` (Deployment);
+  `testing.md`; `cloudflare.config.ts` or `scripts/serve-worker.mjs`: `testing.md` (the local Worker run), and for the Worker's domains `README.md` (Deployment),
+  `docs/runbooks/worker-cutover.md` and `docs/runbooks/canonical-host.md`;
   `scripts/build-info.ts`: `releases.md` (the version the app shows); `.agents/`, `.claude/`, `.codex/`, `.mcp.json`, `scripts/sync-agents.mjs`,
   `scripts/node-test-suites.ts` or the `Agents` job in `.github/workflows/ci.yml`: `tooling.md`.
 - `docs/agents/merging.md`, `docs/agents/local-runs.md`, `docs/agents/verification.md` — from open
@@ -73,8 +76,9 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
 - `THIRD_PARTY_NOTICES.md` — the license notices of third-party files kept here. `owner-only`: report
   the change when a skill's source changes.
 - `SECURITY.md` — the security model and the reporting route. **When:** a load-bearing boundary it
-  describes (RLS, the response headers in `public/_headers`, auth, backups, branch protection and the
-  bypass actors of `main`'s ruleset 18273908) or the reporting route changes.
+  describes (RLS, the response headers in `public/_headers`, auth and its redirect allow-list in
+  `supabase/config.toml`, who can publish a preview, backups, branch protection and the bypass actors
+  of `main`'s ruleset 18273908) or the reporting route changes.
 - `ROADMAP.md` — a pointer to GitHub Issues and the board; it lists nothing. **When:** where planned
   work lives changes.
 - `docs/README.md` — the docs index and each folder's lifecycle. **When:** a folder under `docs/` is

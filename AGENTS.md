@@ -34,7 +34,7 @@ npm run lint:fix       # apply Oxlint's safe fixes
 npm run format         # prettier --write (src, tests, scripts, and all .md; see .prettierignore)
 npm run format:check   # prettier --check (the CI "Format" job runs this + lint)
 npm run sync:agents        # regenerate .codex/agents, .claude/skills, AGENTS.md's shared blocks
-                           # and the guard hooks in .claude/settings.json
+                           # and the guard hooks in .claude/settings.json and .codex/hooks.json
 npm run sync:agents:check  # verify they're current and docs/agents/guard.md parses ("Agents" CI job)
 npm run lint:agents        # agent and skill sources stay tool-neutral (the "Agents" job runs this too)
 npm run sync:main      # move public + private repos to main and fast-forward origin/main
@@ -158,8 +158,9 @@ repository of its own** (the "private companion"), so it is absent from a fresh 
 `npm run bootstrap:private` installs it. They are where accepted risks and open findings are
 recorded, with the reasoning. If that directory is present, read the newest one before changing
 auth, RLS, realtime publication, or the Edge Functions; several non-obvious decisions in this repo
-(the redirect allow-list wildcard, tokens in `localStorage`, the realtime DELETE fan-out) are
-accepted risks argued there, not oversights to "fix". If it is absent, treat those decisions as
+(the redirect allow-list wildcards, tokens in `localStorage`, the realtime DELETE fan-out) are
+accepted risks argued there, or for the Worker preview wildcard in `supabase/config.toml`, not
+oversights to "fix". If it is absent, treat those decisions as
 load-bearing and ask before changing them — **its absence never authorizes weakening a boundary**.
 
 The companion's rules, in brief (`private/OPERATING-POLICY.md` is authoritative once it is

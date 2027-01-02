@@ -35,6 +35,7 @@
     "scripts/hover-retry.ts",
     "scripts/hover-retry.test.ts",
     "scripts/node-test-suites.ts",
+    "scripts/robots-header.test.ts",
     "scripts/auth-token-bootstrap.test.ts",
     "scripts/e2e-local-setup.ts",
     "scripts/e2e-local-setup.test.ts",

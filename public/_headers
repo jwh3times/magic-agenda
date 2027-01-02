@@ -77,6 +77,15 @@
 # Do NOT copy its hash into script-src. The script embeds the request's ray id and a timestamp, so
 # the hash changes on every response and a copied one never matches again. Leaving it blocked is
 # deliberate; the app, Web Analytics and Turnstile are unaffected.
+#
+# ---------------------------------------------------------------------------------------------
+# PREVIEWS STAY OUT OF SEARCH, PRODUCTION STAYS IN (#865)
+#
+# Cloudflare adds `X-Robots-Tag: noindex` to previews on workers.dev, but not to ones on a custom
+# domain, so the host rule at the end adds it. `:preview` matches one label, never magicagenda.app
+# itself. NEVER give this header to a rule that production also matches, such as `/*`: the site
+# would drop out of search with nothing on the page to show it. scripts/robots-header.test.ts runs
+# this file through Cloudflare's simulator and fails if a production host would send it.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
@@ -85,3 +94,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://*.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+https://:preview.preview.magicagenda.app/*
+  X-Robots-Tag: noindex

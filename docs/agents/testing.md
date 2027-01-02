@@ -206,6 +206,13 @@ live example — they are `<img>` elements pointed at signed Supabase Storage UR
 `img-src` alone, and `AttachmentsSection`'s `onError` degrades a refused image to the same `FILE`
 placeholder a PDF shows, so a wholly broken board still looks approximately right.
 
+**`X-Robots-Tag` is asserted at two layers as well (#865).** `public/_headers` sends `noindex` by
+hostname, on `*.preview.magicagenda.app` only. `scripts/robots-header.test.ts` runs the file through the
+simulator `cf` ships, for every host in `cloudflare.config.ts`, and fails if a production host would
+send the header, which would take the site out of search with nothing on the page to show it.
+`tests/e2e/preview.spec.ts` asserts that the real preview sends it on pages and assets. That probe
+skips on `http://127.0.0.1:41300`, which the rule never matches.
+
 The Turnstile preview probe requires the final challenge script response and a challenge frame in
 Playwright's frame tree, then rejects failed challenge-host requests or console errors. The frame
 lives in a closed shadow root, so a DOM locator cannot see it. Do not replace the browser probe with
