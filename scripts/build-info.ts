@@ -119,7 +119,7 @@ const REPOSITORY = 'https://github.com/jwh3times/magic-agenda.git'
 /**
  * The branch and commit Cloudflare says it is building, or null for any other build. Pages and
  * Workers Builds set the same facts under different names, and both build every merge until the
- * app has moved to the Worker (#858).
+ * Pages project is deleted (#870).
  */
 function hostedBuild(env: NodeJS.ProcessEnv) {
   if (env.WORKERS_CI) return { branch: env.WORKERS_CI_BRANCH, sha: env.WORKERS_CI_COMMIT_SHA }

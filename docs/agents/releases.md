@@ -22,13 +22,13 @@ merge requirements and scanning thresholds.
 `supabase/templates/**` and no-ops elsewhere — it is required, so it reports on every PR. It is
 green whenever the diff ran, pending changes included, so read that diff before merging
 ([When changing Supabase config](supabase-config.md)). Branch names must not start
-with `release/` — a ruleset protects that namespace and rejects the push; use `chore/release-vX.Y.Z`. Cloudflare Pages builds & deploys `main`
-(`npm run build` -> `dist`), so production only ships after a checks-passing merge. Database migrations
-are applied to production on the same merge by the `Deploy Migrations` workflow (triggered by changes
-under `supabase/migrations/**`). The same merge also deploys the Worker the app is moving to (#858),
-through Workers Builds, but no user reaches it until the domain moves. `VITE_*` vars are inlined at
-**build time**, so they must be set in both the Pages project and the Worker's build variables
-(production and previews), not just locally. Every merge to `main` is also a release: the `Version` workflow
+with `release/` — a ruleset protects that namespace and rejects the push; use `chore/release-vX.Y.Z`.
+Workers Builds builds & deploys `main` (`npm run build` -> `dist`) to the Worker that serves
+magicagenda.app, so production only ships after a checks-passing merge. Database migrations are applied to production on the same merge by the `Deploy Migrations` workflow (triggered by changes
+under `supabase/migrations/**`). Cloudflare Pages builds the same merge as the fallback, until #870
+deletes that project. `VITE_*` vars are inlined at
+**build time**, so they must be set in both the Worker's build variables (production and previews) and
+the Pages project, not just locally. Every merge to `main` is also a release: the `Version` workflow
 (`.github/workflows/version.yml`) tags `v<major>.<minor>.<build>` and creates a GitHub Release. The
 version is computed by `scripts/next-version.mjs`'s rule: for an existing major/minor line the build
 auto-increments from the highest existing `v<major>.<minor>.*` tag; for a new major/minor line the
@@ -55,8 +55,8 @@ categories; the stamp sorts them after Keep a Changelog's six.
 and `sync-main.mjs`, with their `node:test` suites, are canonical in `jwh3times/skills`: fix them
 there, then copy them here.
 
-**The stamp commit is the tip of `main` but carries no tag**, and Cloudflare Pages skips it, as it
-skips every `[skip ci]` commit; production is the merge commit's build. A Pages build of the stamp
+**The stamp commit is the tip of `main` but carries no tag**, and Workers Builds and Cloudflare
+Pages both skip it, as they skip every `[skip ci]` commit; production is the merge commit's build. A hosted build of the stamp
 commit (a manual retry, say) would show the _next_ release's number under the rule below, since it
 is an untagged tip of `main`.
 

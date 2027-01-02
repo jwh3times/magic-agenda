@@ -25,12 +25,11 @@ Move production traffic for `https://magicagenda.app` from the Cloudflare Pages 
     works before and after, and an open tab survives a missing lazy chunk (#861).
 
 > **Doc-verification note:** Each Cloudflare step below was checked against current Cloudflare
-> documentation (`developers.cloudflare.com`). Three details are marked **unconfirmed** because
+> documentation (`developers.cloudflare.com`). Two details are marked **unconfirmed** because
 > Cloudflare's docs do not state them explicitly for `cf` / Workers Static Assets and must be
-> verified during the live rehearsal or cutover: (1) whether `cf deploy` can replace an existing
-> Pages CNAME directly without removing it first, (2) whether Web Analytics auto-injection
+> verified during the live rehearsal or cutover: (1) whether Web Analytics auto-injection
 > double-fires or stops during the temporary route and after removing the Pages custom domain, and
-> (3) exact dashboard label wording where Cloudflare updates its UI.
+> (2) exact dashboard label wording where Cloudflare updates its UI.
 
 ---
 
@@ -155,15 +154,17 @@ rollback) and investigate before moving DNS.
 deploy` reconciles the Worker against `cloudflare.config.ts` and refuses a deploy that would undo a
 dashboard-only domain change — so the repository and the dashboard must agree.
 
-**What visitors see during the switch:** Cloudflare does not allow a Worker Custom Domain to bind
+**What visitors see during the switch:** the dashboard does not allow a Worker Custom Domain to bind
 to a hostname that still has an active Pages `CNAME` record. Deleting the Pages `CNAME` and binding
 the Worker Custom Domain creates a brief gap (typically seconds to a minute) where new requests to
 `magicagenda.app` may receive a DNS or TLS error until the Worker's DNS record and edge certificate
 activate. Visitors with an installed PWA open their cached offline shell during the gap.
 
-> **Unconfirmed:** Whether `cf deploy` alone can replace an existing Pages `CNAME` without first
-> removing it in the dashboard is not documented for `cf` 1.4.0. Remove the Pages `CNAME` and Pages
-> custom domain first as below so the deploy cannot fail mid-cutover.
+> **Merging the step 4.2 PR is the switch, even if the Pages `CNAME` is still there.** When `cf`
+> 1.4.0 runs without a terminal, as in Workers Builds, it asks Cloudflare to replace a DNS record
+> already on the hostname, with no prompt. This was read in its source, not tried here. So never merge
+> that PR early, and still remove the Pages `CNAME` and custom domain first as below, so that Pages and
+> the Worker never both claim the hostname.
 
 1. **Remove the temporary route from step 2.** In **Workers & Pages → `magic-agenda` (Worker) →
    Settings → Domains & Routes**, delete `magicagenda.app/*`. (Cloudflare's migration docs require

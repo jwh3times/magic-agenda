@@ -116,13 +116,13 @@ of three hand‑built themes.
 
 ## Tech stack
 
-| Area        | Choice                                                                                    |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| Frontend    | [Vite](https://vite.dev) + [React](https://react.dev) 19 + TypeScript (SPA, React Router) |
-| Backend     | [Supabase](https://supabase.com) — Postgres, Auth, RLS, and Edge Functions                |
-| Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable`                                                     |
-| Hosting     | [Cloudflare Pages](https://pages.cloudflare.com) (static SPA, auto‑deploy from GitHub)    |
-| Tests       | [Vitest](https://vitest.dev) + Testing Library (jsdom)                                    |
+| Area        | Choice                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Frontend    | [Vite](https://vite.dev) + [React](https://react.dev) 19 + TypeScript (SPA, React Router)  |
+| Backend     | [Supabase](https://supabase.com) — Postgres, Auth, RLS, and Edge Functions                 |
+| Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable`                                                      |
+| Hosting     | [Cloudflare Workers](https://workers.cloudflare.com) (static SPA, auto‑deploy from GitHub) |
+| Tests       | [Vitest](https://vitest.dev) + Testing Library (jsdom)                                     |
 
 ## Getting started
 
@@ -259,7 +259,7 @@ design/                the original prototype and the brand kit, brand-kit/ (ref
 ## Architecture notes
 
 - **Pure SPA + Supabase** — the browser talks directly to Supabase over HTTPS; there is no server of
-  our own. Cloudflare Pages serves static assets.
+  our own. A Cloudflare Worker with no code of its own serves static assets.
 - **RLS is the only authorization boundary** — `user_settings` scopes to `auth.uid() = user_id`;
   `tasks` scopes through Board membership (`boards`, `board_memberships`, `account_profiles`) —
   see [AGENTS.md](./AGENTS.md).
@@ -281,19 +281,18 @@ design/                the original prototype and the brand kit, brand-kit/ (ref
 
 ## Deployment
 
-[Cloudflare Pages](https://pages.cloudflare.com) builds and deploys `main` (framework preset **Vite**,
-build `npm run build`, output `dist`). The `VITE_SUPABASE_*`, `VITE_TURNSTILE_SITE_KEY`, and public
-`VITE_VAPID_PUBLIC_KEY` variables are set in the Pages project for Production and Preview;
-Pages answers a path that matches no file with the app, because the build has no `404.html`, and
-`public/_headers` sets security response headers (Content‑Security‑Policy, HSTS, `X-Frame-Options`,
-`nosniff`, `Referrer-Policy`).
+magicagenda.app is served by a [Cloudflare Worker](https://workers.cloudflare.com) that holds only
+static assets. `cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every
+pull request. Cloudflare's Workers Builds builds and deploys `main`, and gives each branch a preview at
+`<preview-name>.preview.magicagenda.app`. The `E2E` check tests the preview of each pull request's head
+commit. The `VITE_SUPABASE_*`, `VITE_TURNSTILE_SITE_KEY`, and public `VITE_VAPID_PUBLIC_KEY` variables
+are set in the Worker's build settings for production and previews. A path that matches no file gets the
+app, and `public/_headers` sets security response headers (Content‑Security‑Policy, HSTS,
+`X-Frame-Options`, `nosniff`, `Referrer-Policy`).
 
-The app is moving to a Cloudflare Worker ([#858](https://github.com/jwh3times/magic-agenda/issues/858)).
-`cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every pull request.
-Workers Builds deploys that Worker from `main` beside Pages, with the same four variables set in its
-own build settings, and gives each branch a preview at `<preview-name>.preview.magicagenda.app`.
-The `E2E` check tests the Worker preview of each pull request's head commit.
-Pages still serves magicagenda.app.
+The Cloudflare Pages project that served the app before still builds `main`, with the same four variables,
+as the fallback until [#870](https://github.com/jwh3times/magic-agenda/issues/870) deletes it.
+
 `npm run workers-builds:deploy` and `npm run workers-builds:preview` are for Cloudflare's Workers
 Builds to run, never a workstation: each one type-checks and builds the app before it uploads.
 
