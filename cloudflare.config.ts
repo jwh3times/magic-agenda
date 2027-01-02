@@ -17,21 +17,20 @@ export default defineConfig({
     compatibilityDate: '2026-12-17',
     // A path that matches no file gets the app with a 200, so a hard load of /settings works.
     assets: { notFoundHandling: 'single-page-application' },
-    // The address used to check the Worker before the domain moved. Turning it off is step 6 of
-    // docs/runbooks/worker-cutover.md.
-    workersDev: true,
+    // Production is reachable only at the domain below, never at the account's workers.dev address.
+    workersDev: false,
     // Production is the apex; `www` is redirected to it by a zone rule and is never listed here
     // (docs/runbooks/canonical-host.md). Previews are served at
     // <preview-name>.preview.magicagenda.app and nowhere else. Cloudflare creates the DNS records and
-    // certificates when a production deploy applies this, and a deploy from CI replaces a DNS record
-    // already on the hostname without asking. Change it here, not in the dashboard: a deploy from CI
-    // refuses to undo a dashboard change.
+    // certificates when a production deploy applies this, but the deploy fails if the hostname already
+    // has a DNS record of its own. Change it here, not in the dashboard: a deploy from CI refuses to
+    // undo a dashboard change.
     domains: [
       'magicagenda.app',
       { hostname: 'preview.magicagenda.app', production: false, previews: true },
     ],
     // Never on workers.dev, whose names belong to the account rather than to the app. Left out, this
-    // would follow `workersDev` and turn them on.
+    // would follow `workersDev`, so it stays explicit.
     previewUrls: false,
   },
 })

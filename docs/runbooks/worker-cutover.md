@@ -25,11 +25,9 @@ Move production traffic for `https://magicagenda.app` from the Cloudflare Pages 
     works before and after, and an open tab survives a missing lazy chunk (#861).
 
 > **Doc-verification note:** Each Cloudflare step below was checked against current Cloudflare
-> documentation (`developers.cloudflare.com`). Two details are marked **unconfirmed** because
-> Cloudflare's docs do not state them explicitly for `cf` / Workers Static Assets and must be
-> verified during the live rehearsal or cutover: (1) whether Web Analytics auto-injection
-> double-fires or stops during the temporary route and after removing the Pages custom domain, and
-> (2) exact dashboard label wording where Cloudflare updates its UI.
+> documentation (`developers.cloudflare.com`). Steps 2 to 5 were then carried out on 2027-01-02 and
+> corrected to match what happened. Cloudflare's docs still describe the Worker's domains under
+> **Settings → Domains & Routes**; the dashboard had moved them to a **Domains** tab by then.
 
 ---
 
@@ -66,12 +64,14 @@ Cloudflare's _Migrate from Pages to Workers_ guide supports testing live traffic
 before touching DNS by adding a temporary Worker Route matching the custom domain while the Pages
 custom domain stays in place.
 
-1. Open Cloudflare Dashboard → **Workers & Pages → `magic-agenda` (Worker) → Settings → Domains &
-   Routes**.
-2. Select **Add → Route**:
-   - **Route:** `magicagenda.app/*`
-   - **Zone:** `magicagenda.app`
-   - **Failure mode:** Fail closed (default)
+1. Open Cloudflare Dashboard → **Workers & Pages → `magic-agenda` (Worker) → Domains**.
+2. Select **Add Route** (not **Add Domain**, which is the switch in step 4):
+   - **Zone:** `magicagenda.app`, chosen from the list
+   - **Route:** `magicagenda.app/*`. Choosing the zone fills in `*.magicagenda.app/*`, which does not
+     match the apex, so replace it.
+
+   The form has no failure mode. The route is created as fail closed, which is what we want.
+
 3. Confirm live requests to `https://magicagenda.app/` and `https://magicagenda.app/settings`
    return `200` with the expected `Content-Security-Policy` header and render the app:
 
@@ -83,9 +83,8 @@ custom domain stays in place.
    Run `curl` from your workstation, not from a GitHub Actions runner: Bot Fight Mode is enabled
    for the `magicagenda.app` zone and challenges automated Node/CLI requests from CI runners (#866).
 
-**Rollback for step 2:** In **Workers & Pages → `magic-agenda` (Worker) → Settings → Domains &
-Routes**, delete the `magicagenda.app/*` route. Traffic immediately returns to Pages with no DNS
-change.
+**Rollback for step 2:** In **Workers & Pages → `magic-agenda` (Worker) → Domains**, remove the
+`magicagenda.app/*` route. Traffic returns to Pages within seconds, with no DNS change.
 
 ---
 
@@ -121,10 +120,10 @@ Pages.
 
 ### 3c. Web Analytics (confirm reported once, not twice or never)
 
-> **Unconfirmed until observed live:** Cloudflare's docs describe automatic JS beacon injection
-> (`https://static.cloudflareinsights.com/beacon.min.js`) for both Pages and proxied zones, but do
-> not guarantee whether a Pages-attached Web Analytics site continues injecting, double-injects, or
-> stops when a Worker route or Worker Custom Domain serves the apex.
+> **Observed on 2027-01-02:** with the Worker serving the apex, through the route and then the Custom
+> Domain, each page has exactly one beacon. It belongs to the zone's own Web Analytics entry, not the
+> Pages one, so visits before and after the move are counted under two entries. Cloudflare adds the
+> beacon only to browser-like requests, so a plain `curl` may show none.
 
 While the temporary route is active, open a fresh private window (with no ad blocker) to
 `https://magicagenda.app/`, open DevTools → **Network** and **Elements**, and check:
@@ -150,94 +149,100 @@ rollback) and investigate before moving DNS.
 
 ## 4. Move the apex (`magicagenda.app`) to the Worker
 
+Done on 2027-01-02. The steps are in the order that worked.
+
 **Where the domain is configured:** `cloudflare.config.ts` is the source of truth. In CI, `cf
 deploy` reconciles the Worker against `cloudflare.config.ts` and refuses a deploy that would undo a
 dashboard-only domain change — so the repository and the dashboard must agree.
 
-**What visitors see during the switch:** the dashboard does not allow a Worker Custom Domain to bind
-to a hostname that still has an active Pages `CNAME` record. Deleting the Pages `CNAME` and binding
-the Worker Custom Domain creates a brief gap (typically seconds to a minute) where new requests to
-`magicagenda.app` may receive a DNS or TLS error until the Worker's DNS record and edge certificate
-activate. Visitors with an installed PWA open their cached offline shell during the gap.
+**What visitors see during the switch:** Cloudflare won't attach a Worker Custom Domain to a hostname
+that still has a `CNAME`, so the record has to be deleted first. Resolvers may remember a missing
+address for up to 30 minutes (the zone's SOA minimum is 1800 seconds), so keep the time between
+deleting the record and adding the domain to a few seconds. Visitors with an installed PWA open their
+cached offline shell during the gap.
 
-> **Merging the step 4.2 PR is the switch, even if the Pages `CNAME` is still there.** When `cf`
-> 1.4.0 runs without a terminal, as in Workers Builds, it asks Cloudflare to replace a DNS record
-> already on the hostname, with no prompt. This was read in its source, not tried here. So never merge
-> that PR early, and still remove the Pages `CNAME` and custom domain first as below, so that Pages and
-> the Worker never both claim the hostname.
+> **A deploy does not replace the Pages `CNAME`.** With the record still there, the Workers Builds
+> deploy fails with `already has externally managed DNS records (A, CNAME, etc). Delete them first`
+> (code 100117), and the domain stays on Pages. This happened when #893 was merged first.
 
-1. **Remove the temporary route from step 2.** In **Workers & Pages → `magic-agenda` (Worker) →
-   Settings → Domains & Routes**, delete `magicagenda.app/*`. (Cloudflare's migration docs require
-   removing the temporary route before adding the Custom Domain.)
-2. **Prepare the repository PR** (do not merge yet):
-   - In `cloudflare.config.ts`, add `'magicagenda.app'` to `worker.domains` alongside the preview
-     domain:
+1. **Remove the temporary route from step 2.** In the Worker's **Domains** tab, open the menu on the
+   `magicagenda.app/*` row and choose **Remove**. Traffic returns to Pages.
+2. **Prepare the repository PR.** In `cloudflare.config.ts`, add `'magicagenda.app'` to
+   `worker.domains` alongside the preview domain, and wait for its checks to pass:
 
-     ```ts
-     domains: [
-       'magicagenda.app',
-       { hostname: 'preview.magicagenda.app', production: false, previews: true },
-     ],
-     ```
+   ```ts
+   domains: [
+     'magicagenda.app',
+     { hostname: 'preview.magicagenda.app', production: false, previews: true },
+   ],
+   ```
 
-   - Wait for all required PR checks to go green on the PR so it is ready to merge immediately.
-3. **Remove the apex from Pages:**
-   - In Cloudflare Dashboard → **DNS → Records**, delete the Pages `CNAME` record for
-     `magicagenda.app`.
-   - In **Workers & Pages → `magic-agenda` (Pages) → Custom domains**, remove `magicagenda.app`.
-4. **Bind the apex to the Worker** (choose one of two equivalent paths):
-   - **Repository-first (cleanest):** merge the PR from step 4.2 immediately. Workers Builds runs
-     `npm run workers-builds:deploy`, which binds `magicagenda.app` as a Custom Domain on the
-     Worker and provisions its DNS record and certificate.
-   - **Dashboard-first (shortest DNS gap):** immediately add `magicagenda.app` under **Workers &
-     Pages → `magic-agenda` (Worker) → Settings → Domains & Routes → Add → Custom domain**, wait
-     for status **Active**, and then immediately merge the PR from step 4.2 before any other commit
-     lands on `main` so `cloudflare.config.ts` matches the dashboard.
-5. **Confirm:** in **Workers & Pages → `magic-agenda` (Worker) → Settings → Domains & Routes**,
-   `magicagenda.app` shows **Active**, and `https://magicagenda.app/` returns `200` with the
-   expected CSP and build version in Settings.
+3. **Get both forms ready**, in two browser tabs, without confirming either:
+   - **Workers & Pages → `magic-agenda` (Worker) → Domains → Add Domain**: choose `magicagenda.app`,
+     leave **Subdomain** empty and keep **Enable for: Production**.
+   - **magicagenda.app → DNS → Records**: **Edit** the `magicagenda.app` `CNAME`, then **Delete**, up
+     to the confirmation.
+4. **Switch.** Confirm the delete, then select **Add domain** straight away. Cloudflare creates a
+   read-only proxied `AAAA` record for the Worker.
+5. **Remove the apex from Pages.** In **Workers & Pages → `magic-agenda` (Pages) → Custom domains**,
+   remove `magicagenda.app`. Do this promptly: while the domain is attached, Pages can go on answering
+   requests, whatever DNS says.
+6. **Merge the PR** before any other commit lands on `main`, and confirm that its
+   `Workers Builds: magic-agenda` check passes. If the PR was merged earlier and that check failed, use
+   **Retry build** on the failed build instead.
+7. **Confirm** that the Worker answers. `/index.html` tells the two hosts apart: the Worker redirects
+   it with `307`, Pages with `308`.
+
+   ```bash
+   curl -sSI https://magicagenda.app/index.html
+   curl -sSI https://magicagenda.app/
+   ```
 
 **Rollback for step 4:**
 
-1. Revert the PR that added `'magicagenda.app'` to `cloudflare.config.ts` (or remove
-   `magicagenda.app` from **Workers & Pages → `magic-agenda` (Worker) → Settings → Domains &
-   Routes** immediately, then merge the revert PR so the next Workers Builds deploy does not re-add
-   it).
-2. In **Workers & Pages → `magic-agenda` (Pages) → Custom domains**, add `magicagenda.app` back
-   (and restore the `CNAME` record from step 1 if Cloudflare does not recreate it automatically).
+1. In the Worker's **Domains** tab, remove `magicagenda.app`, which also removes its DNS record.
+2. In **Workers & Pages → `magic-agenda` (Pages) → Custom domains**, add `magicagenda.app` back, and
+   restore the `CNAME` recorded in step 1 if Cloudflare does not create it. The address is missing
+   until the record is back, so be as quick as in the switch.
 3. Wait for the Pages custom domain to show **Active** and verify `https://magicagenda.app/`.
+4. Revert the change that added `'magicagenda.app'` to `cloudflare.config.ts` before anything else
+   merges, or the next deploy tries to take the domain again.
 
 ---
 
 ## 5. Give `www` its own proxied DNS record
 
+Done on 2027-01-02.
+
 `www.magicagenda.app` redirects to `https://magicagenda.app` through the `magicagenda.app` zone's
 redirect rule `Redirect from WWW to root` ([canonical-host runbook](canonical-host.md)). That rule
-only fires when DNS for `www` is **Proxied** (orange cloud). The current `www` `CNAME` points at the
-Pages project, which will be deleted in #870.
+only fires when DNS for `www` is **Proxied** (orange cloud). Before this step, the `www` `CNAME`
+pointed at the Pages project, which will be deleted in #870.
 
-1. Open Cloudflare Dashboard → **magicagenda.app → DNS → Records**.
-2. If `www.magicagenda.app` is listed under **Workers & Pages → `magic-agenda` (Pages) → Custom
-   domains**, remove it there first.
-3. Replace the `www` record with a proxied placeholder record (per Cloudflare's Workers
-   Custom Domains documentation, Cloudflare intercepts the request and applies the redirect rule, so
-   it never reaches the placeholder address):
+1. Open Cloudflare Dashboard → **magicagenda.app → DNS → Records** and **Edit** the `www` record in
+   place, so that the address is never missing. Per Cloudflare's Workers Custom Domains
+   documentation, Cloudflare intercepts the request and applies the redirect rule, so it never reaches
+   the placeholder address:
    - **Type:** `AAAA`
    - **Name:** `www`
    - **IPv6 address:** `100::` (or `A` record with `192.0.2.1`)
    - **Proxy status:** **Proxied** (orange cloud)
    - **TTL:** Auto
-4. Verify immediately from your workstation:
+2. Save, and accept the **Confirm Change** warning.
+3. Straight away, in **Workers & Pages → `magic-agenda` (Pages) → Custom domains**, remove
+   `www.magicagenda.app`. Until then, Pages answers some `www` requests with the app itself instead of
+   the redirect. Edit the record first: removing the domain while the `CNAME` is still there deletes the
+   record.
+4. Verify immediately from your workstation, several times:
 
    ```bash
    curl -sSI "https://www.magicagenda.app/settings?from=cutover-check"
    ```
 
-   Expect `301` with `location: https://magicagenda.app/settings?from=cutover-check`.
+   Expect `301` with `location: https://magicagenda.app/settings?from=cutover-check` every time.
 
-**Rollback for step 5:** Delete the placeholder `AAAA` / `A` record for `www` and restore the
-original `www` DNS record recorded in step 1 (and re-attach it to Pages if it was listed under
-Pages Custom domains).
+**Rollback for step 5:** Edit the `www` record back to the `CNAME` recorded in step 1, and re-attach
+`www.magicagenda.app` under the Pages project's custom domains.
 
 ---
 
@@ -246,17 +251,15 @@ Pages Custom domains).
 Once `magicagenda.app` is live and verified on the Worker, disable the account-scoped `workers.dev`
 production address so production is reachable only at `https://magicagenda.app`.
 
-1. In `cloudflare.config.ts`, change `workersDev: true` to `workersDev: false` (keep
-   `previewUrls: false` so preview URLs remain only on `*.preview.magicagenda.app`).
+1. In `cloudflare.config.ts`, set `workersDev: false` (keep `previewUrls: false` so preview URLs remain
+   only on `*.preview.magicagenda.app`).
 2. Open a PR, wait for checks to pass, and merge to `main`.
 3. Confirm the post-merge `Workers Builds: magic-agenda` check succeeds.
-4. Confirm in Cloudflare Dashboard → **Workers & Pages → `magic-agenda` (Worker) → Settings →
-   Domains & Routes** that the `workers.dev` route is **Disabled** (and requesting the old
-   `workers.dev` URL no longer serves the app).
+4. Confirm in the Worker's **Domains** tab that the production **Worker URL** is switched off, and that
+   requesting the old `workers.dev` URL no longer serves the app.
 
-**Rollback for step 6:** Revert `workersDev: false` back to `workersDev: true` in
-`cloudflare.config.ts` and merge (or temporarily re-enable `workers.dev` in **Worker → Settings →
-Domains & Routes** while the revert PR merges).
+**Rollback for step 6:** Set `workersDev: true` in `cloudflare.config.ts` and merge. To have it back
+sooner, switch on the production **Worker URL** in the **Domains** tab while that PR merges.
 
 ---
 
