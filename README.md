@@ -284,12 +284,13 @@ design/                the original prototype and the brand kit, brand-kit/ (ref
 magicagenda.app is served by a [Cloudflare Worker](https://workers.cloudflare.com) that holds only
 static assets. `cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every
 pull request. Cloudflare's Workers Builds builds and deploys `main`, and gives each branch a preview at
-`<preview-name>.preview.magicagenda.app`, where sign-in works against the production Supabase project and
-search engines are told not to index. The `E2E` check tests the preview of each pull request's head
-commit. The `VITE_SUPABASE_*`, `VITE_TURNSTILE_SITE_KEY`, and public `VITE_VAPID_PUBLIC_KEY` variables
-are set in the Worker's build settings for production and previews. A path that matches no file gets the
-app, and `public/_headers` sets security response headers (Content‑Security‑Policy, HSTS,
-`X-Frame-Options`, `nosniff`, `Referrer-Policy`).
+`<preview-name>.preview.magicagenda.app`. Previews use the production Supabase project, are on its
+sign-in redirect allow-list, and tell search engines not to index them. The `E2E` check tests the
+preview of each pull request's head commit. The `VITE_SUPABASE_*`, `VITE_TURNSTILE_SITE_KEY`, and public
+`VITE_VAPID_PUBLIC_KEY` variables are set in the Worker's build settings for production and previews. A
+path that matches no file gets the app, and `public/_headers` sets security response headers
+(Content‑Security‑Policy, HSTS, `X-Frame-Options`, `nosniff`,
+`Referrer-Policy`).
 
 The Cloudflare Pages project that served the app before still builds `main`, with the same four variables,
 as the fallback until [#870](https://github.com/jwh3times/magic-agenda/issues/870) deletes it.

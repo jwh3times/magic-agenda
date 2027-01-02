@@ -203,7 +203,8 @@ site_url = "https://magicagenda.app"
 # a fork's pull request gets no preview on it. Cloudflare documents that for Pages but not for
 # Workers Builds, so it was tested on 2027-01-02: fork PR #896 got no build and no address, while an
 # in-repository branch got both (result on #865). So publishing a page there takes push access to
-# this repository. If fork previews are ever turned on in Workers Builds, remove this entry first.
+# this repository or deploy access to the Cloudflare account. If fork previews are ever turned on in
+# Workers Builds, remove this entry first.
 # It starts at `*.preview.` on purpose: `*.magicagenda.app` would trust every subdomain.
 #
 # Keep every entry as narrow as the thing it exists for; anything added here is a place OAuth

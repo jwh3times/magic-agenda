@@ -44,10 +44,14 @@ let server: Simulator
 
 beforeAll(async () => {
   directory = mkdtempSync(path.join(tmpdir(), 'ma-robots-'))
-  mkdirSync(path.join(directory, 'assets'))
-  writeFileSync(path.join(directory, 'index.html'), '<div id="root"></div>')
-  writeFileSync(path.join(directory, 'assets', 'app.js'), '')
-  copyFileSync(path.join(root, 'public', '_headers'), path.join(directory, '_headers'))
+  const assets = path.join(directory, 'dist')
+  mkdirSync(path.join(assets, 'assets'), { recursive: true })
+  writeFileSync(path.join(assets, 'index.html'), '<div id="root"></div>')
+  writeFileSync(path.join(assets, 'assets', 'app.js'), '')
+  copyFileSync(path.join(root, 'public', '_headers'), path.join(assets, '_headers'))
+
+  // The simulator keeps a registry in the user's config folder unless it is sent elsewhere.
+  process.env.XDG_CONFIG_HOME ??= path.join(directory, 'xdg')
 
   // `cf`'s own copy, as in scripts/serve-worker.mjs: a direct dependency could drift from it.
   const fromCf = createRequire(createRequire(import.meta.url).resolve('cf/package.json'))
@@ -59,7 +63,7 @@ beforeAll(async () => {
       {
         config: {
           ...worker,
-          assets: { ...worker.assets, directory },
+          assets: { ...worker.assets, directory: assets },
           // The simulator insists on a module, and serve-worker.mjs gives it the same one.
           manifest: {
             mainModule: 'index.js',

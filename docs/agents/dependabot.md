@@ -45,7 +45,8 @@ only.
   dry-runs the production deploy. Read the release notes for changes to
   `cf deploy`, `cf previews deploy` and `cloudflare.config.ts`, then run `npm run build` and
   `npm run worker:serve`: `scripts/serve-worker.mjs` uses the simulator `cf` ships and the
-  `.cloudflare/output` layout it writes, and no check runs it.
+  `.cloudflare/output` layout it writes, and no check runs it. `scripts/robots-header.test.ts` starts
+  the same simulator, so a bump that changes its options fails the `Test` check.
 
 ## Resolution
 

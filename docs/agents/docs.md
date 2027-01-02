@@ -30,7 +30,7 @@ Settings the shared `docs-updater`, `end-session` and `open-pr` skills read (ins
   `<head>` scripts in `index.html` or the files they load, `public/auth-token-bootstrap.js` and
   `public/appearance.js`: `pwa-offline.md` (what the service worker never caches), plus `auth.md`
   for `auth-token-bootstrap.js` and `ui.md` for `appearance.js`; `public/_headers`:
-  `pwa-offline.md` (its CSP); `src/auth/`: `auth.md`;
+  `pwa-offline.md` (its CSP) and `testing.md` (`X-Robots-Tag`); `src/auth/`: `auth.md`;
   `tests/e2e/` or `scripts/a11y-baseline.ts`: `testing.md`; the client state and sync code in
   `src/data/` (`src/data/useTasks.ts`, `src/data/useSettings.ts`, `src/data/useSyncedTable.ts`,
   `src/data/SettingsProvider.tsx`, `src/data/snapshot.ts`, `src/data/snapshotFallback.ts`,

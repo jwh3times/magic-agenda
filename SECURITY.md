@@ -77,12 +77,12 @@ few days and will coordinate a fix and disclosure timeline with you.
 - **Preview deployments:** Worker and Cloudflare Pages previews use the production Supabase project. Treat
   writes from a preview as production writes; the preview hostname is not a data-isolation boundary.
   - **Who can publish one:** whoever can push a branch to this repository, which includes its bots and
-    GitHub Apps. Workers Builds then serves the branch under `*.preview.magicagenda.app`. A fork's pull
-    request gets no preview, which was tested for Workers Builds on 2027-01-02
-    ([#865](https://github.com/jwh3times/magic-agenda/issues/865)). Pushing a fork's commits to a branch
-    here does publish them, so read them first.
-  - **Sign-in works on them:** the redirect allow-list trusts that namespace, so a page published there
-    could receive a sign-in. Turning on previews for forks would hand that to strangers.
+    GitHub Apps, or can deploy to the Cloudflare account. Workers Builds serves each pushed branch under
+    `*.preview.magicagenda.app`. A fork's pull request gets no preview, which was tested for Workers
+    Builds on 2027-01-02 ([#865](https://github.com/jwh3times/magic-agenda/issues/865)). Pushing a
+    fork's commits to a branch here does publish them, so read them first.
+  - **Sign-in may return to them:** the redirect allow-list trusts that namespace, so a page published
+    there could receive a sign-in. Turning on previews for forks would hand that to strangers.
   - **Search engines:** Worker previews send `X-Robots-Tag: noindex`, and production never does.
 - **Accepted tradeoffs:** the two preview redirect wildcards are explained in
   [`supabase/config.toml`](supabase/config.toml), and realtime DELETE metadata fan-out is explained
