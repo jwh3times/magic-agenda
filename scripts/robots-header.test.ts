@@ -127,11 +127,14 @@ describe('X-Robots-Tag, by host', () => {
 
   it('is set only by the rule for previews, so no single page of production can carry it', () => {
     // The requests above sample a few paths. A rule for one page, such as /privacy, would pass them.
+    // Cloudflare ignores indentation: a line is a path if it starts with `/` or a scheme, and
+    // otherwise a header of the path above it. So lines are told apart the same way here.
     let pattern = ''
     const patterns: string[] = []
-    for (const line of readFileSync(path.join(root, 'public', '_headers'), 'utf8').split('\n')) {
-      if (/^[^\s#]/.test(line)) pattern = line.trim()
-      else if (/^\s+x-robots-tag\s*:/i.test(line)) patterns.push(pattern)
+    for (const raw of readFileSync(path.join(root, 'public', '_headers'), 'utf8').split('\n')) {
+      const line = raw.trim()
+      if (/^(\S+:\/\/|\/)/.test(line)) pattern = line
+      else if (/^x-robots-tag\s*:/i.test(line)) patterns.push(pattern)
     }
     expect(patterns).toEqual(previewDomains.map((domain) => `https://:preview.${domain}/*`))
   })
