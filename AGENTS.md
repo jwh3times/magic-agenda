@@ -9,7 +9,7 @@ what applies to **every** change; the detail for one area lives in `docs/agents/
 Magic Agenda is a drag-and-drop task board (calendar / week / agenda / kanban views — the four
 `ViewName`s — recurring tasks, three visual themes, a per-Board calendar feed, and Boards shared
 with invited members behind the `board-sharing` flag) built as a pure
-React + TypeScript SPA on Supabase (Postgres + Auth), deployed to Cloudflare Pages at
+React + TypeScript SPA on Supabase (Postgres + Auth), deployed as an assets-only Cloudflare Worker at
 [magicagenda.app](https://magicagenda.app). Pages live in `src/pages/`: `BoardPage` (the app),
 `SettingsPage`, `AdminPage` (aggregate-only, admins on an `aal2` session), `Landing` (the public
 marketing page at `/` for signed-out visitors), `Login`, `AuthCallback`, `AuthConfirm`,
@@ -300,7 +300,7 @@ stack). Keep the `mappers.ts` conventions above intact.
 Prefer test-first for pure logic in `src/data` and `src/dnd` (these have thorough unit tests).
 
 **Adding or dropping a column the client writes takes more than one release.** `Deploy Migrations`
-races the Cloudflare Pages build on every merge, and a client that sends a column the database lacks
+races the Worker's deploy on every merge, and a client that sends a column the database lacks
 gets `400 PGRST204` on every write. Adding one is a migration first, then the client, with a default
 so the still-deployed client keeps writing valid rows. Dropping a `NOT NULL` column with no default
 is three: relax it, stop sending it, drop it. [Labels](docs/agents/labels.md) and

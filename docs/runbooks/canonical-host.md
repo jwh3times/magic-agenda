@@ -58,8 +58,8 @@ which the zone rule above handles. The API needs **Account Filter Lists Edit** a
 
 **Keep `include_subdomains` false.** Enabling it on the Pages alias also redirects every preview,
 which makes preview tests exercise production instead of the proposed change. Do not add a
-`public/_redirects` file for a hostname rule: Pages supports only path-based rules there. The app
-needs no rewrite rule of its own, because Pages serves it for every path that matches no file.
+`public/_redirects` file for a hostname rule: Cloudflare supports only path-based rules there. The
+app needs no rewrite rule of its own, because the Worker serves it for every path that matches no file.
 
 ## Verify and roll back
 

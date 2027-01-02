@@ -76,7 +76,7 @@ npm run dev
 Releases use three-part SemVer tags `v<major>.<minor>.<build>`, where the patch component is an
 auto-incrementing build number. **Every merge to `main` is a release**: the `Version` workflow computes
 the next version with [`scripts/next-version.mjs`](./scripts/next-version.mjs)'s rule, stamps the
-merge's changelog section, tags the merge commit, and creates a GitHub Release — and Cloudflare Pages deploys the same merge, so a tag and a production
+merge's changelog section, tags the merge commit, and creates a GitHub Release — and Cloudflare's Workers Builds deploys the same merge, so a tag and a production
 deploy are one and the same.
 
 For normal merges, leave `package.json` on the current major/minor line and the build increments

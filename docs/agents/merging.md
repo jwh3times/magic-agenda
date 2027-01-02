@@ -151,7 +151,7 @@ That phrase covers all of this, without asking between steps:
 
 1. Confirm the PR's issue closed, and that every issue it only mentions is still open. If one closed
    by mistake, `gh issue reopen` it and set its board `Status` back by hand: reopening doesn't.
-2. Confirm the post-merge `Version`, CI and CodeQL runs and the Cloudflare Pages deploy succeeded,
+2. Confirm the post-merge `Version`, CI and CodeQL runs and the Workers Builds deploy succeeded,
    and that the tag exists on the merge commit, with `Version`'s
    `chore(release): v<x.y.z> [skip ci]` stamp commit on top. A `Version` run that ends with "main
    moved during this run" is benign: the next run releases both merges. Fast-forward local `main`
@@ -240,9 +240,9 @@ alone, so read the commits:
 ## Deploys
 
 - `ci.yml` — the post-merge CI run on `main`, which "complete all follow ups" confirms.
-- `check: Cloudflare Pages` — the production Pages deploy of the merge.
-- `check: Workers Builds: magic-agenda` — the deploy of the Worker the app is moving to (#858). Until
-  the domain moves, a failure reaches no user: report it, and it holds nothing up.
+- `check: Workers Builds: magic-agenda` — the production deploy of the merge.
+- `check: Cloudflare Pages` — the fallback's build, until #870 deletes the project. A failure reaches
+  no user, but it leaves the fallback behind: report it, and it holds nothing up.
 - `check: Analyze (javascript-typescript)` — CodeQL's default setup, which has no workflow file.
 - `check: Analyze (actions)` — the same, for the workflows.
 - `deploy-migrations.yml`, `deploy-functions.yml`, `deploy-auth-config.yml` — each runs only when

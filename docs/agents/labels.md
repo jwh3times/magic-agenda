@@ -31,7 +31,7 @@ about writes only — reads were never affected, since `select('*')` simply retu
 1. **Migration first** (#180, v1.8.2). Dropped the bridge and the alias, and relaxed
    `tasks.user_id` to nullable. The client kept sending `user_id` here.
 2. **Client next** (#199, v1.8.3). Stopped sending `user_id`. It could not be folded into step 1,
-   because **`Deploy Migrations` and the Cloudflare Pages build race on every merge** — a client
+   because **`Deploy Migrations` and the app's own deploy race on every merge** — a client
    that stopped sending a `NOT NULL` column could reach users before the migration relaxed it. E2E
    proved this rather than predicting it: the preview build ran against production, where the
    constraint was still in force, and could not create a task at all.

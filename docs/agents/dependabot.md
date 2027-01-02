@@ -7,10 +7,10 @@ only.
 ## Stack
 
 - A React 19 and TypeScript SPA built with Vite 8 (`vite.config.ts`, with `vite-plugin-pwa` and a
-  service worker in `src/sw.ts`), on Supabase for Postgres, Auth and Edge Functions. Cloudflare
-  Pages builds and deploys `main` and a preview for every PR, Dependabot's included (README
-  "Deployment"). Workers Builds also deploys the Worker the app is moving to (#858), and `E2E` tests
-  the Worker's preview, not the Pages one. Routing is `react-router` 8 (`src/App.tsx`);
+  service worker in `src/sw.ts`), on Supabase for Postgres, Auth and Edge Functions. Workers
+  Builds builds and deploys `main` and a preview for every PR, Dependabot's included (README
+  "Deployment"), and `E2E` tests that preview. Cloudflare Pages still builds both too, as the
+  fallback until #870. Routing is `react-router` 8 (`src/App.tsx`);
   drag-and-drop is `@dnd-kit/core`, `@dnd-kit/sortable` and `@dnd-kit/utilities`.
 - Lint is Oxlint with `oxlint-tsgolint` for the type-aware rules (`.oxlintrc.json`,
   `npm run lint`); formatting is Prettier (`npm run format:check`); TypeScript is 7

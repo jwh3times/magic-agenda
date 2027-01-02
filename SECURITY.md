@@ -39,7 +39,7 @@ few days and will coordinate a fix and disclosure timeline with you.
 - **Security response headers.** Production is served with a `Content-Security-Policy` (scripts limited
   to our own origin, Cloudflare Web Analytics and Cloudflare Turnstile, `frame-ancestors 'none'`)
   plus `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and a minimal
-  `Permissions-Policy`, via `public/_headers` (Cloudflare Pages).
+  `Permissions-Policy`, via `public/_headers`, which Cloudflare applies.
 - **HTTPS transport.** `public/_headers` configures HSTS for one year with `includeSubDomains` and
   `preload`. Keep HTTPS available on the apex and every subdomain. The `preload` directive does not
   submit the domain to browser preload lists; submission remains a separate maintainer decision.
@@ -74,7 +74,7 @@ few days and will coordinate a fix and disclosure timeline with you.
   hashes, Task content, and enrolled MFA factors remain sensitive even though session and temporary
   auth tables are excluded. See the [restore runbook](docs/runbooks/restore-from-backup.md), including
   its handling rules for older bundles that still contain session state.
-- **Preview deployments:** Cloudflare Pages previews use the production Supabase project. Treat
+- **Preview deployments:** Worker and Cloudflare Pages previews use the production Supabase project. Treat
   writes from a preview as production writes; the preview hostname is not a data-isolation boundary.
 - **Accepted tradeoffs:** the preview redirect wildcard is explained in
   [`supabase/config.toml`](supabase/config.toml), and realtime DELETE metadata fan-out is explained

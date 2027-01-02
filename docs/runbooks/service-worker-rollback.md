@@ -5,7 +5,7 @@ incident.
 
 - **Produced by:** [`src/sw.ts`](../../src/sw.ts), authored by hand (not generated — see
   `AGENTS.md`) and built by `vite-plugin-pwa` in `injectManifest` mode, then deployed as `/sw.js`
-  by Cloudflare Pages on every merge to `main`.
+  by Cloudflare's Workers Builds on every merge to `main`.
 - **What you need:** a browser to reproduce and verify with, and a PR that replaces `src/sw.ts`
   with the kill-switch version below.
 
@@ -93,7 +93,7 @@ from is a worker that couldn't.
 
 1. Branch, replace `src/sw.ts` with the kill-switch version, and open a PR as usual — this is a
    normal merge to `main`, no special deploy path.
-2. Merge once checks pass. Cloudflare Pages deploys the new `dist/sw.js` immediately.
+2. Merge once checks pass. Workers Builds then deploys the new `dist/sw.js`.
 3. **This is why network-first navigation matters** (see `src/sw.ts`'s header comment and
    `src/sw/policy.ts`'s `isNavigation`): a stuck worker with a _broken_ `fetch` handler might still
    pass navigations through to the network rather than serving a cached/failed response — that
