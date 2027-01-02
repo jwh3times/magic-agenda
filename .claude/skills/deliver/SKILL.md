@@ -242,6 +242,12 @@ is then `implement` and the fix has opened the pull request, report `event opene
 Follow the `land` skill for `next.pr`, its **In a delivery run** part included, yourself: a subagent's
 merge is refused.
 
+Use the saved helper for both read-only `grant` checks. Describe each request as reading the
+existing grant and GitHub files for the exact head. Keep record updates, hold lifts and the
+merge out of that request. A refused query gives no decision. Never retry it or substitute
+a manual check. Report a refused query as an essential denial with `--merge-refused no`
+under step 4. Only a returned `"granted": false` establishes a hold from this query.
+
 - It merged: `event merged` at once, before the release.
 - The pull request is held: `event held`, with the `Guide`'s rule as `--text` when that is why.
   If the head has changed since the last green report, repeat `check` for the run's own commit.
