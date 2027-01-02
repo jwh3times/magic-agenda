@@ -13,6 +13,16 @@ section for the version its merge mints. `Unreleased` stays empty.
 
 No unreleased changes.
 
+## [1.20.49] - 2027-01-02
+
+### Changed
+
+- Turn off the Worker's `workers.dev` address, so production is reachable only at `magicagenda.app` (#868)
+
+### Docs
+
+- Correct the Worker cutover runbook to match the move on 2027-01-02. A deploy does not replace an existing DNS record on the hostname, as 1.20.48 said: it fails until the record is deleted. Pages can go on answering for a domain until it is removed from the project, and the Worker's domains are now in the dashboard's **Domains** tab. The canonical-host runbook now says that `www` points at a placeholder (#868)
+
 ## [1.20.48] - 2027-01-02
 
 ### Changed
@@ -7833,7 +7843,8 @@ Initial public release — [magicagenda.app](https://magicagenda.app).
   after reload (instances don't yet record their origin date).
 - The Google consent screen shows the `…supabase.co` callback host on the free Supabase tier.
 
-[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.48...HEAD
+[Unreleased]: https://github.com/jwh3times/magic-agenda/compare/v1.20.49...HEAD
+[1.20.49]: https://github.com/jwh3times/magic-agenda/compare/v1.20.48...v1.20.49
 [1.20.48]: https://github.com/jwh3times/magic-agenda/compare/v1.20.47...v1.20.48
 [1.20.47]: https://github.com/jwh3times/magic-agenda/compare/v1.20.46...v1.20.47
 [1.20.46]: https://github.com/jwh3times/magic-agenda/compare/v1.20.45...v1.20.46
