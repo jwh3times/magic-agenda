@@ -78,10 +78,10 @@ To roll back, disable only the rule for the alias that misbehaves. The two are i
 disabling one leaves the other working:
 
 - **`www`:**
-  1. If step 5 of the [cutover runbook](worker-cutover.md) has been done, `www` points at a
-     placeholder that serves nothing. Follow that step's rollback first, and wait until `www` shows
-     **Active** under the Pages project's custom domains. Disabling the rule before that takes `www`
-     down.
+  1. Since 2027-01-02, `www` points at a placeholder that serves nothing and is not attached to the
+     Pages project. Follow the rollback for step 5 of the [cutover runbook](worker-cutover.md) first,
+     and wait until `www` shows **Active** under the Pages project's custom domains. Disabling the rule
+     before that takes `www` down.
   2. In the `magicagenda.app` zone, under **Rules → Overview**, disable `Redirect from WWW to root`.
      `www` then serves the app from Pages.
   3. Treat this as a short-term measure. `www` is not on the auth redirect allow-list in
