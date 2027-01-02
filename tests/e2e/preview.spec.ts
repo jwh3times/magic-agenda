@@ -87,6 +87,28 @@ test('the served CSP still admits attachment thumbnails', async ({ page }) => {
   expect(cspSources(policy!, 'img-src')).toContain('https://*.supabase.co')
 })
 
+test('a preview tells search engines to stay away, on pages and assets (#865)', async ({
+  browser,
+  baseURL,
+}) => {
+  // The rule matches by hostname, so the app served locally as the Worker never sends the header.
+  // Only that address skips: a preview on any other host must fail here, not pass unchecked.
+  // scripts/robots-header.test.ts covers the rule itself, and that production never matches it.
+  test.skip(new URL(baseURL!).hostname === '127.0.0.1', 'the header is sent by hostname')
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
+  const script = page.waitForResponse(
+    (response) => new URL(response.url()).pathname.startsWith('/assets/') && response.ok(),
+  )
+  const landing = await page.goto('/')
+  expect(landing?.headers()['x-robots-tag']).toBe('noindex')
+  expect((await script).headers()['x-robots-tag']).toBe('noindex')
+
+  const nested = await page.goto('/login')
+  expect(nested?.headers()['x-robots-tag']).toBe('noindex')
+  await context.close()
+})
+
 test('Turnstile loads under the deployed CSP', async ({ page }) => {
   const errors = collectErrors(page)
   const failedChallengeRequests: string[] = []

@@ -198,12 +198,21 @@ site_url = "https://magicagenda.app"
 # which is a real cost against a near-zero risk. The severe cases are absent and must stay absent:
 # no bare-host or scheme wildcard (`https://*`), and no wildcard over a domain we do not control.
 #
+# The `*.preview.magicagenda.app` entry is the same risk for Cloudflare Worker previews, accepted on
+# the same terms (#865). Only this project's Worker serves that namespace (cloudflare.config.ts), and
+# a fork's pull request gets no preview on it. Cloudflare documents that for Pages but not for
+# Workers Builds, so it was tested on 2027-01-02: fork PR #896 got no build and no address, while an
+# in-repository branch got both (result on #865). So publishing a page there takes push access to
+# this repository. If fork previews are ever turned on in Workers Builds, remove this entry first.
+# It starts at `*.preview.` on purpose: `*.magicagenda.app` would trust every subdomain.
+#
 # Keep every entry as narrow as the thing it exists for; anything added here is a place OAuth
 # tokens may legally land.
 additional_redirect_urls = [
   "https://magicagenda.app/**",
   "https://magic-agenda.pages.dev/**",
   "https://*.magic-agenda.pages.dev/**",
+  "https://*.preview.magicagenda.app/**",
   "http://localhost:5473/**",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).

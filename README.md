@@ -284,7 +284,8 @@ design/                the original prototype and the brand kit, brand-kit/ (ref
 magicagenda.app is served by a [Cloudflare Worker](https://workers.cloudflare.com) that holds only
 static assets. `cloudflare.config.ts` describes it, and the `Build` check dry-runs its deploy on every
 pull request. Cloudflare's Workers Builds builds and deploys `main`, and gives each branch a preview at
-`<preview-name>.preview.magicagenda.app`. The `E2E` check tests the preview of each pull request's head
+`<preview-name>.preview.magicagenda.app`, where sign-in works against the production Supabase project and
+search engines are told not to index. The `E2E` check tests the preview of each pull request's head
 commit. The `VITE_SUPABASE_*`, `VITE_TURNSTILE_SITE_KEY`, and public `VITE_VAPID_PUBLIC_KEY` variables
 are set in the Worker's build settings for production and previews. A path that matches no file gets the
 app, and `public/_headers` sets security response headers (Content‑Security‑Policy, HSTS,
